@@ -6,11 +6,12 @@ was done about it. Untriaged.
 
 ## libwgf
 
-1. **Four public functions are built hidden.** `wgf_presentation_set_bar_color`,
-   `wgf_presentation_get_bar_color`, `wgf_draw_set_blend_mode` and
-   `wgf_draw_get_blend_mode` are declared `WGF_API` in the public headers but have hidden
-   visibility in `libwgf.a` (`readelf -s`). A statically linked program never notices; code
-   loaded at run time can't find them. The host hands them to tcc by hand.
+1. **Four public functions were built hidden** (fixed in libwgf, 2026-11-23).
+   `wgf_presentation_set_bar_color`, `wgf_presentation_get_bar_color`,
+   `wgf_draw_set_blend_mode` and `wgf_draw_get_blend_mode` were declared `WGF_API` but had
+   hidden visibility in `libwgf.a`: a source file didn't include their headers. A
+   statically linked program never noticed; code loaded at run time couldn't find them.
+   The host handed them to tcc by hand until the fix; it no longer does.
 2. **`wgf.h` is not an umbrella header.** It declares only the version calls. The game
    lists the 27 headers it uses (`src/game/state.zc`).
 3. **An autopilot needs `wgf_app_enable_autopilot()`.** Without it the run fails with a

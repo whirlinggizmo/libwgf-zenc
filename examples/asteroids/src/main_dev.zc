@@ -20,8 +20,6 @@ include <sys/stat.h>
 include <time.h>
 
 include <wgf_app.h>
-include <wgf_draw.h>
-include <wgf_presentation.h>
 include <wgf_window.h>
 
 let GAME_DIR: const char* = "src/game";
@@ -102,12 +100,6 @@ fn build_game(out: GameCode*) -> bool {
     tcc_set_error_func(tcc, 0, on_tcc_error);
     tcc_set_output_type(tcc, TCC_OUTPUT_MEMORY);
     tcc_add_include_path(tcc, WGF_INCLUDE); // the staged libwgf's headers (the Makefile sets it)
-    // libwgf builds these four public functions hidden (its other public functions are
-    // exported), so the reloaded code can't find them by name in this process. Given here.
-    tcc_add_symbol(tcc, "wgf_presentation_set_bar_color", wgf_presentation_set_bar_color);
-    tcc_add_symbol(tcc, "wgf_presentation_get_bar_color", wgf_presentation_get_bar_color);
-    tcc_add_symbol(tcc, "wgf_draw_set_blend_mode", wgf_draw_set_blend_mode);
-    tcc_add_symbol(tcc, "wgf_draw_get_blend_mode", wgf_draw_get_blend_mode);
     if tcc_add_file(tcc, GAME_C) == -1 || tcc_relocate(tcc) < 0 {
         tcc_delete(tcc);
         return false;
