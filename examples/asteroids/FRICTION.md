@@ -43,11 +43,11 @@ was done about it. Untriaged.
     version kept a global pointer to it that every entry point set again; now every
     function that needs the state takes it as its first parameter, `game`, and there is
     no global (24 of the game's 32 functions take it).
-12. **Changing `GameState`'s layout while running needs a restart.** It used to be read
-    as the new layout from the old bytes. Now the host calls
-    `require_same("GameState")`: a version that changes it is not loaded, and the reload
-    prints what changed (fields added, moved) and says to restart. Code changes keep
-    reloading.
+12. **Changing `GameState`'s layout while running** used to read the old bytes as the
+    new layout. Now the host gives the state to the Reloader (`keep_state`), which moves
+    it to the new layout on reload (fields by name, enums by variant name) and says what
+    it did. Only a pointer to a type whose layout changed would stop a reload; the game
+    has none (libwgf's objects are integer handles).
 
 ## Porting
 
