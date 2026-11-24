@@ -1,6 +1,6 @@
-// Everything the game remembers, in one struct. The program that runs the game owns
-// the memory and gives it to each entry point; every function that needs it takes it
-// as `game`. Nothing is kept in a global, so a hot reload has nothing to lose.
+// Everything the game remembers, in one struct, kept in one global, `game`. A hot reload
+// keeps it: its value survives the new code, and an edit that changes GameState's layout
+// moves it to the new one (std/reload.zc).
 
 include <math.h>
 include <stdio.h>
@@ -91,3 +91,5 @@ struct GameState {
     respawn_delay: float;
     ship: ShipData;
 }
+
+let game: GameState;

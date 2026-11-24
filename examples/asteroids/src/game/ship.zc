@@ -15,7 +15,7 @@ def BULLETS_MAX = 6;
 def SAFE_FOR = 2.0f;
 
 // The world's CREATED event for the Ship behavior.
-fn ship_on_create(game: GameState*, ship: uint) {
+fn ship_on_create(ship: uint) {
     game.ship.actor = ship;
     game.ship.cooldown = 0.0f;
     game.ship.safe = SAFE_FOR;
@@ -24,18 +24,18 @@ fn ship_on_create(game: GameState*, ship: uint) {
     game.ship.flame = wgf_actor_find(ship, "emitter2d"); // its part, found once
 }
 
-fn ship_on_destroy(game: GameState*) {
+fn ship_on_destroy() {
     game.ship.actor = 0;
-    sounds_thrust(game, false);
+    sounds_thrust(false);
 }
 
-fn bullet_fire(game: GameState*, x: float, y: float, vx: float, vy: float) {
+fn bullet_fire(x: float, y: float, vx: float, vy: float) {
     let bullet: uint = wgf_prefab_spawn_at(game.bullet_prefab, game.world, x, y, 0.0f, 0.0f);
     wgf_motion_set_velocity(bullet, vx, vy, 0.0f);
     sounds_play(&game.sounds.fire);
 }
 
-fn ship_tick(game: GameState*, dt: float) {
+fn ship_tick(dt: float) {
     let ship: uint = game.ship.actor;
     if ship == 0 || game.state != STATE_PLAYING { return; }
 
@@ -72,7 +72,7 @@ fn ship_tick(game: GameState*, dt: float) {
     }
     if thrust != game.ship.thrusting {
         game.ship.thrusting = thrust;
-        sounds_thrust(game, thrust);
+        sounds_thrust(thrust);
         wgf_emitter2d_set_emitting(game.ship.flame, thrust);
     }
 
@@ -82,20 +82,20 @@ fn ship_tick(game: GameState*, dt: float) {
     if fire && game.ship.cooldown <= 0.0f && wgf_actor_count_with_behavior("Bullet") < BULLETS_MAX {
         game.ship.cooldown = FIRE_EVERY;
         let at = wgf_actor_get_position(ship);
-        bullet_fire(game, at.x + dx * 18.0f, at.y + dy * 18.0f, v.x + dx * BULLET_SPEED, v.y + dy * BULLET_SPEED);
+        bullet_fire(at.x + dx * 18.0f, at.y + dy * 18.0f, v.x + dx * BULLET_SPEED, v.y + dy * BULLET_SPEED);
     }
 }
 
 // Hit by a rock: an explosion where it was, and a life lost.
-fn ship_explode(game: GameState*) {
+fn ship_explode() {
     let ship: uint = game.ship.actor;
     if ship == 0 { return; }
     let at = wgf_actor_get_position(ship);
-    rock_explosion(game, at.x, at.y, 2);
+    rock_explosion(at.x, at.y, 2);
     sounds_play(&game.sounds.bang_large);
     wgf_actor_destroy(ship, WGF_ACTOR_DESTROY_CHILDREN);
-    ship_on_destroy(game);
-    ship_lost(game);
+    ship_on_destroy();
+    ship_lost();
 }
 
 // The ship's outline at (x, y), pointing up: the HUD's lives.

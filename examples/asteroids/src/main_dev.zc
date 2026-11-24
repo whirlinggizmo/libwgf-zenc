@@ -1,11 +1,15 @@
 // The development program (main_release.zc is the release one): the reload host for
-// Asteroids. It owns the window, libwgf and the game's state, and src/game/*.zc is
+// Asteroids. It owns the window and libwgf, and src/game/*.zc is
 // rebuilt and reloaded in memory (std/reload.zc: Zen C -> C -> libtcc) on every save.
 //
 // libwgf takes callbacks in one call only, wgf_app_run. The host gives it these fixed
 // functions, which call the game through pointers a reload swaps, so libwgf never
 // holds a pointer into reloaded code. Old versions of the game stay loaded (the
 // Reloader's default), so nothing the game handed out can dangle.
+//
+// The game's state is its own global (`game`, in src/game/state.zc), which the Reloader
+// keeps across reloads and moves to a new layout when an edit changes GameState: the
+// host holds none of it.
 //
 // The whole of libwgf is linked in and exported (see the Makefile), so the game's
 // code finds any wgf_ function in this process.
@@ -22,21 +26,18 @@ include <sys/stat.h>
 include <wgf_app.h>
 include <wgf_window.h>
 
-def STATE_BYTES = 65536;
-
-// The game's current entry points, each given the host's state block.
+// The game's current entry points.
 struct GameCode {
-    config: fn*(void*);    // before the window opens (optional)
-    init: fn*(void*);      // optional
-    tick: fn*(void*);      // optional
-    frame: fn*(void*);
+    config: fn*();    // before the window opens (optional)
+    init: fn*();      // optional
+    tick: fn*();      // optional
+    frame: fn*();
 }
 
 // Everything the host keeps, passed to libwgf's callbacks as their `user` pointer.
 struct Host {
     code: Reloader;
     game: GameCode;
-    state: void*;          // the game's: it outlives every reload
     frames: int;
     max_frames: int;       // quit after this many frames; -1: run until closed
 }
@@ -44,7 +45,7 @@ struct Host {
 // Looks up the game's entry points in the version just loaded. False, and `game`
 // untouched, if it has no game_frame.
 fn take_entry_points(host: Host*) -> bool {
-    let frame: fn*(void*) = host.code.symbol("game_frame");
+    let frame: fn*() = host.code.symbol("game_frame");
     if frame == NULL {
         fprintf(stderr, "host: the game has no game_frame; still running the previous version\n");
         return false;
@@ -58,19 +59,19 @@ fn take_entry_points(host: Host*) -> bool {
 
 fn host_init(user: void*) {
     let host = (Host*)user;
-    if host.game.init != NULL { host.game.init(host.state); }
+    if host.game.init != NULL { host.game.init(); }
 }
 
 fn host_tick(user: void*) {
     let host = (Host*)user;
-    if host.game.tick != NULL { host.game.tick(host.state); }
+    if host.game.tick != NULL { host.game.tick(); }
 }
 
 fn host_frame(user: void*) {
     let host = (Host*)user;
     // Between frames, so none of the game's code is running.
     if host.code.poll() { take_entry_points(host); }
-    if host.game.frame != NULL { host.game.frame(host.state); }
+    if host.game.frame != NULL { host.game.frame(); }
     if host.max_frames >= 0 {
         host.frames = host.frames + 1;
         if host.frames >= host.max_frames { wgf_app_quit(); }
@@ -85,12 +86,8 @@ fn main(argc: int, argv: char**) -> int {
     mkdir("build", 0755);
     setvbuf(stdout, NULL, _IOLBF, 0);
 
-    host.state = calloc(1, STATE_BYTES);
     host.code = Reloader::new("src/game/game.zc", "build/game.c");
     host.code.add_include(WGF_INCLUDE); // the staged libwgf's headers (the Makefile sets it)
-    // The game's state outlives every reload: when an edit changes its layout, the
-    // Reloader moves it to the new one (and says what it did).
-    host.code.keep_state(host.state, STATE_BYTES);
     if !host.code.build() || !take_entry_points(&host) {
         fprintf(stderr, "host: fix it and save\n");
     }
@@ -99,10 +96,9 @@ fn main(argc: int, argv: char**) -> int {
         wgf_app_enable_autopilot(); // links libwgf's autopilot runner, for scripted runs
     }
     wgf_window_set_size(960, 720);
-    if host.game.config != NULL { host.game.config(host.state); }
+    if host.game.config != NULL { host.game.config(); }
     wgf_app_run(host_init, host_tick, host_frame, NULL, &host);
 
     host.code.free();
-    free(host.state);
     return 0;
 }

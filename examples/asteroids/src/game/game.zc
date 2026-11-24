@@ -9,7 +9,7 @@
 // rocks' functions.
 //
 // Its entry points are what the host calls: game_config (before the window opens),
-// game_init, game_tick, and game_frame. Each is given the host's state block.
+// game_init, game_tick, and game_frame. The state is the global `game` (state.zc).
 
 import "state.zc"
 import "sounds.zc"
@@ -18,11 +18,11 @@ import "ship.zc"
 
 // ---- the game's states -----------------------------------------------------------------
 
-fn spawn_ship(game: GameState*) {
+fn spawn_ship() {
     wgf_prefab_spawn_at(game.ship_prefab, game.world, (float)WIDTH / 2.0f, (float)HEIGHT / 2.0f, 0.0f, 0.0f);
 }
 
-fn next_wave(game: GameState*) {
+fn next_wave() {
     game.wave = game.wave + 1;
     let count: int = 3 + game.wave;
     for _i in 0..count {
@@ -35,27 +35,27 @@ fn next_wave(game: GameState*) {
         if side > 1 { x = wgf_random_get_range(0.0f, (float)WIDTH); }
         if side == 3 { y = (float)HEIGHT; }
         if side < 2 { y = wgf_random_get_range(0.0f, (float)HEIGHT); }
-        rock_spawn(game, ROCK_LARGE, x, y);
+        rock_spawn(ROCK_LARGE, x, y);
     }
 }
 
 // A new game: the rocks of the title cleared, the ship made, the first wave.
-fn start(game: GameState*) {
+fn start() {
     wgf_world_clear();
-    ship_on_destroy(game);
+    ship_on_destroy();
     game.score = 0;
     game.lives = 3;
     game.wave = 0;
     game.wave_delay = 0.0f; // a delay left from the last game would cut this one's first wait short
     game.respawn_delay = 0.0f;
     game.state = STATE_PLAYING;
-    spawn_ship(game);
-    next_wave(game);
+    spawn_ship();
+    next_wave();
     sounds_play(&game.sounds.start);
 }
 
 // The ship was hit: a life lost, and the next ship in a while, or the game over.
-fn ship_lost(game: GameState*) {
+fn ship_lost() {
     game.lives = game.lives - 1;
     if game.lives > 0 {
         game.respawn_delay = 2.0f;
@@ -68,18 +68,18 @@ fn ship_lost(game: GameState*) {
 }
 
 // The title's drifting rocks, behind its menu.
-fn title_field(game: GameState*) {
+fn title_field() {
     wgf_world_clear();
-    ship_on_destroy(game);
+    ship_on_destroy();
     for _i in 0..6 {
         // one at a time: C doesn't say which argument of a call is worked out first
         let x: float = wgf_random_get_range(0.0f, (float)WIDTH);
         let y: float = wgf_random_get_range(0.0f, (float)HEIGHT);
-        rock_spawn(game, ROCK_LARGE, x, y);
+        rock_spawn(ROCK_LARGE, x, y);
     }
 }
 
-fn add_score(game: GameState*, points: int) {
+fn add_score(points: int) {
     let before: int = game.score / 10000;
     game.score = game.score + points;
     if game.score / 10000 > before { // a ship every 10,000 points
@@ -92,7 +92,7 @@ fn add_score(game: GameState*, points: int) {
 
 // What the Haxe binding's runtime does for its behavior classes: each event to the
 // function of the behavior it is for.
-fn take_events(game: GameState*) {
+fn take_events() {
     let events: int[256];
     let taken: int = wgf_world_take_events(events, 256);
     while taken > 0 {
@@ -108,16 +108,16 @@ fn take_events(game: GameState*) {
                 if !wgf_handle_is_alive(actor) { continue; }
                 let name: const char* = wgf_behavior_get_name(actor, second);
                 if name == 0 { continue; }
-                if strcmp(name, "Ship") == 0 { ship_on_create(game, actor); }
+                if strcmp(name, "Ship") == 0 { ship_on_create(actor); }
                 if strcmp(name, "Rock") == 0 { rock_on_create(actor); }
             } else if kind == WGF_WORLD_EVENT_DESTROYED {
-                if actor == game.ship.actor { ship_on_destroy(game); }
+                if actor == game.ship.actor { ship_on_destroy(); }
             } else if kind == WGF_WORLD_EVENT_TRIGGER_ENTER {
                 // one destroyed earlier in this batch is dropped, as the binding does
                 let other: uint = (uint)second;
                 if !wgf_handle_is_alive(actor) || !wgf_handle_is_alive(other) { continue; }
                 if wgf_actor_find_behavior(actor, "Rock") != 0 {
-                    rock_on_trigger_enter(game, actor, other, third);
+                    rock_on_trigger_enter(actor, other, third);
                 }
             }
         }
@@ -127,7 +127,7 @@ fn take_events(game: GameState*) {
 
 // ---- the loop --------------------------------------------------------------------------
 
-fn publish(game: GameState*) {
+fn publish() {
     wgf_probe_set_value("asteroids.state", (double)game.state);
     wgf_probe_set_value("asteroids.score", (double)game.score);
     wgf_probe_set_value("asteroids.lives", (double)game.lives);
@@ -137,7 +137,7 @@ fn publish(game: GameState*) {
     wgf_probe_set_value("asteroids.ready", ready);
 }
 
-fn hud(game: GameState*) {
+fn hud() {
     let text: char[64];
     snprintf(text, 64, "%d", game.score);
     wgf_draw_text(0, text, 24.0f, 16.0f, 32.0f, WGF_COLOR_WHITE);
@@ -149,7 +149,7 @@ fn hud(game: GameState*) {
                           WGF_TEXT_HALIGN_RIGHT, WGF_TEXT_VALIGN_TOP);
 }
 
-fn title_screen(game: GameState*) {
+fn title_screen() {
     if !wgf_ui_begin() { return; }
     wgf_ui_begin_panel("title");
     wgf_ui_set_align(WGF_UI_ALIGN_CENTER, WGF_UI_ALIGN_START);
@@ -157,7 +157,7 @@ fn title_screen(game: GameState*) {
     wgf_ui_label("turn: left and right   thrust: up   fire: space", 16.0f);
     wgf_ui_spacer(16.0f);
     if wgf_ui_button("play", "Play") && game.ready {
-        start(game);
+        start();
     }
     if wgf_app_can_quit() && wgf_ui_button("quit", "Quit") {
         wgf_app_quit();
@@ -171,7 +171,7 @@ fn title_screen(game: GameState*) {
     wgf_ui_end();
 }
 
-fn game_over_screen(game: GameState*) {
+fn game_over_screen() {
     if !wgf_ui_begin() { return; }
     wgf_ui_begin_panel("over");
     wgf_ui_set_align(WGF_UI_ALIGN_CENTER, WGF_UI_ALIGN_START);
@@ -181,11 +181,11 @@ fn game_over_screen(game: GameState*) {
     wgf_ui_label(text, 20.0f);
     wgf_ui_spacer(12.0f);
     if wgf_ui_button("again", "Play again") {
-        start(game);
+        start();
     }
     if wgf_ui_button("title", "Title") {
         game.state = STATE_TITLE;
-        title_field(game);
+        title_field();
         wgf_ui_set_focus("play");
     }
     wgf_ui_end_panel();
@@ -195,7 +195,7 @@ fn game_over_screen(game: GameState*) {
 // ---- what the host calls ---------------------------------------------------------------
 
 @link_name("game_config")
-fn game_config(_game: GameState*) {
+fn game_config() {
     wgf_window_set_title("Asteroids (Zen C)");
     // the design the game is written in, fitted to any window or screen, bars around it
     wgf_presentation_set(WGF_PRESENTATION_MODE_FIT, WIDTH, HEIGHT);
@@ -203,44 +203,44 @@ fn game_config(_game: GameState*) {
 }
 
 @link_name("game_init")
-fn game_init(game: GameState*) {
+fn game_init() {
     wgf_asset_set_host("assets");
     wgf_render_set_clear_color(wgf_color_make(6, 8, 14, 255));
     game.world = wgf_stage2d_create();
     game.scene = wgf_scene_create("scenes/asteroids.scene");
     game.lives = 3;
-    sounds_init(game);
+    sounds_init();
     wgf_ui_set_style_color(WGF_UI_COLOR_PANEL, wgf_color_make(14, 18, 30, 230));
     wgf_ui_set_style_color(WGF_UI_COLOR_BUTTON, wgf_color_make(32, 40, 62, 255));
     wgf_ui_set_style_color(WGF_UI_COLOR_BUTTON_HOVERED, wgf_color_make(48, 60, 92, 255));
     wgf_ui_set_style_color(WGF_UI_COLOR_FOCUS, wgf_color_make(120, 220, 255, 255));
     wgf_ui_set_style_value(WGF_UI_VALUE_CORNER_RADIUS, 6.0f);
-    publish(game);
+    publish();
 }
 
 @link_name("game_tick")
-fn game_tick(game: GameState*) {
+fn game_tick() {
     let dt: float = wgf_loop_get_tick_delta();
-    take_events(game);
-    ship_tick(game, dt);
+    take_events();
+    ship_tick(dt);
     if game.state == STATE_PLAYING {
         if game.ship.actor == 0 && game.respawn_delay > 0.0f {
             game.respawn_delay = game.respawn_delay - dt;
-            if game.respawn_delay <= 0.0f { spawn_ship(game); }
+            if game.respawn_delay <= 0.0f { spawn_ship(); }
         }
         if wgf_actor_count_with_behavior("Rock") == 0 {
             game.wave_delay = game.wave_delay + dt;
             if game.wave_delay > 1.5f {
                 game.wave_delay = 0.0f;
-                next_wave(game);
+                next_wave();
             }
         }
     }
-    publish(game);
+    publish();
 }
 
 @link_name("game_frame")
-fn game_frame(game: GameState*) {
+fn game_frame() {
     if !game.ready && wgf_resource_get_status(game.scene) == WGF_RESOURCE_STATUS_READY {
         game.ready = true;
         game.rock_prefabs[0] = wgf_scene_find_prefab(game.scene, "rock_large");
@@ -249,17 +249,17 @@ fn game_frame(game: GameState*) {
         game.bullet_prefab = wgf_scene_find_prefab(game.scene, "bullet");
         game.explosion_prefab = wgf_scene_find_prefab(game.scene, "explosion");
         game.ship_prefab = wgf_scene_find_prefab(game.scene, "ship");
-        title_field(game);
+        title_field();
         wgf_ui_set_focus("play");
     }
     wgf_stage2d_draw(game.world);
     if game.state == STATE_TITLE {
-        title_screen(game);
+        title_screen();
     } else if game.state == STATE_PLAYING {
-        hud(game);
+        hud();
     } else {
-        hud(game);
-        game_over_screen(game);
+        hud();
+        game_over_screen();
     }
     if wgf_app_can_quit() && wgf_keyboard_is_pressed(WGF_KEY_ESCAPE) {
         wgf_app_quit();

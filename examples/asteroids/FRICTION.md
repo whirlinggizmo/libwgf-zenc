@@ -39,15 +39,15 @@ was done about it. Untriaged.
 
 ## Hot reload
 
-11. **The game's globals reset on reload,** so all state is in `GameState`. The first
-    version kept a global pointer to it that every entry point set again; now every
-    function that needs the state takes it as its first parameter, `game`, and there is
-    no global (24 of the game's 32 functions take it).
+11. **The game's globals reset on reload,** so all state was in `GameState`, passed to
+    24 of the game's 32 functions as `game`. Once the fork kept globals across reloads,
+    the state became one global, `let game: GameState;` (state.zc), and the parameter
+    went: the functions take only what they work on, and the host holds no state.
 12. **Changing `GameState`'s layout while running** used to read the old bytes as the
-    new layout. Now the host gives the state to the Reloader (`keep_state`), which moves
-    it to the new layout on reload (fields by name, enums by variant name) and says what
-    it did. Only a pointer to a type whose layout changed would stop a reload; the game
-    has none (libwgf's objects are integer handles).
+    new layout. Now the Reloader moves the global to the new layout on reload (fields by
+    name, enums by variant name) and says what it did ("moved the globals:
+    game.lives_bonus added"). Only a pointer to a type whose layout changed would stop a
+    reload; the game has none (libwgf's objects are integer handles).
 
 ## Porting
 
