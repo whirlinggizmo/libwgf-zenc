@@ -1,0 +1,53 @@
+// The game's sounds (assets/sounds/, Ogg Vorbis) and the voices that play them.
+
+import "state.zc"
+
+fn sounds_pool(pool: SoundPool*, name: const char*, count: int, volume: float) {
+    let path: char[64];
+    snprintf(path, 64, "sounds/%s.ogg", name);
+    let sound = wgf_sound_create(path);
+    pool.count = count;
+    pool.next = 0;
+    for i in 0..count {
+        pool.voices[i] = wgf_voice_create(sound);
+        wgf_voice_set_volume(pool.voices[i], volume);
+    }
+    wgf_resource_release(sound); // the voices hold their own
+}
+
+fn sounds_init(game: GameState*) {
+    sounds_pool(&game.sounds.fire, "fire", 4, 0.5f);
+    sounds_pool(&game.sounds.bang_large, "bang_large", 3, 0.8f);
+    sounds_pool(&game.sounds.bang_medium, "bang_medium", 3, 0.7f);
+    sounds_pool(&game.sounds.bang_small, "bang_small", 3, 0.6f);
+    sounds_pool(&game.sounds.extra_life, "extra_life", 1, 0.7f);
+    sounds_pool(&game.sounds.start, "start", 1, 0.6f);
+    sounds_pool(&game.sounds.game_over, "game_over", 1, 0.7f);
+
+    let thrust = wgf_sound_create("sounds/thrust.ogg");
+    game.sounds.thrust_voice = wgf_voice_create(thrust);
+    wgf_voice_set_loop(game.sounds.thrust_voice, true);
+    wgf_voice_set_volume(game.sounds.thrust_voice, 0.45f);
+    wgf_resource_release(thrust);
+}
+
+fn sounds_play(pool: SoundPool*) {
+    let i = pool.next;
+    pool.next = (i + 1) % pool.count;
+    wgf_voice_stop(pool.voices[i]);
+    wgf_voice_play(pool.voices[i]);
+}
+
+fn sounds_bang(game: GameState*, size: int) -> SoundPool* {
+    if size == ROCK_LARGE { return &game.sounds.bang_large; }
+    if size == ROCK_MEDIUM { return &game.sounds.bang_medium; }
+    return &game.sounds.bang_small;
+}
+
+fn sounds_thrust(game: GameState*, on: bool) {
+    if on {
+        wgf_voice_play(game.sounds.thrust_voice);
+    } else {
+        wgf_voice_stop(game.sounds.thrust_voice);
+    }
+}

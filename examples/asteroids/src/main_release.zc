@@ -1,0 +1,18 @@
+// The release program (main_dev.zc is the development one): the game with its own main,
+// compiled ahead of time and linked directly with libwgf. No reload, no libtcc.
+// `make web` builds it for the browser.
+
+import "game/game.zc"
+
+// The game's state. In the dev build the reload host owns this memory instead.
+let release_state: GameState;
+
+fn release_init(_user: void*) { game_init(&release_state); }
+fn release_tick(_user: void*) { game_tick(&release_state); }
+fn release_frame(_user: void*) { game_frame(&release_state); }
+
+fn main() {
+    wgf_window_set_size(WIDTH, HEIGHT);
+    game_config(&release_state);
+    wgf_app_run(release_init, release_tick, release_frame, 0, 0);
+}

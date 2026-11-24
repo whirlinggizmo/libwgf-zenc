@@ -1,0 +1,184 @@
+// The development program (main_release.zc is the release one): the reload host for
+// Asteroids. It owns the window, libwgf and the game's state, and src/game/*.zc is
+// recompiled in memory (Zen C -> C -> libtcc) on every save.
+//
+// libwgf takes callbacks in one call only, wgf_app_run. The host gives it these fixed
+// functions, which call the game through pointers a reload swaps, so libwgf never
+// holds a pointer into reloaded code.
+//
+// The whole of libwgf is linked in and exported (see the Makefile), so the game's
+// code finds any wgf_ function in this process.
+//
+// Usage: ./host [frames]     (frames: quit after this many; default: run until closed)
+
+include <libtcc.h>
+include <stdio.h>
+include <stdlib.h>
+include <string.h>
+include <dirent.h>
+include <sys/stat.h>
+include <time.h>
+
+include <wgf_app.h>
+include <wgf_draw.h>
+include <wgf_presentation.h>
+include <wgf_window.h>
+
+let GAME_DIR: const char* = "src/game";
+let GAME_SRC: const char* = "src/game/game.zc";
+let GAME_C: const char* = "build/game.c";
+def STATE_BYTES = 65536;
+
+// The game's current code: four functions, each given the host's state block.
+struct GameCode {
+    tcc: void*;            // the TCCState that owns the memory the code runs from
+    config: fn*(void*);    // before the window opens (optional)
+    init: fn*(void*);      // optional
+    tick: fn*(void*);      // optional
+    frame: fn*(void*);
+}
+
+let g_code: GameCode;
+let g_state: void* = 0;    // the host's: it outlives every reload
+let g_seen: i64 = 0;
+let g_frames: int = 0;
+let g_max_frames: int = -1;
+
+// The clock and the file times read C structs Zen C can't name (struct timespec,
+// struct stat, struct dirent), so these two are C.
+raw {
+    static double host_now_ms(void)
+    {
+        struct timespec ts;
+        clock_gettime(CLOCK_MONOTONIC, &ts);
+        return (double)ts.tv_sec * 1000.0 + (double)ts.tv_nsec / 1e6;
+    }
+
+    // The newest modification time among the .zc files in `dir_path`.
+    static int64_t host_newest_source_ns(const char *dir_path)
+    {
+        int64_t newest = -1;
+        DIR *dir = opendir(dir_path);
+        if (!dir) return newest;
+        struct dirent *entry;
+        while ((entry = readdir(dir)) != NULL)
+        {
+            size_t len = strlen(entry->d_name);
+            if (len < 4 || strcmp(entry->d_name + len - 3, ".zc") != 0) continue;
+            char path[512];
+            snprintf(path, sizeof(path), "%s/%s", dir_path, entry->d_name);
+            struct stat st;
+            if (stat(path, &st) == 0)
+            {
+                int64_t m = (int64_t)st.st_mtim.tv_sec * 1000000000LL + st.st_mtim.tv_nsec;
+                if (m > newest) newest = m;
+            }
+        }
+        closedir(dir);
+        return newest;
+    }
+}
+extern fn host_now_ms() -> double;
+extern fn host_newest_source_ns(dir_path: const char*) -> i64;
+
+fn on_tcc_error(_opaque: void*, msg: const char*) {
+    fprintf(stderr, "host: tcc: %s\n", msg);
+}
+
+// Builds the game into fresh in-memory code. On failure `out` is untouched, so the
+// caller keeps running the code it has.
+fn build_game(out: GameCode*) -> bool {
+    let t0: double = host_now_ms();
+    let command: char[512];
+    snprintf(command, 512, "zc transpile %s --cc tcc -o %s -q", GAME_SRC, GAME_C);
+    if system(command) != 0 {
+        fprintf(stderr, "host: zc transpile failed\n");
+        return false;
+    }
+    let t1: double = host_now_ms();
+
+    let tcc: void* = tcc_new();
+    if tcc == 0 { return false; }
+    tcc_set_error_func(tcc, 0, on_tcc_error);
+    tcc_set_output_type(tcc, TCC_OUTPUT_MEMORY);
+    tcc_add_include_path(tcc, WGF_INCLUDE); // the staged libwgf's headers (the Makefile sets it)
+    // libwgf builds these four public functions hidden (its other public functions are
+    // exported), so the reloaded code can't find them by name in this process. Given here.
+    tcc_add_symbol(tcc, "wgf_presentation_set_bar_color", wgf_presentation_set_bar_color);
+    tcc_add_symbol(tcc, "wgf_presentation_get_bar_color", wgf_presentation_get_bar_color);
+    tcc_add_symbol(tcc, "wgf_draw_set_blend_mode", wgf_draw_set_blend_mode);
+    tcc_add_symbol(tcc, "wgf_draw_get_blend_mode", wgf_draw_get_blend_mode);
+    if tcc_add_file(tcc, GAME_C) == -1 || tcc_relocate(tcc) < 0 {
+        tcc_delete(tcc);
+        return false;
+    }
+    let frame: void* = tcc_get_symbol(tcc, "game_frame");
+    if frame == 0 {
+        fprintf(stderr, "host: game_frame not found in %s\n", GAME_SRC);
+        tcc_delete(tcc);
+        return false;
+    }
+    out.tcc = tcc;
+    out.config = tcc_get_symbol(tcc, "game_config");
+    out.init = tcc_get_symbol(tcc, "game_init");
+    out.tick = tcc_get_symbol(tcc, "game_tick");
+    out.frame = frame;
+    fprintf(stderr, "host: built (zc %.0f ms, tcc %.0f ms)\n", t1 - t0, host_now_ms() - t1);
+    return true;
+}
+
+fn reload_if_changed() {
+    let newest: i64 = host_newest_source_ns(GAME_DIR);
+    if newest == g_seen { return; }
+    g_seen = newest;
+    fprintf(stderr, "host: %s changed, reloading...\n", GAME_DIR);
+    let next: GameCode;
+    memset(&next, 0, sizeof(GameCode));
+    if !build_game(&next) {
+        fprintf(stderr, "host: reload failed, still running the previous code\n");
+        return;
+    }
+    // Between frames, nothing of the old code is running, so it can go.
+    if g_code.tcc != 0 { tcc_delete(g_code.tcc); }
+    g_code = next;
+}
+
+fn host_init(_user: void*) {
+    if g_code.init != 0 { g_code.init(g_state); }
+}
+
+fn host_tick(_user: void*) {
+    if g_code.tick != 0 { g_code.tick(g_state); }
+}
+
+fn host_frame(_user: void*) {
+    reload_if_changed(); // between frames, so no game code is on the stack
+    if g_code.frame != 0 { g_code.frame(g_state); }
+    if g_max_frames >= 0 {
+        g_frames = g_frames + 1;
+        if g_frames >= g_max_frames { wgf_app_quit(); }
+    }
+}
+
+fn main(argc: int, argv: char**) -> int {
+    if argc > 1 { g_max_frames = atoi(argv[1]); }
+    mkdir("build", 0755);
+    setvbuf(stdout, 0, _IOLBF, 0);
+
+    g_state = calloc(1, STATE_BYTES);
+    g_seen = host_newest_source_ns(GAME_DIR);
+    if !build_game(&g_code) {
+        fprintf(stderr, "host: fix it and save\n");
+    }
+
+    if getenv("LIBWGF_AUTOPILOT") != 0 {
+        wgf_app_enable_autopilot(); // links libwgf's autopilot runner, for scripted runs
+    }
+    wgf_window_set_size(960, 720);
+    if g_code.config != 0 { g_code.config(g_state); }
+    wgf_app_run(host_init, host_tick, host_frame, 0, 0);
+
+    if g_code.tcc != 0 { tcc_delete(g_code.tcc); }
+    free(g_state);
+    return 0;
+}

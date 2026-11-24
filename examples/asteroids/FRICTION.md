@@ -1,0 +1,54 @@
+# Friction log: Asteroids in Zen C on libwgf
+
+What got in the way while porting libwgf's `games/asteroids` (Haxe, 465 lines) to Zen C
+on the C API (620 lines), with the tcc reload host. Each item says what happened and what
+was done about it. Untriaged.
+
+## libwgf
+
+1. **Four public functions are built hidden.** `wgf_presentation_set_bar_color`,
+   `wgf_presentation_get_bar_color`, `wgf_draw_set_blend_mode` and
+   `wgf_draw_get_blend_mode` are declared `WGF_API` in the public headers but have hidden
+   visibility in `libwgf.a` (`readelf -s`). A statically linked program never notices; code
+   loaded at run time can't find them. The host hands them to tcc by hand.
+2. **`wgf.h` is not an umbrella header.** It declares only the version calls. The game
+   lists the 27 headers it uses (`src/game/state.zc`).
+3. **An autopilot needs `wgf_app_enable_autopilot()`.** Without it the run fails with a
+   clear message. The host calls it when `LIBWGF_AUTOPILOT` is set.
+4. **No behavior objects on the C API.** The Haxe binding's runtime turns world events
+   into calls on behavior classes. Here `take_events()` in `src/game/game.zc` does it: about 40
+   lines, and per-behavior data needs a home (one `ShipData` in the state; a rock's size
+   stays in its behavior parameter).
+
+## Zen C
+
+5. **It can't see C types.** `let at: wgf_vec3_t = ...` warns "Unknown type (assuming
+   external C struct)". Leaving the type off works, but only compiles under tcc when the
+   transpile is given `--cc tcc` (otherwise the C uses `__auto_type`, which tcc lacks).
+6. **It can't see C names either.** A misspelled `wgf_` function or constant passes
+   `zc` and is caught by the C compiler. The error still points at the `.zc` line.
+7. **Text for C calls is `snprintf` into a `char` buffer.** Whether an interpolated
+   string can be passed as a `const char*` was not tried.
+8. **Lookup tables became `if` chains** (`rock_radius`, `rock_speed`, `rock_points`).
+   Constant arrays were not tried.
+9. **Casts and `f` suffixes everywhere.** `(float)WIDTH / 2.0f`. Whether the suffix is
+   required was not checked.
+10. **Functions are visible program-wide.** `rock.zc` calls `ship_explode` and `add_score`
+    without importing their files. Convenient; nothing says where they come from.
+
+## Hot reload
+
+11. **The game's globals reset on reload,** so all state is in `GameState`. The first
+    version kept a global pointer to it that every entry point set again; now every
+    function that needs the state takes it as its first parameter, `game`, and there is
+    no global (24 of the game's 32 functions take it).
+12. **Changing `GameState`'s layout while running is not handled.** Old bytes are read as
+    the new layout.
+
+## Porting
+
+13. **Argument evaluation order.** Haxe evaluates a call's arguments left to right; C
+    leaves it open. Two random numbers drawn in one call's arguments had to be split into
+    two statements for a seeded run to match.
+14. **Random-call order is part of the game.** The playthrough's seed assumes the Haxe
+    game's exact order of random draws; `next_wave` had to draw them the same way.

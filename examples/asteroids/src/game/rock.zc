@@ -1,0 +1,96 @@
+// A rock: a prefab of its size, its outline made jagged at random as it is made; the
+// ecs drifts, spins, and wraps it. A bullet that meets it splits it in two of the next
+// size down (a small one is gone), for points; the ship that meets it is lost.
+
+import "state.zc"
+import "sounds.zc"
+
+def PI = 3.14159265f;
+def SHIP_LAYER = 1; // the scene's layers: the ship 1, rocks 2, bullets 4
+def BULLET_LAYER = 4;
+
+fn rock_radius(size: int) -> float {
+    if size == ROCK_LARGE { return 44.0f; }
+    if size == ROCK_MEDIUM { return 24.0f; }
+    return 12.0f;
+}
+
+fn rock_speed(size: int) -> float {
+    if size == ROCK_LARGE { return 50.0f; }
+    if size == ROCK_MEDIUM { return 90.0f; }
+    return 140.0f;
+}
+
+fn rock_points(size: int) -> int {
+    if size == ROCK_LARGE { return 20; }
+    if size == ROCK_MEDIUM { return 50; }
+    return 100;
+}
+
+fn rock_spawn_toward(game: GameState*, size: int, x: float, y: float, angle: float) -> uint {
+    let rock: uint = wgf_prefab_spawn_at(game.rock_prefabs[size], game.world, x, y, 0.0f, 0.0f);
+    let speed: float = rock_speed(size) * wgf_random_get_range(0.7f, 1.3f);
+    wgf_motion_set_velocity(rock, cosf(angle) * speed, sinf(angle) * speed, 0.0f);
+    wgf_motion_set_spin(rock, 0.0f, 0.0f, wgf_random_get_range(-1.5f, 1.5f));
+    let text: char[16];
+    snprintf(text, 16, "%d", size);
+    wgf_behavior_set_param(rock, wgf_actor_find_behavior(rock, "Rock"), "size", text);
+    return rock;
+}
+
+fn rock_spawn(game: GameState*, size: int, x: float, y: float) -> uint {
+    return rock_spawn_toward(game, size, x, y, wgf_random_get_range(0.0f, PI * 2.0f));
+}
+
+fn rock_size(rock: uint) -> int {
+    return (int)wgf_behavior_get_param_number(rock, wgf_actor_find_behavior(rock, "Rock"), "size");
+}
+
+// The world's CREATED event for a Rock behavior.
+fn rock_on_create(rock: uint) {
+    let radius: float = rock_radius(rock_size(rock));
+    let corners: int = 9 + wgf_random_get_int(0, 3);
+    let points: float[24];
+    for i in 0..corners {
+        let a: float = (float)i / (float)corners * PI * 2.0f;
+        let r: float = radius * wgf_random_get_range(0.72f, 1.08f);
+        points[i * 2] = cosf(a) * r;
+        points[i * 2 + 1] = sinf(a) * r;
+    }
+    wgf_shape2d_set_polygon(rock, points, corners * 2); // a rock is a shape
+}
+
+// Sparks at (x, y), as many as the size calls for: an emitter's burst, ending itself
+// with its last spark.
+fn rock_explosion(game: GameState*, x: float, y: float, size: int) {
+    let sparks: uint = wgf_prefab_spawn_at(game.explosion_prefab, game.world, x, y, 0.0f, 0.0f);
+    let count = 14;
+    if size <= ROCK_LARGE { count = 40; }
+    if size == ROCK_MEDIUM { count = 24; }
+    wgf_emitter2d_burst(sparks, count);
+}
+
+fn rock_split(game: GameState*, rock: uint) {
+    let at = wgf_actor_get_position(rock);
+    let size: int = rock_size(rock);
+    add_score(game, rock_points(size));
+    rock_explosion(game, at.x, at.y, size);
+    sounds_play(sounds_bang(game, size));
+    wgf_actor_destroy(rock, WGF_ACTOR_DESTROY_CHILDREN);
+    if size != ROCK_SMALL {
+        let heading: float = wgf_random_get_range(0.0f, PI * 2.0f);
+        rock_spawn_toward(game, size + 1, at.x, at.y, heading);
+        rock_spawn_toward(game, size + 1, at.x, at.y, heading + PI * wgf_random_get_range(0.6f, 1.4f));
+    }
+}
+
+// The world's TRIGGER_ENTER event for a rock: what it met, and that one's layer.
+fn rock_on_trigger_enter(game: GameState*, rock: uint, other: uint, layer: int) {
+    if layer == BULLET_LAYER {
+        wgf_actor_destroy(other, WGF_ACTOR_DESTROY_CHILDREN);
+        rock_split(game, rock);
+    } else if layer == SHIP_LAYER {
+        ship_explode(game);
+        rock_split(game, rock);
+    }
+}
