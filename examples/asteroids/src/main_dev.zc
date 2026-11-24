@@ -88,6 +88,10 @@ fn main(argc: int, argv: char**) -> int {
     host.state = calloc(1, STATE_BYTES);
     host.code = Reloader::new("src/game/game.zc", "build/game.c");
     host.code.add_include(WGF_INCLUDE); // the staged libwgf's headers (the Makefile sets it)
+    // The game's state outlives every reload, and holds libwgf's world and scene, so it
+    // can't simply be rebuilt: a version that changes GameState's layout is not loaded
+    // (the reload says what changed; restart to use it).
+    host.code.require_same("GameState");
     if !host.code.build() || !take_entry_points(&host) {
         fprintf(stderr, "host: fix it and save\n");
     }

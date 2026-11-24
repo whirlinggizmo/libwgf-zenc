@@ -43,8 +43,11 @@ was done about it. Untriaged.
     version kept a global pointer to it that every entry point set again; now every
     function that needs the state takes it as its first parameter, `game`, and there is
     no global (24 of the game's 32 functions take it).
-12. **Changing `GameState`'s layout while running is not handled.** Old bytes are read as
-    the new layout.
+12. **Changing `GameState`'s layout while running needs a restart.** It used to be read
+    as the new layout from the old bytes. Now the host calls
+    `require_same("GameState")`: a version that changes it is not loaded, and the reload
+    prints what changed (fields added, moved) and says to restart. Code changes keep
+    reloading.
 
 ## Porting
 
