@@ -26,8 +26,16 @@ was done about it. Untriaged.
 5. **It can't see C types.** `let at: wgf_vec3_t = ...` warns "Unknown type (assuming
    external C struct)". Leaving the type off works, but only compiles under tcc when the
    transpile is given `--cc tcc` (otherwise the C uses `__auto_type`, which tcc lacks).
+   *Partly fixed (fork `main` a530a462, 2026-11-25):* zc now reads the headers a program
+   includes, so a C type is known and doesn't warn. It still doesn't know C types' fields
+   or functions' signatures, so the `__auto_type` issue stays (phase 2 in the task list).
 6. **It can't see C names either.** A misspelled `wgf_` function or constant passes
    `zc` and is caught by the C compiler. The error still points at the `.zc` line.
+   *Fixed (fork `main` a530a462, 2026-11-25):* it is a zc error at the `.zc` line with
+   the closest name ("Undefined function 'wgf_draw_rectt'; did you mean
+   'wgf_draw_rect'?"), in builds and reloads (the Reloader passes its include
+   directories to zc). Constants are checked when written in capitals, as C's are.
+   `ZC_NO_C_NAMES=1` turns it off.
 7. **Text for C calls is `snprintf` into a `char` buffer.** Whether an interpolated
    string can be passed as a `const char*` was not tried.
 8. **Lookup tables became `if` chains** (`rock_radius`, `rock_speed`, `rock_points`).
