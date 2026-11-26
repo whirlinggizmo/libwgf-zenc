@@ -4,8 +4,12 @@
 //
 // libwgf takes callbacks in one call only, wgf_app_run. The host gives it these fixed
 // functions, which call the game through pointers a reload swaps, so libwgf never
-// holds a pointer into reloaded code. Old versions of the game stay loaded (the
-// Reloader's default), so nothing the game handed out can dangle.
+// holds a pointer into reloaded code. A function pointer the game hands libwgf (a
+// behavior's callback) is the Reloader's stub, which follows the function to each new
+// version, so it can't dangle when the old one is released.
+//
+// In VS Code: the "Asteroids: dev host" configurations in .vscode/launch.json. A
+// breakpoint in src/game/*.zc binds in each version as it loads.
 //
 // The game's state is its own global (`game`, in src/game/state.zc), which the Reloader
 // keeps across reloads and moves to a new layout when an edit changes GameState: the
