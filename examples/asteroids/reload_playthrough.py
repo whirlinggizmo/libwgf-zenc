@@ -1,0 +1,80 @@
+#!/usr/bin/env python3
+"""libwgf's Asteroids playthrough (its autopilot) with the game edited three times while it
+plays, through hot reload: a rock callback libwgf holds (version 2, while it shoots), a
+field added at the front of the game's state (version 3, while it flies into the field:
+every field moves), the explosion (version 4, on the game-over screen). The playthrough's
+expectations must all hold, as without the edits.
+
+    python3 reload_playthrough.py            (after `make out/native_headless/host`)
+
+The run is headless, where the autopilot doesn't pace frames, so the host holds the game at
+each of those frames (RELOAD_HOLD) until the next version loads, and the edits are made to
+a copy of src/ while it holds. Each edit is one file: each save is a reload.
+"""
+import os, shutil, subprocess, sys, tempfile, time
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+WGF = os.environ.get("WGF_ROOT", os.path.expanduser("~/projects/github/whirlinggizmo/libwgf"))
+SCRIPT = os.path.join(WGF, "games/asteroids/autopilot/playthrough.autopilot")
+HOST = os.path.join(HERE, "out/native_headless/host")
+
+# (the frame to hold at, the edit: file, old, new)
+EDITS = [
+    (200, ("src/game/rock.zc", "let corners: int = 9 + wgf_random_get_int(0, 3);",
+           "let corners: int = 8 + wgf_random_get_int(0, 3);")),
+    (800, ("src/game/state.zc", "struct GameState {\n", "struct GameState {\n    edits: int;\n")),
+    (2405, ("src/game/rock.zc", "let count = 14;", "let count = 16;")),
+]
+
+
+def main():
+    if not os.path.exists(HOST):
+        sys.exit("build the host first: make out/native_headless/host")
+    work = tempfile.mkdtemp(prefix="asteroids_reload_")
+    shutil.copytree(os.path.join(HERE, "src"), os.path.join(work, "src"))
+    os.makedirs(os.path.join(work, "build"))
+    log_path = os.path.join(work, "run.log")
+    log = open(log_path, "w")
+    env = dict(os.environ, LIBWGF_AUTOPILOT=SCRIPT, RELOAD_HOLD=",".join(str(f) for f, _ in EDITS))
+    host = subprocess.Popen([HOST], cwd=work, env=env, stdout=log, stderr=subprocess.STDOUT)
+
+    def wait_for(text, seconds):
+        end = time.time() + seconds
+        while time.time() < end:
+            if text in open(log_path).read():
+                return True
+            if host.poll() is not None:
+                return text in open(log_path).read()
+            time.sleep(0.02)
+        return False
+
+    ok = wait_for("version 1 of src/game/game.zc loaded", 30)
+    for n, (frame, (path, old, new)) in enumerate(EDITS):
+        version = n + 2
+        ok = ok and wait_for(f"host: holding at frame {frame} for version {version}", 60)
+        time.sleep(0.05)  # (a modification time apart from the version before's)
+        p = os.path.join(work, path)
+        s = open(p).read()
+        if old not in s:
+            sys.exit(f"{path}: '{old}' isn't there")
+        open(p, "w").write(s.replace(old, new, 1))
+        ok = ok and wait_for(f"version {version} of src/game/game.zc loaded", 30)
+        print(f"frame {frame}: version {version} {'loaded' if ok else 'NOT loaded'}")
+    try:
+        host.wait(timeout=60)
+    except subprocess.TimeoutExpired:
+        host.kill()
+    log.close()
+    text = open(log_path).read()
+    for l in text.splitlines():
+        if "wgf_autopilot: FAIL" in l or "wgf_autopilot: PASS" in l or l.startswith(("reload:", "host:")):
+            print("  " + (l.split("] ")[-1] if "] " in l else l))
+    passed = ok and "wgf_autopilot: PASS" in text and "wgf_autopilot: FAIL" not in text
+    print("PASS" if passed else f"FAIL (the log: {log_path})")
+    if passed:
+        shutil.rmtree(work, ignore_errors=True)
+    sys.exit(0 if passed else 1)
+
+
+if __name__ == "__main__":
+    main()
