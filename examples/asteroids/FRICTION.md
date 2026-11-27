@@ -29,7 +29,7 @@ was done about it. Untriaged.
    *Partly fixed (fork `main` a530a462, 2026-11-25):* zc now reads the headers a program
    includes, so a C type is known and doesn't warn. It still doesn't know C types' fields
    or functions' signatures, so the `__auto_type` issue stays (phase 2 in the task list).
-   *Fixed (fork `feat/c-types` 64f3b744, 2026-11-26, not yet in the reload branch):* zc
+   *Fixed (fork `feat/c-types` 64f3b744, 2026-11-26, merged into `feat/reload-harness`):* zc
    reads C declarations whole, so C values get their real types (`wgf_vec3_t at =
    wgf_vec3_make(...)`); the game's C has no `__auto_type` left and compiles with tcc
    without `--cc tcc`.
