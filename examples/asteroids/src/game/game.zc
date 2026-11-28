@@ -94,7 +94,7 @@ fn add_score(points: int) {
 // function of the behavior it is for.
 fn take_events() {
     let events: int[256];
-    let taken: int = wgf_world_take_events(events, 256);
+    let taken: int = wgf_world_pop_events(events, 256);
     while taken > 0 {
         let i = 0;
         while i < taken {
@@ -121,7 +121,7 @@ fn take_events() {
                 }
             }
         }
-        taken = wgf_world_take_events(events, 256);
+        taken = wgf_world_pop_events(events, 256);
     }
 }
 
@@ -220,7 +220,7 @@ fn game_init() {
 
 @link_name("game_tick")
 fn game_tick() {
-    let dt: float = wgf_loop_get_tick_delta();
+    let dt: float = wgf_loop_get_tick_delta_time();
     take_events();
     ship_tick(dt);
     if game.state == STATE_PLAYING {
