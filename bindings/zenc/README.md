@@ -1,6 +1,6 @@
 # libwgf's Zen-C binding
 
-libwgf from [Zen C](https://github.com/robknopf/zenc): one file, `wgf.zc`, that declares libwgf's whole C API to `zc`. It's generated from libwgf's public headers (`tools/gen_binding.py`, written by `tools/zencbinding.py`), so a new or changed call reaches Zen C with the next regeneration, and CI fails a binding left stale.
+libwgf from [Zen C](https://github.com/robknopf/zenc): one file, `wgf.zc`, that declares libwgf's whole C API to `zc`. It's generated from a staged libwgf's API, its `share/wgf/api.json` (`tools/gen_binding.py --wgf <variant>`, written by `tools/zencbinding.py`), so a new or changed call reaches Zen C with the next regeneration. `libwgf.json` beside it names the libwgf it was generated from: its version and `api_digest`.
 
 Zen C compiles to C, so the binding calls libwgf's C directly: no boundary, nothing copied. On the web the same program builds with Emscripten into one wasm with libwgf.
 
@@ -59,4 +59,4 @@ What zc still lets through, the C compiler catches at the `.zc` line: a string w
 
 ## Checks
 
-`tools/check_binding.py --only generated,zenc`: the binding isn't stale, and its test (`test/main.zc`) is transpiled by `zc`, then built against the staged headless variant and run, by the C compiler and by tcc when there is one. The step is skipped, and says so, without `zc` on PATH, as on CI for now.
+`tools/check.py --wgf <a staged headless variant>`: the binding isn't stale against that variant's `api.json`, and its test (`test/main.zc`) is transpiled by `zc`, then built against the variant and run, by the C compiler and by tcc when there is one. The test is skipped, and says so, without `zc` on PATH (or `ZC`).

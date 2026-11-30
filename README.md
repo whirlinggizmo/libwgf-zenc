@@ -9,7 +9,9 @@ an add-on, kept apart from libwgf itself.
 - **The template** ([`templates/zen-c`](templates/zen-c/README.md)): a program to start from,
   built with CMake for the desktop and the web, and a desktop host that hot reloads its game
   code (`src/app.zc`) on each save, keeping its globals.
-- **The generator** (`tools/zencbinding.py`): writes `wgf.zc` from libwgf's API.
+- **The generator** (`tools/gen_binding.py`, with `tools/zencbinding.py`): writes `wgf.zc`
+  from a staged libwgf's `share/wgf/api.json`, and `bindings/zenc/libwgf.json`, the libwgf it
+  was written from. `tools/check.py` checks both, and builds and runs the binding's test.
 
 ## Status
 
@@ -17,13 +19,11 @@ Split from libwgf at bca8033, with its history (`git log` here is libwgf's for t
 The files are still at their libwgf paths, and still lean on a libwgf checkout:
 
 - the template includes libwgf's `cmake/wgf_app.cmake`, which transpiles `.zc` sources;
-- a project is made from it by libwgf's `wgf new --lang zen-c`;
-- `tools/zencbinding.py` reads libwgf's header model (`tools/headers.py`).
+- a project is made from it by libwgf's `wgf new --lang zen-c`.
 
-Next, this repo gets its own: `zencbinding.py` reads libwgf's `api.json` (staged with every
-variant as `share/wgf/api.json`), so regenerating needs only a staged libwgf, not clang or
-libwgf's tools; CMake of its own for `.zc` sources; and its own way to start a project. Then
-libwgf drops its Zen C support.
+Next, this repo gets CMake of its own for `.zc` sources, built against a staged variant
+alone, and its own way to start a project. Then libwgf drops its Zen C support. (The binding
+already needs only a staged libwgf: no clang, none of libwgf's tools.)
 
 ## What it needs
 
@@ -50,8 +50,9 @@ The template finds `ZcReload.cmake` beside the zc it uses (`<zc's bin>/../share/
 
 ### libwgf
 
-A staged libwgf variant (`tools/stage_variant.py` in libwgf). `wgf.zc` here is generated from
-libwgf at bca8033 (version 0.1.0); a libwgf with other calls needs it regenerated.
+A staged libwgf variant (`tools/stage_variant.py` in libwgf). `bindings/zenc/libwgf.json`
+names the libwgf `wgf.zc` was generated from (its version and `api_digest`); for a libwgf
+with other calls, regenerate it: `tools/gen_binding.py --wgf <variant>`.
 
 ## Hot reload
 
