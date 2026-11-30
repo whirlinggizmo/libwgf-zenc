@@ -1,0 +1,68 @@
+# libwgf-zenc
+
+[Zen C](https://github.com/robknopf/zenc) for [libwgf](https://github.com/whirlinggizmo/libwgf):
+an add-on, kept apart from libwgf itself.
+
+- **The binding** ([`bindings/zenc/wgf.zc`](bindings/zenc/README.md)): libwgf's whole C API
+  declared to `zc`, so a Zen C program calls libwgf's C directly, with zc checking names, handle
+  kinds and enums at the `.zc` line.
+- **The template** ([`templates/zen-c`](templates/zen-c/README.md)): a program to start from,
+  built with CMake for the desktop and the web, and a desktop host that hot reloads its game
+  code (`src/app.zc`) on each save, keeping its globals.
+- **The generator** (`tools/zencbinding.py`): writes `wgf.zc` from libwgf's API.
+
+## Status
+
+Split from libwgf at bca8033, with its history (`git log` here is libwgf's for these files).
+The files are still at their libwgf paths, and still lean on a libwgf checkout:
+
+- the template includes libwgf's `cmake/wgf_app.cmake`, which transpiles `.zc` sources;
+- a project is made from it by libwgf's `wgf new --lang zen-c`;
+- `tools/zencbinding.py` reads libwgf's header model (`tools/headers.py`).
+
+Next, this repo gets its own: `zencbinding.py` reads libwgf's `api.json` (staged with every
+variant as `share/wgf/api.json`), so regenerating needs only a staged libwgf, not clang or
+libwgf's tools; CMake of its own for `.zc` sources; and its own way to start a project. Then
+libwgf drops its Zen C support.
+
+## What it needs
+
+### zc: Rob's fork, not upstream
+
+Upstream Zen C ([Zuhaitz-dev/zenc-lang](https://github.com/Zuhaitz-dev/zenc-lang), formerly
+zenc-lang/zenc) has neither the C header checks the binding relies on nor hot reload. Use
+[robknopf/zenc](https://github.com/robknopf/zenc), branch `feat/reload-harness`:
+
+- **1310ea17 or later** for the template (hot reload's check of the host's types against the
+  module's). The binding alone needs 6c2403aa or later: an older zc refuses `0` as a handle.
+
+Build and install it with the same `PREFIX` on both steps, so zc finds its share directory
+(`std/`, and `ZcReload.cmake` in `$PREFIX/share/zenc/cmake`):
+
+```
+git clone -b feat/reload-harness https://github.com/robknopf/zenc.git && cd zenc
+make -j8 PREFIX=$HOME/.local
+make install PREFIX=$HOME/.local
+```
+
+The template finds `ZcReload.cmake` beside the zc it uses (`<zc's bin>/../share/zenc/cmake`);
+`-DZENC_CMAKE_DIR=` names another.
+
+### libwgf
+
+A staged libwgf variant (`tools/stage_variant.py` in libwgf). `wgf.zc` here is generated from
+libwgf at bca8033 (version 0.1.0); a libwgf with other calls needs it regenerated.
+
+## Hot reload
+
+What a reload keeps, what it refuses, and why: the fork's
+[HOT_RELOAD.md](https://github.com/robknopf/zenc/blob/feat/reload-harness/HOT_RELOAD.md).
+
+- **Linux x86-64** is what the template's `-DHOT_RELOAD=ON` target is built and tested on.
+- **Windows**: zc's hot reload needs an msvcrt MinGW-w64 gcc, such as MSYS2's **MINGW64**, not
+  UCRT64. A module's code uses msvcrt (tcc's C library there), and a UCRT program refuses to load
+  one, saying so. The template's hot reload target isn't tested on Windows yet.
+- **macOS**: not supported yet.
+
+The web build and the plain desktop build don't use hot reload, and need no more than the
+binding.
