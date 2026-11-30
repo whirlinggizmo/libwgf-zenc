@@ -6423,11 +6423,10 @@ extern fn wgf_sprite_batch_set_regions(batch: wgf_actor_t, first: i32, regions: 
 
 extern fn wgf_sprite_batch_get_regions(batch: wgf_actor_t, first: i32, out: f32*, count: i32) -> i32;
 
-/// Sets or gets the quads' tints, one a quad (`count` quads). Each is a wgf_color_t
-/// (0xRRGGBBAA) as an int.
-extern fn wgf_sprite_batch_set_tints(batch: wgf_actor_t, first: i32, tints: const i32*, count: i32) -> i32;
+/// Sets or gets the quads' tints, one a quad (`count` quads), each a wgf_color_t (0xRRGGBBAA).
+extern fn wgf_sprite_batch_set_tints(batch: wgf_actor_t, first: i32, tints: const wgf_color_t*, count: i32) -> i32;
 
-extern fn wgf_sprite_batch_get_tints(batch: wgf_actor_t, first: i32, out: i32*, count: i32) -> i32;
+extern fn wgf_sprite_batch_get_tints(batch: wgf_actor_t, first: i32, out: wgf_color_t*, count: i32) -> i32;
 
 /// Sets or gets the pivot of every quad: the point placed at its position, which it turns
 /// about. It is a fraction of the quad's size.
