@@ -1,7 +1,7 @@
 # libwgf-zenc
 
-[Zen C](https://github.com/robknopf/zenc) for [libwgf](https://github.com/whirlinggizmo/libwgf):
-an add-on, kept apart from libwgf itself.
+libwgf's [Zen C](https://github.com/robknopf/zenc) binding: [libwgf](https://github.com/whirlinggizmo/libwgf)
+from Zen C, in a repo of its own (libwgf knows nothing of it).
 
 - **The binding** ([`bindings/zenc/wgf.zc`](bindings/zenc/README.md)): libwgf's whole C API
   declared to `zc`, so a Zen C program calls libwgf's C directly, with zc checking names, handle

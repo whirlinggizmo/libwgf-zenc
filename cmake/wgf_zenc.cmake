@@ -4,7 +4,7 @@
 #   wgf_zenc_app(<name> SOURCES <main.zc> [DEPENDS <.zc>...] [ASSETS <dir>] [ZC_FLAGS <flag>...])
 #   wgf_zenc_reload_host(<name> HOST <host.zc> MODULE <module.zc> [ZC_FLAGS <flag>...])
 #
-# - wgf_zenc_app: each .zc source is transpiled to C by zc, with this add-on's binding on its
+# - wgf_zenc_app: each .zc source is transpiled to C by zc, with this repo's binding on its
 #   import path (`import "wgf.zc";`) and the variant's headers on its include path, and the C
 #   is built by libwgf's wgf_app() (the variant's share/wgf/cmake/wgf_app.cmake): its system
 #   libraries, the web's flags and page, the assets copied beside the program. DEPENDS: the
