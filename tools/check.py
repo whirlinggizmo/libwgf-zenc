@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """libwgf-zenc's checks, against a staged headless libwgf variant:
 
-  generated  bindings/zenc/wgf.zc and libwgf.json are what tools/gen_binding.py writes from
-             the variant's share/wgf/api.json
+  generated  bindings/zenc/libwgf-api.json is the variant's share/wgf/libwgf-api.json, and
+             wgf.zc what tools/gen_binding.py writes from it
   binding    the binding's test (bindings/zenc/test/main.zc) transpiled by zc, then built by
              each C compiler there is (cc, and tcc, which is how hot reload compiles a
              module) against the variant, and run. The C compiler checks every prototype zc

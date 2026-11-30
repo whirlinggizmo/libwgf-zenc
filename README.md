@@ -12,8 +12,9 @@ from Zen C, in a repo of its own (libwgf knows nothing of it).
 - **Examples** ([`examples/asteroids`](examples/asteroids)): Asteroids, its game code hot
   reloaded as it plays (from Rob's Zen C notes, with its history).
 - **The generator** (`tools/gen_binding.py`, with `tools/zencbinding.py`): writes `wgf.zc`
-  from a staged libwgf's `share/wgf/api.json`, and `bindings/zenc/libwgf.json`, the libwgf it
-  was written from. `tools/check.py` checks both, and builds and runs the binding's test.
+  from `bindings/zenc/libwgf-api.json`, libwgf's API as the libwgf it's pinned to stages it
+  (`share/wgf/libwgf-api.json`); `--wgf <variant>` moves the pin. `tools/check.py` checks
+  both, and builds and runs the binding's test.
 
 ## Start a program
 
@@ -62,9 +63,10 @@ The template finds `ZcReload.cmake` beside the zc it uses (`<zc's bin>/../share/
 
 ### libwgf
 
-A staged libwgf variant (`tools/stage_variant.py` in libwgf). `bindings/zenc/libwgf.json`
-names the libwgf `wgf.zc` was generated from (its version and `api_digest`); for a libwgf
-with other calls, regenerate it: `tools/gen_binding.py --wgf <variant>`.
+A staged libwgf variant (`tools/stage_variant.py` in libwgf). `bindings/zenc/libwgf-api.json`
+is the API of the libwgf the binding is pinned to (its `version` and `api_digest` say which),
+a copy of a staged variant's `share/wgf/libwgf-api.json`. For a libwgf with other calls, move
+the pin: `tools/gen_binding.py --wgf <variant>`.
 
 ## Hot reload
 
