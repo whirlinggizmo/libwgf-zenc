@@ -1,4 +1,4 @@
-// Asteroids on libwgf, in Zen C: a port of libwgf's games/asteroids (Haxe), on the C API.
+// Asteroids on libwgf, in Zen C: a port of libwgf's games/asteroids as it was in Haxe (libwgf's is JS since 2680847), on the C API.
 //
 // The world is the same scene file (assets/scenes/asteroids.scene). The ecs moves
 // everything, wraps it, ages bullets and explosions out, and finds the overlaps; this
