@@ -9,6 +9,8 @@ an add-on, kept apart from libwgf itself.
 - **The template** ([`templates/zen-c`](templates/zen-c/README.md)): a program to start from,
   built with CMake for the desktop and the web, and a desktop host that hot reloads its game
   code (`src/app.zc`) on each save, keeping its globals.
+- **Examples** ([`examples/asteroids`](examples/asteroids)): Asteroids, its game code hot
+  reloaded as it plays (from Rob's Zen C notes, with its history).
 - **The generator** (`tools/gen_binding.py`, with `tools/zencbinding.py`): writes `wgf.zc`
   from a staged libwgf's `share/wgf/api.json`, and `bindings/zenc/libwgf.json`, the libwgf it
   was written from. `tools/check.py` checks both, and builds and runs the binding's test.
@@ -19,7 +21,9 @@ Split from libwgf at bca8033, with its history (`git log` here is libwgf's for t
 The files are still at their libwgf paths, and still lean on a libwgf checkout:
 
 - the template includes libwgf's `cmake/wgf_app.cmake`, which transpiles `.zc` sources;
-- a project is made from it by libwgf's `wgf new --lang zen-c`.
+- a project is made from it by libwgf's `wgf new --lang zen-c`;
+- Asteroids builds with a Makefile, from a libwgf checkout (its staged variants, and its
+  `games/asteroids/assets`), with tcc at `~/toolchains/tcc`.
 
 Next, this repo gets CMake of its own for `.zc` sources, built against a staged variant
 alone, and its own way to start a project. Then libwgf drops its Zen C support. (The binding

@@ -1,0 +1,31 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    // Asteroids with hot reload: breakpoints in src/game/*.zc bind in each version as it
+    // loads (the Reloader registers each with the debugger's JIT interface). Edit and save
+    // while it runs, or while it's stopped and then continue. Open this folder in VS Code.
+    {
+      "name": "Asteroids: dev host (LLDB)",
+      "type": "lldb",
+      "request": "launch",
+      "program": "${workspaceFolder}/out/native/host",
+      "cwd": "${workspaceFolder}",
+      "preLaunchTask": "build:asteroids",
+      "terminal": "integrated"
+    },
+    {
+      // The same through gdb (the C/C++ extension). On Windows: MinGW's gdb as
+      // miDebuggerPath; Visual Studio's debugger (cppvsdbg) doesn't see reloaded code.
+      "name": "Asteroids: dev host (gdb)",
+      "type": "cppdbg",
+      "request": "launch",
+      "program": "${workspaceFolder}/out/native/host",
+      "cwd": "${workspaceFolder}",
+      "MIMode": "gdb",
+      "miDebuggerPath": "/usr/bin/gdb",
+      "setupCommands": [{ "text": "-enable-pretty-printing", "ignoreFailures": true }],
+      "preLaunchTask": "build:asteroids",
+      "externalConsole": false
+    }
+  ]
+}
