@@ -11,12 +11,17 @@ expectations must all hold, as without the edits.
 The run is headless, where the autopilot doesn't pace frames, so the host holds the game at
 each of those frames (RELOAD_HOLD) until the next version loads, and the edits are made to
 a copy of src/ while it holds. Each edit is one file: each save is a reload.
+
+Python, not Zen C: it runs the host beside it, with its own environment, and watches its log
+while it edits the game, and Zen C's std/process can only run a command line to its end. Windows,
+macOS, and Linux (the host's .exe on Windows).
 """
 import os, shutil, subprocess, sys, tempfile, time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SCRIPT = os.path.join(HERE, "autopilot", "playthrough.autopilot")
-HOST = os.path.abspath(sys.argv[1]) if len(sys.argv) > 1 else os.path.join(HERE, "build-headless", "asteroids-dev")
+EXE = ".exe" if os.name == "nt" else ""
+HOST = os.path.abspath(sys.argv[1]) if len(sys.argv) > 1 else os.path.join(HERE, "build-headless", "asteroids-dev" + EXE)
 
 # (the frame to hold at, the edit: file, old, new)
 EDITS = [
@@ -27,6 +32,11 @@ EDITS = [
 ]
 
 
+def read(path):
+    with open(path, encoding="utf-8", errors="replace") as f:  # (\r\n read as \n)
+        return f.read()
+
+
 def main():
     if not os.path.exists(HOST):
         sys.exit(f"no {HOST}: build the headless host first (CMakeLists.txt says how)")
@@ -34,7 +44,7 @@ def main():
     shutil.copytree(os.path.join(HERE, "src"), os.path.join(work, "src"))
     os.makedirs(os.path.join(work, "build"))
     log_path = os.path.join(work, "run.log")
-    log = open(log_path, "w")
+    log = open(log_path, "w", encoding="utf-8")
     env = dict(os.environ, LIBWGF_AUTOPILOT=SCRIPT, RELOAD_HOLD=",".join(str(f) for f, _ in EDITS),
                ASTEROIDS_GAME="src/game/game.zc")  # the copy's
     host = subprocess.Popen([HOST], cwd=work, env=env, stdout=log, stderr=subprocess.STDOUT)
@@ -42,10 +52,10 @@ def main():
     def wait_for(text, seconds):
         end = time.time() + seconds
         while time.time() < end:
-            if text in open(log_path).read():
+            if text in read(log_path):
                 return True
             if host.poll() is not None:
-                return text in open(log_path).read()
+                return text in read(log_path)
             time.sleep(0.02)
         return False
 
@@ -55,10 +65,11 @@ def main():
         ok = ok and wait_for(f"host: holding at frame {frame} for version {version}", 60)
         time.sleep(0.05)  # (a modification time apart from the version before's)
         p = os.path.join(work, path)
-        s = open(p).read()
+        s = read(p)
         if old not in s:
             sys.exit(f"{path}: '{old}' isn't there")
-        open(p, "w").write(s.replace(old, new, 1))
+        with open(p, "w", encoding="utf-8", newline="") as f:
+            f.write(s.replace(old, new, 1))
         ok = ok and wait_for(f"version {version} of src/game/game.zc loaded", 30)
         print(f"frame {frame}: version {version} {'loaded' if ok else 'NOT loaded'}")
     try:
@@ -66,7 +77,7 @@ def main():
     except subprocess.TimeoutExpired:
         host.kill()
     log.close()
-    text = open(log_path).read()
+    text = read(log_path)
     for l in text.splitlines():
         if "wgf_autopilot: FAIL" in l or "wgf_autopilot: PASS" in l or l.startswith(("reload:", "host:")):
             print("  " + (l.split("] ")[-1] if "] " in l else l))

@@ -68,6 +68,13 @@ is the API of the libwgf the binding is pinned to (its `version` and `api_digest
 a copy of a staged variant's `share/wgf/libwgf-api.json`. For a libwgf with other calls, move
 the pin: `tools/gen_binding.py --wgf <variant>`.
 
+### CMake, and Python 3 for the tools
+
+Programs build with CMake 3.21 or later. The tools (`tools/*.py`, the template's
+`tools/serve_web.py`, and Asteroids' `reload_playthrough.py`) are in Python 3 for now, on Windows,
+macOS, and Linux. [docs/CONVENTIONS.md](docs/CONVENTIONS.md) says why they aren't in Zen C, and
+what would let them move.
+
 ## Hot reload
 
 What a reload keeps, what it refuses, and why: the fork's

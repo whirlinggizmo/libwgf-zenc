@@ -7,11 +7,14 @@ desktop host that hot reloads its game code (-DHOT_RELOAD=ON).
 --wgf-home is a libwgf's staged variants (its out/, which libwgf's tools/stage_variant.py
 fills): the program builds against <wgf-home>/<platform>/<debug|release> by default
 (-DWGF_OUT=<variant> names another). WGF_HOME, from the environment, when it isn't given.
+
+Python for now, not Zen C: a tool in Zen C would run with `zc run`, and zc's `run` passes the
+program no arguments yet (it reads them as more sources), so it would have to be built first,
+into a program per platform. It moves to Zen C once zc's `run` passes them. Windows, macOS, and Linux.
 """
 
 import argparse
 import os
-import platform
 import shutil
 import sys
 from pathlib import Path
@@ -24,7 +27,7 @@ def native_platform():
     if sys.platform == 'win32' or sys.platform in ('cygwin', 'msys'):
         return 'windows-x64-mingw'
     if sys.platform == 'darwin':
-        return 'macos-arm64' if platform.machine() == 'arm64' else 'macos-x64'
+        return 'macos-arm64'  # libwgf's only macOS variant
     return 'linux-x64'
 
 
@@ -66,7 +69,7 @@ def main():
         for k, v in values.items():
             text = text.replace(k, v)
         target.write_text(text, encoding='utf-8', newline='')
-    print(f'new.py: {name} made in {dest}: `cd {dest} && cmake -B build && cmake --build build` builds it '
+    print(f'new.py: {name} made in {dest}. In it, `cmake -B build` and then `cmake --build build` build it '
           f'(-DHOT_RELOAD=ON for its hot reload host; its README says more)')
     return 0
 

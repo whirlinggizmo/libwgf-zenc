@@ -3,14 +3,18 @@
 
   generated  bindings/zenc/libwgf-api.json is the variant's share/wgf/libwgf-api.json, and
              wgf.zc what tools/gen_binding.py writes from it
-  binding    the binding's test (bindings/zenc/test/main.zc) transpiled by zc, then built by
-             each C compiler there is (cc, and tcc, which is how hot reload compiles a
-             module) against the variant, and run. The C compiler checks every prototype zc
-             emits against the header's.
+  binding    the binding's test (bindings/zenc/test/main.zc) built with CMake as any Zen C
+             program on libwgf is (its CMakeLists.txt), against the variant, and run; and its
+             C compiled by tcc too, which is how hot reload compiles a module. The C compiler
+             checks every prototype zc emits against the header's.
 
     tools/check.py --wgf <libwgf>/out/linux-x64/debug-headless [--only generated,binding]
 
-zc is the one on PATH, or ZC. Exit 1 when a check fails.
+zc is the one on PATH, or ZC; cmake and tcc the ones on PATH. Exit 1 when a check fails.
+
+Python, not Zen C: a check runs other programs (zc, cmake, the compilers, the test) and reads
+what they print, and Zen C's std/process can't do that portably yet: it hands one command line
+to the shell, unquoted, and captures neither stderr nor a timeout. Windows, macOS, and Linux.
 """
 
 import argparse
@@ -42,40 +46,49 @@ def step_binding(wgf):
     if not zc:
         print('  [SKIP] binding: no zc on PATH (or ZC)')
         return True
-    if not os.path.exists(os.path.join(wgf, 'lib', 'libwgf.a')):
-        print(f'  [SKIP] binding: no lib/libwgf.a in {wgf}')
+    if not os.path.isdir(os.path.join(wgf, 'lib')):
+        print(f'  [SKIP] binding: no lib/ in {wgf}')
+        return True
+    cmake = shutil.which('cmake')
+    if not cmake:
+        print('  [SKIP] binding: no cmake on PATH')
         return True
     work = tempfile.mkdtemp()
     try:
-        include = os.path.join(wgf, 'include')
-        c = os.path.join(work, 'main.c')
-        r = subprocess.run([zc, 'transpile', '-I', include, '-I', os.path.join(ROOT, 'bindings', 'zenc'),
-                            os.path.join(ROOT, 'bindings', 'zenc', 'test', 'main.zc'), '-o', c],
-                           cwd=ROOT, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+        build = os.path.join(work, 'build')
+        # the test's CMakeLists.txt: built as any Zen C program on libwgf, with the link line
+        # libwgf's staged wgf_app.cmake gives this platform
+        r = run([cmake, '-S', os.path.join(ROOT, 'bindings', 'zenc', 'test'), '-B', build,
+                 f'-DWGF_OUT={wgf}', f'-DWGF_ZC={zc}', '-DCMAKE_BUILD_TYPE=Debug'])
+        if r.returncode == 0:
+            r = run([cmake, '--build', build, '--config', 'Debug'])
         if r.returncode != 0:
-            return report('binding (zc)', False, r.stdout)
-        # libwgf.a holds C++ (RmlUi, Jolt): its runtime, by path, as tcc doesn't search for it
-        cxx = shutil.which('g++') or shutil.which('c++')
-        runtime = subprocess.run([cxx, '-print-file-name=libstdc++.so'], capture_output=True,
-                                 text=True).stdout.strip() if cxx else '-lstdc++'
-        compilers = [x for x in (shutil.which('cc') or shutil.which('gcc'), shutil.which('tcc')) if x]
-        ok = True
-        for compiler in compilers:
-            name = os.path.basename(compiler)
-            program = os.path.join(work, 'test_' + name)
-            b = subprocess.run([compiler, '-I', include, c, os.path.join(wgf, 'lib', 'libwgf.a'), runtime,
-                                '-lpthread', '-ldl', '-lm', '-o', program],
-                               stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
-            if b.returncode != 0:
-                ok = report(f'binding ({name}, built)', False, b.stdout) and ok
-                continue
-            run = subprocess.run([program], cwd=work, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
-                                 text=True, timeout=120)
-            ok = report(f'binding ({name}, run)', run.returncode == 0 and 'zenc binding test: PASS' in run.stdout,
-                        run.stdout) and ok
+            return report('binding (cmake, built)', False, r.stdout)
+        program = next((os.path.join(d, f) for d, _, files in os.walk(build) for f in files
+                        if f in ('binding_test', 'binding_test.exe')), None)
+        if not program:
+            return report('binding (cmake, built)', False, f'no binding_test in {build}')
+        test = run([program], cwd=os.path.dirname(program), timeout=120)
+        ok = report('binding (cmake, run)', test.returncode == 0 and 'zenc binding test: PASS' in test.stdout,
+                    test.stdout)
+        # tcc, which hot reload compiles a module with, takes the same C: compiled only, as a
+        # module is (the host resolves its calls), so no link line
+        tcc = shutil.which('tcc')
+        c = os.path.join(build, 'zc', 'binding_test', 'main.c')
+        if tcc:
+            t = run([tcc, '-c', '-I', os.path.join(wgf, 'include'), c, '-o', os.path.join(work, 'main.o')])
+            ok = report('binding (tcc, compiled)', t.returncode == 0, t.stdout) and ok
+        else:
+            print('  [SKIP] binding (tcc): no tcc on PATH')
         return ok
     finally:
         shutil.rmtree(work, ignore_errors=True)
+
+
+def run(command, **kwargs):
+    """A command's exit and its output, stdout and stderr together."""
+    return subprocess.run(command, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
+                          encoding='utf-8', errors='replace', **kwargs)
 
 
 def main():

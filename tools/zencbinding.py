@@ -1,6 +1,6 @@
 """The Zen-C binding: libwgf's C API declared for zc, so a Zen-C program knows every libwgf
 type, constant, and call, written by tools/gen_binding.py into bindings/zenc/wgf.zc from
-the headers' model (tools/headers.py). Standard library only.
+libwgf's API (bindings/zenc/libwgf-api.json). Standard library only.
 
 A Zen-C program imports it (`import "wgf.zc"`) and builds against a staged variant's
 include/ and library. The file includes every public header, so the C compiler sees the
@@ -19,6 +19,8 @@ real declarations, and declares to zc what they hold, emitting nothing that coul
   - each `static inline` call (the math) and each function-like macro (wgf_log_info) as
     a bare `extern`, which emits nothing: callable, as C defines them.
 A parameter named like a Zen-C keyword gets a trailing underscore.
+
+Python, as tools/gen_binding.py is, which imports it (its header says why).
 """
 from pathlib import Path
 

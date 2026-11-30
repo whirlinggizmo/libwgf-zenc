@@ -1,4 +1,4 @@
-// The Zen-C binding's test (tools/check_binding.py, the zenc step): a program that imports
+// The Zen-C binding's test (tools/check.py's binding check; CMakeLists.txt builds it): a program that imports
 // bindings/zenc/wgf.zc and calls libwgf through it, one of each kind the binding declares --
 // handles, a math value, an enum, a color constant, a static inline call, and a log macro --
 // in a frame of the headless variant, then prints its verdict.

@@ -4,7 +4,11 @@ LAN at this machine's address (it prints it), so a phone or another machine can 
 
 A server already on the port (the last launch's, left running) is used as it is: it serves the
 same folder, so the new build. Either way it prints a line starting "Serving HTTP", which
-VS Code's "serve @NAME@-web" task waits for. Standard library only, on any platform.
+VS Code's "serve @NAME@-web" task waits for. Standard library only, on Windows, macOS, and Linux.
+
+Python, not Zen C: a web build needs Emscripten, which brings its own Python, so this adds
+nothing to install; a server in Zen C would be a program to build first, as zc's `run` passes no
+arguments yet.
 
   python3 tools/serve_web.py [--port 8000] [--host 0.0.0.0] [--directory build-web/@NAME@]
 """
