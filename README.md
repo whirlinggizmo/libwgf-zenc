@@ -15,19 +15,27 @@ an add-on, kept apart from libwgf itself.
   from a staged libwgf's `share/wgf/api.json`, and `bindings/zenc/libwgf.json`, the libwgf it
   was written from. `tools/check.py` checks both, and builds and runs the binding's test.
 
-## Status
+## Start a program
 
-Split from libwgf at bca8033, with its history (`git log` here is libwgf's for these files).
-The files are still at their libwgf paths, and still lean on a libwgf checkout:
+```sh
+tools/new.py ~/games/mygame --wgf-home <libwgf>/out     # from templates/zen-c
+cd ~/games/mygame
+cmake -B build -DHOT_RELOAD=ON && cmake --build build
+./build/mygame-hotreload                                # edit and save src/app.zc
+```
 
-- the template includes libwgf's `cmake/wgf_app.cmake`, which transpiles `.zc` sources;
-- a project is made from it by libwgf's `wgf new --lang zen-c`;
-- Asteroids builds with a Makefile, from a libwgf checkout (its staged variants, and its
-  `games/asteroids/assets`), with tcc at `~/toolchains/tcc`.
+`--wgf-home` is a libwgf's staged variants (its `out/`): the program builds against
+`<platform>/<debug|release>` there, or the variant `-DWGF_OUT=` names. `cmake/wgf_zenc.cmake`
+is how: `.zc` sources transpiled by zc, then built by the `wgf_app.cmake` libwgf stages
+with each variant (`share/wgf/cmake/`), and the hot reload host by zc's `ZcReload.cmake`.
 
-Next, this repo gets CMake of its own for `.zc` sources, built against a staged variant
-alone, and its own way to start a project. Then libwgf drops its Zen C support. (The binding
-already needs only a staged libwgf: no clang, none of libwgf's tools.)
+Nothing here needs a libwgf checkout: a staged variant is enough, for building and for
+regenerating the binding. Everything is Python and CMake, for Linux, Windows and macOS alike.
+
+## History
+
+Split from libwgf at bca8033 (`git log` here is libwgf's for these files), with Asteroids from
+Rob's Zen C notes, both with their history.
 
 ## What it needs
 

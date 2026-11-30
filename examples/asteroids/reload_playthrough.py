@@ -5,7 +5,8 @@ field added at the front of the game's state (version 3, while it flies into the
 every field moves), the explosion (version 4, on the game-over screen). The playthrough's
 expectations must all hold, as without the edits.
 
-    python3 reload_playthrough.py            (after `make out/native_headless/host`)
+    python3 reload_playthrough.py [HOST]   (HOST: a headless asteroids-dev, by default
+                                           build-headless/asteroids-dev: CMakeLists.txt)
 
 The run is headless, where the autopilot doesn't pace frames, so the host holds the game at
 each of those frames (RELOAD_HOLD) until the next version loads, and the edits are made to
@@ -14,9 +15,8 @@ a copy of src/ while it holds. Each edit is one file: each save is a reload.
 import os, shutil, subprocess, sys, tempfile, time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-WGF = os.environ.get("WGF_ROOT", os.path.expanduser("~/projects/github/whirlinggizmo/libwgf"))
-SCRIPT = os.path.join(WGF, "games/asteroids/autopilot/playthrough.autopilot")
-HOST = os.path.join(HERE, "out/native_headless/host")
+SCRIPT = os.path.join(HERE, "autopilot", "playthrough.autopilot")
+HOST = os.path.abspath(sys.argv[1]) if len(sys.argv) > 1 else os.path.join(HERE, "build-headless", "asteroids-dev")
 
 # (the frame to hold at, the edit: file, old, new)
 EDITS = [
@@ -29,13 +29,14 @@ EDITS = [
 
 def main():
     if not os.path.exists(HOST):
-        sys.exit("build the host first: make out/native_headless/host")
+        sys.exit(f"no {HOST}: build the headless host first (CMakeLists.txt says how)")
     work = tempfile.mkdtemp(prefix="asteroids_reload_")
     shutil.copytree(os.path.join(HERE, "src"), os.path.join(work, "src"))
     os.makedirs(os.path.join(work, "build"))
     log_path = os.path.join(work, "run.log")
     log = open(log_path, "w")
-    env = dict(os.environ, LIBWGF_AUTOPILOT=SCRIPT, RELOAD_HOLD=",".join(str(f) for f, _ in EDITS))
+    env = dict(os.environ, LIBWGF_AUTOPILOT=SCRIPT, RELOAD_HOLD=",".join(str(f) for f, _ in EDITS),
+               ASTEROIDS_GAME="src/game/game.zc")  # the copy's
     host = subprocess.Popen([HOST], cwd=work, env=env, stdout=log, stderr=subprocess.STDOUT)
 
     def wait_for(text, seconds):

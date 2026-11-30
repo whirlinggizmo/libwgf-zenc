@@ -1,0 +1,29 @@
+# Asteroids in Zen C on libwgf, with hot reload. Built by libwgf-zenc's cmake/wgf_zenc.cmake
+# (it says what can be set) against a staged libwgf variant:
+#
+#   cmake -B build -DWGF_HOME=<libwgf>/out && cmake --build build
+#       build/asteroids-dev   the game in a window, src/game/*.zc reloaded on each save
+#       build/asteroids       the release program: the game with its own main, no reloading
+#   cmake -B build-headless -DWGF_HOME=<libwgf>/out -DWGF_HEADLESS=ON && cmake --build build-headless
+#       the same with no window or GPU (reload_playthrough.py runs its asteroids-dev)
+#   emcmake cmake -B build-web -DWGF_HOME=<libwgf>/out -DCMAKE_BUILD_TYPE=Release && cmake --build build-web
+#       the release program for the browser: build-web/asteroids/, a static folder
+#
+# src/game/          the game: what reloads on save
+# src/main_dev.zc    the development program, which loads and reloads the game
+# src/main_release.zc  the release program
+# assets/, autopilot/  libwgf's Asteroids' (games/asteroids)
+cmake_minimum_required(VERSION 3.21)
+project(asteroids LANGUAGES C)
+include("${CMAKE_CURRENT_SOURCE_DIR}/../../cmake/wgf_zenc.cmake")
+
+file(GLOB game_sources CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/src/game/*.zc")
+# `--cc tcc` only makes the C avoid what tcc lacks (__auto_type); every compiler takes it.
+wgf_zenc_app(asteroids SOURCES src/main_release.zc DEPENDS ${game_sources} ASSETS assets ZC_FLAGS --cc tcc)
+if(EMSCRIPTEN)
+    target_link_options(asteroids PRIVATE -sSTACK_SIZE=524288)
+else()
+    wgf_zenc_reload_host(asteroids-dev HOST src/main_dev.zc MODULE src/game/game.zc)
+    # the game's assets beside it too: libwgf reads them from the program's folder
+    add_dependencies(asteroids-dev asteroids)
+endif()

@@ -8,11 +8,11 @@ emcmake cmake -B build-web && cmake --build build-web             # for the web:
 python3 tools/serve_web.py                                        # and serve it: http://127.0.0.1:8000/
 ```
 
-It builds against a staged variant of the libwgf `wgf new` made it from: `WGF_ROOT` in `CMakeLists.txt`, and its `out/<platform>/<debug|release>`, by the build type (`-DCMAKE_BUILD_TYPE=Release`). Stage one there first with `tools/stage_variant.py <preset>` (`linux-x64-debug`, `wasm32-release`, ...), or name another with `-DWGF_OUT=<path>`. libwgf's `cmake/wgf_app.cmake` says what else can be set.
+It builds against a staged libwgf variant: `WGF_HOME` in `CMakeLists.txt` (a libwgf's `out/`, given to libwgf-zenc's `tools/new.py`), and its `<platform>/<debug|release>`, by the build type (`-DCMAKE_BUILD_TYPE=Release`). Stage one there first with libwgf's `tools/stage_variant.py <preset>` (`linux-x64-debug`, `wasm32-release`, ...), or name another with `-DWGF_OUT=<path>`. It builds with the libwgf-zenc `WGF_ZENC` names, whose `cmake/wgf_zenc.cmake` says what else can be set.
 
 `src/main.zc` sets an 800 by 600 design, fitted to any window or screen with bars (`wgf_presentation_set`; libwgf's `wgf_presentation.h` has the other modes): draw in those coordinates whatever the window's size.
 
-`src/main.zc`, with the `src/app.zc` it imports, is transpiled to C by `zc` at each build (on PATH, or `-DWGF_ZC=<path>`), with libwgf's Zen C binding on its import path (`import "wgf.zc";`): libwgf's `bindings/zenc/README.md` says what it declares and which zc it needs.
+`src/main.zc`, with the `src/app.zc` it imports, is transpiled to C by `zc` at each build (on PATH, or `-DWGF_ZC=<path>`), with libwgf-zenc's binding on its import path (`import "wgf.zc";`): its `bindings/zenc/README.md` says what it declares, and its `README.md` which zc it needs.
 
 `zenc.server.json` tells zc's language server (`zc lsp`) the same paths, so an editor finds `wgf.zc` and libwgf's headers: written for this machine's desktop debug variant; change its second path to the variant you build against.
 

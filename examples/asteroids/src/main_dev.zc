@@ -15,12 +15,17 @@
 // keeps across reloads and moves to a new layout when an edit changes GameState: the
 // host holds none of it.
 //
-// The whole of libwgf is linked in and exported (see the Makefile), so the game's
-// code finds any wgf_ function in this process.
+// The whole of libwgf is linked in and exported (wgf_zenc_reload_host, CMakeLists.txt), so
+// the game's code finds any wgf_ function in this process.
 //
-// Usage: ./host [frames]     (frames: quit after this many; default: run until closed)
+// Usage: asteroids-dev [frames]   (frames: quit after this many; default: run until closed)
+// Env:   ASTEROIDS_GAME=path      the game's root .zc to load instead of this folder's
+//                                 src/game/game.zc (reload_playthrough.py edits a copy);
+//                                 its C goes to build/game.c beside where it runs
 
 import "std/reload.zc"
+
+include "reload_paths.h"
 
 include <stdio.h>
 include <stdlib.h>
@@ -121,11 +126,17 @@ fn main(argc: int, argv: char**) -> int {
         holds = strchr(holds, ',');
         if holds != NULL { holds = holds + 1; }
     }
-    mkdir("build", 0755);
     setvbuf(stdout, NULL, _IOLBF, 0);
 
-    host.code = Reloader::new("src/game/game.zc", "build/game.c");
-    host.code.add_include(WGF_INCLUDE); // the staged libwgf's headers (the Makefile sets it)
+    let game_zc = getenv("ASTEROIDS_GAME");
+    if game_zc != NULL {
+        mkdir("build", 0755);
+        host.code = Reloader::new(game_zc, "build/game.c");
+    } else {
+        host.code = Reloader::new(ZC_RELOAD_MODULE, ZC_RELOAD_C);
+    }
+    host.code.set_zc(ZC_RELOAD_ZC);
+    host.code.set_zc_flags(ZC_RELOAD_ZC_FLAGS); // the staged libwgf's headers, and the binding's
     if !host.code.build() || !take_entry_points(&host) {
         fprintf(stderr, "host: fix it and save\n");
     }

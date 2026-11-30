@@ -1,0 +1,27 @@
+# Asteroids
+
+libwgf's Asteroids in Zen C, its game code hot reloaded while it plays: save a file in
+`src/game/` and the running game switches to it between two frames, its state kept, even
+when an edit changes the state's layout.
+
+```sh
+cmake -B build -DWGF_HOME=<libwgf>/out && cmake --build build
+./build/asteroids-dev          # the game in a window; edit and save src/game/*.zc
+./build/asteroids              # the release program: the game with its own main
+```
+
+It builds against a staged libwgf variant (`<WGF_HOME>/<platform>/<debug|release>`, or
+`-DWGF_OUT=<variant>`) with this repo's `cmake/wgf_zenc.cmake`, and needs the zc this repo's
+README names. `CMakeLists.txt` also has the headless and web builds.
+
+- `src/game/`: the game, what reloads.
+- `src/main_dev.zc`: the development program. It owns the window and libwgf and reloads
+  the game (zc's `std/reload.zc`). In VS Code, open this folder: `.vscode/launch.json`'s
+  "Asteroids: dev host" configurations debug it, a breakpoint in `src/game/*.zc` binding in
+  each version as it loads.
+- `src/main_release.zc`: the release program, for the desktop and the web.
+- `reload_playthrough.py`: the game's autopilot playthrough, edited three times while it
+  plays (a callback libwgf holds, a field added at the front of the state, the explosion),
+  on the headless `asteroids-dev`. Its expectations must all hold, as without the edits.
+- `assets/`, `autopilot/`: libwgf's Asteroids' (its `games/asteroids`).
+- `FRICTION.md`: what was hard in Zen C while writing it.
