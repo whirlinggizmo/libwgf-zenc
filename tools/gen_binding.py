@@ -60,10 +60,7 @@ def load(path):
 
 def staged(wgf):
     """A staged variant's libwgf-api.json."""
-    share = os.path.join(wgf, 'share', 'wgf')
-    path = os.path.join(share, 'libwgf-api.json')
-    if not os.path.exists(path) and os.path.exists(os.path.join(share, 'api.json')):
-        path = os.path.join(share, 'api.json')  # (its name in variants staged before libwgf renamed it)
+    path = os.path.join(wgf, 'share', 'wgf', 'libwgf-api.json')
     if not os.path.exists(path):
         raise SystemExit(f'gen_binding.py: no share/wgf/libwgf-api.json in {wgf}: is it a staged libwgf variant?')
     return path
