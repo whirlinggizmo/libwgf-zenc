@@ -100,9 +100,9 @@ def write(api, mark):
         out.append(f'extern struct {name};\n')
     by_header = {}
     for name, enum in api.enums.items():
-        by_header.setdefault(enum.header, []).append(('enum', enum.offset, name))
+        by_header.setdefault(enum.header, []).append(('enum', enum.place, name))
     for name, fn in api.functions.items():
-        by_header.setdefault(fn.header, []).append(('fn', fn.offset, name))
+        by_header.setdefault(fn.header, []).append(('fn', fn.place, name))
     for name, header in api.macros.items():
         by_header.setdefault(header, []).append(('macro', 1 << 40, name))
     defines = {}
