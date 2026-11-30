@@ -11,9 +11,7 @@ tools/stage_variant.py) to move the pin. No clang, none of libwgf's tools.
     tools/gen_binding.py [--wgf <variant>] --check           exit 1 if either is stale (with
                                                              --wgf: if the variant's API differs)
 
-Python for now, not Zen C: a tool in Zen C would run with `zc run`, and zc's `run` passes the
-program no arguments yet (it reads them as more sources), so it would have to be built first,
-into a program per platform. It moves to Zen C once zc's `run` passes them. Windows, macOS, and Linux.
+Python, as all of libwgf-zenc's tooling is (docs/CONVENTIONS.md says why). Windows, macOS, and Linux.
 """
 
 import argparse

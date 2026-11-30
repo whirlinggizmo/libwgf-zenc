@@ -1,42 +1,34 @@
 # Conventions
 
-## Tools (Rob, 2026-11-30)
+## Tools: Python, on Windows, macOS, and Linux (Rob, 2026-11-30)
 
 The rule:
 
-- **A tool is written in Zen C** where Zen C can do the job: the generator, the checks, the
-  new-project tool, and any tool a template or an example ships. Everyone who uses the binding
-  already has Zen C, so a tool in Zen C needs nothing more.
-- **Python is the fallback**, only where Zen C can't do the job, as the common mainstream tooling
-  language. Such a tool's header says why it isn't in Zen C.
-- **Every tool works on Windows, macOS, and Linux.** No shell scripts, no hard-coded path
-  separators, and no programs assumed beyond the language's own and the build's (zc, CMake,
+- **Tooling is Python, standard library only:** the generator, the checks, the new-project
+  tool, and any tool a template or an example ships. Builds are CMake. There are no shell
+  scripts and no Makefiles.
+- **Every tool works on Windows, macOS, and Linux.** No hard-coded path separators, text read
+  and written as UTF-8, and no programs assumed beyond Python and the build's own (zc, CMake,
   the C compilers).
 
-### What that means for Zen C today
+### Why not Zen C
 
-A tool in Zen C needs compiling before it runs. That isn't the obstacle, because `zc run`
-compiles and runs a file in one step, and anyone using the binding has zc and a C compiler.
-These are the obstacles today:
+libwgf's rule for its bindings is that a binding's tools are written in the binding's own
+language, with Python as the fallback. That rule is relaxed here, as it is for libwgf-daslang,
+and for two reasons:
 
-- **`zc run` passes the program no arguments.** It reads them as more source files. Until it
-  passes them, a tool that takes arguments has to be built into a program first, one per
-  platform.
-- **`std/process.zc` can't run programs portably.** It hands one unquoted command line to the
-  shell, captures neither stderr nor a timeout, and can't set a program's environment or start
-  one in the background.
+- **CI.** This repo has no CI yet. Its first job would be the quick check, `tools/gen_binding.py
+  --check` (the pinned API and `wgf.zc` match), which needs only Python. With tools in Zen C,
+  CI would have to build zc (Rob's fork) just to run them.
+- **Zen C can't do the job yet:**
+  - `zc run` passes the program no arguments; it reads them as more source files.
+  - `std/process.zc` hands one unquoted command line to the shell. It can't capture stderr, set
+    a timeout or an environment, or start a program in the background.
 
-### Each tool, and why
-
-| Tool | Language | Why |
-|---|---|---|
-| `tools/gen_binding.py`, `tools/zencbinding.py` | Python for now | Takes arguments (`--wgf`, `--check`). Moves to Zen C once `zc run` passes them. |
-| `tools/new.py` | Python for now | Takes arguments, as above. It is the tool most worth moving, since every new program runs it. |
-| `tools/check.py` | Python | Runs zc, CMake, the compilers and the test, and reads what they print. |
-| `examples/asteroids/reload_playthrough.py` | Python | Runs the host in the background with its own environment, and watches its log while it edits the game. |
-| `templates/zen-c/tools/serve_web.py` | Python | A web build needs Emscripten, which brings its own Python, so this adds nothing to install. |
-
-Each tool's header gives the same reason.
+We revisit the rule when CI needs zc anyway, that is, when it starts building and running
+apps. By then, `zc run` has to pass arguments and `std/process` has to run programs portably.
+Both are changes to Rob's fork. `tools/new.py` would move first, since everyone starting a
+program runs it.
 
 ### Cross-platform
 

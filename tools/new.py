@@ -8,9 +8,7 @@ desktop host that hot reloads its game code (-DHOT_RELOAD=ON).
 fills): the program builds against <wgf-home>/<platform>/<debug|release> by default
 (-DWGF_OUT=<variant> names another). WGF_HOME, from the environment, when it isn't given.
 
-Python for now, not Zen C: a tool in Zen C would run with `zc run`, and zc's `run` passes the
-program no arguments yet (it reads them as more sources), so it would have to be built first,
-into a program per platform. It moves to Zen C once zc's `run` passes them. Windows, macOS, and Linux.
+Python, as all of libwgf-zenc's tooling is (docs/CONVENTIONS.md says why). Windows, macOS, and Linux.
 """
 
 import argparse

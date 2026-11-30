@@ -12,9 +12,7 @@
 
 zc is the one on PATH, or ZC; cmake and tcc the ones on PATH. Exit 1 when a check fails.
 
-Python, not Zen C: a check runs other programs (zc, cmake, the compilers, the test) and reads
-what they print, and Zen C's std/process can't do that portably yet: it hands one command line
-to the shell, unquoted, and captures neither stderr nor a timeout. Windows, macOS, and Linux.
+Python, as all of libwgf-zenc's tooling is (docs/CONVENTIONS.md says why). Windows, macOS, and Linux.
 """
 
 import argparse

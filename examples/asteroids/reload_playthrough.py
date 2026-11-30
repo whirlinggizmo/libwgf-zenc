@@ -12,9 +12,8 @@ The run is headless, where the autopilot doesn't pace frames, so the host holds 
 each of those frames (RELOAD_HOLD) until the next version loads, and the edits are made to
 a copy of src/ while it holds. Each edit is one file: each save is a reload.
 
-Python, not Zen C: it runs the host beside it, with its own environment, and watches its log
-while it edits the game, and Zen C's std/process can only run a command line to its end. Windows,
-macOS, and Linux (the host's .exe on Windows).
+Python, as all of libwgf-zenc's tooling is (docs/CONVENTIONS.md, at the repo's root, says why).
+Windows, macOS, and Linux (the host's .exe on Windows).
 """
 import os, shutil, subprocess, sys, tempfile, time
 
