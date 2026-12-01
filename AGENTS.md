@@ -1,0 +1,37 @@
+# libwgf-zenc: notes for agents
+
+libwgf's Zen C binding, in a repository of its own. [README.md](README.md) says what is here
+and what it requires. **[docs/CONVENTIONS.md](docs/CONVENTIONS.md) holds the rules, and they
+apply to every change:**
+
+- **Tools:** Python, standard library only; builds are CMake. There aren't any shell scripts or
+  Makefiles. Every tool works on Windows, macOS, and Linux.
+- **Writing:** "application", never "program" (a shader program keeps the word); not-negation,
+  never no-negation; Latinate, not Germanic, for what a call or a tool does. These apply to
+  READMEs, docs, comments, and tool messages.
+
+## Words and boundaries
+
+- It's libwgf's **binding**, never an "add-on".
+- libwgf doesn't know of this repo: libwgf's docs don't name it, and a change here never
+  requires one in libwgf. Ask libwgf for a change to libwgf, and don't edit its checkout.
+- This repo holds everything that is both libwgf and Zen C: the binding, the template, the
+  examples, the hot reload host's CMake. Rob's zc fork (robknopf/zenc, `feat/reload-harness`)
+  holds only Zen C.
+
+## libwgf, and the pin
+
+- `WGF_HOME`, an environment variable, names the libwgf: an unpacked release, or a libwgf
+  checkout's `dist/`.
+- `bindings/zenc/libwgf-api.json` is a full copy of that libwgf's `libwgf-api.json`, and
+  `wgf.zc` is generated from it. When libwgf's API changes, re-pin:
+  `python3 tools/gen_binding.py --wgf $WGF_HOME`, then commit both files.
+- `wgf.zc`'s doc comments are libwgf's, from its headers: change them in libwgf, not here.
+
+## Before a commit
+
+- `python3 tools/check.py` (against `WGF_HOME`): the generated files, and the binding's test
+  built with CMake and run.
+- After a change to the hot reload host or the Asteroids example, run
+  `examples/asteroids/reload_playthrough.py` on the headless build (its CMakeLists.txt says how).
+- Commit messages don't carry attribution lines. Pushing to `main` is fine.

@@ -16,6 +16,9 @@ from Zen C, in a repo of its own (libwgf doesn't know of it).
   libwgf it's pinned to; `--wgf <libwgf>` moves the pin. `tools/check.py` checks
   both, and builds and runs the binding's test.
 
+Contributing: [docs/CONVENTIONS.md](docs/CONVENTIONS.md) holds the rules for tools and for
+writing, and [AGENTS.md](AGENTS.md) summarizes them for coding agents.
+
 ## Start an application
 
 ```sh
