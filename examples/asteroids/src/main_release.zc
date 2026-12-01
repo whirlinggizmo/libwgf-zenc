@@ -1,4 +1,4 @@
-// The release program (main_dev.zc is the development one): the game with its own main,
+// The release application (main_dev.zc is the development one): the game with its own main,
 // compiled ahead of time and linked directly with libwgf. No reload, no libtcc.
 // `make web` builds it for the browser.
 

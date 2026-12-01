@@ -1,10 +1,10 @@
-// The development program (main_release.zc is the release one): the reload host for
+// The development application (main_release.zc is the release one): the reload host for
 // Asteroids. It owns the window and libwgf, and src/game/*.zc is
 // rebuilt and reloaded in memory (std/reload.zc: Zen C -> C -> libtcc) on every save.
 //
-// libwgf takes callbacks in one call only, wgf_app_run. The host gives it these fixed
+// libwgf accepts callbacks in one call only, wgf_app_run. The host passes it these fixed
 // functions, which call the game through pointers a reload swaps, so libwgf never
-// holds a pointer into reloaded code. A function pointer the game hands libwgf (a
+// holds a pointer into reloaded code. A function pointer the game passes to libwgf (a
 // behavior's callback) is the Reloader's stub, which follows the function to each new
 // version, so it can't dangle when the old one is released.
 //
@@ -12,8 +12,8 @@
 // breakpoint in src/game/*.zc binds in each version as it loads.
 //
 // The game's state is its own global (`game`, in src/game/state.zc), which the Reloader
-// keeps across reloads and moves to a new layout when an edit changes GameState: the
-// host holds none of it.
+// preserves across reloads and moves to a new layout when an edit changes GameState: the
+// host doesn't hold any of it.
 //
 // The whole of libwgf is linked in and exported (wgf_zenc_reload_host, CMakeLists.txt), so
 // the game's code finds any wgf_ function in this process.
@@ -74,11 +74,11 @@ fn hold_for_edit(host: Host*) {
 }
 
 // Looks up the game's entry points in the version just loaded. False, and `game`
-// untouched, if it has no game_frame.
+// untouched, if it doesn't have a game_frame.
 fn take_entry_points(host: Host*) -> bool {
     let frame: fn*() = host.code.symbol("game_frame");
     if frame == NULL {
-        fprintf(stderr, "host: the game has no game_frame; still running the previous version\n");
+        fprintf(stderr, "host: the game doesn't have a game_frame; still running the previous version\n");
         return false;
     }
     host.game.config = host.code.symbol("game_config");

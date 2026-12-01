@@ -1,4 +1,4 @@
-# wgf_zenc.cmake: Zen C programs on libwgf, built with CMake against a libwgf (WGF_HOME).
+# wgf_zenc.cmake: Zen C applications on libwgf, built with CMake against a libwgf (WGF_HOME).
 #
 #   include("<libwgf-zenc>/cmake/wgf_zenc.cmake")
 #   wgf_zenc_app(<name> SOURCES <main.zc> [DEPENDS <.zc>...] [ASSETS <dir>] [ZC_FLAGS <flag>...])
@@ -7,9 +7,9 @@
 # - wgf_zenc_app: each .zc source is transpiled to C by zc, with this repo's binding on its
 #   import path (`import "wgf.zc";`) and libwgf's headers (WGF_HOME/include) on its include path, and the C
 #   is built by libwgf's wgf_app() (WGF_HOME/cmake/wgf_app.cmake): its system
-#   libraries, the web's flags and page, the assets copied beside the program. DEPENDS: the
+#   libraries, the web's flags and page, the assets copied beside the application. DEPENDS: the
 #   .zc files a source imports, so a change to one transpiles it again.
-# - wgf_zenc_reload_host: a desktop program whose MODULE hot reloads while it runs, by its HOST
+# - wgf_zenc_reload_host: a desktop application whose MODULE hot reloads while it runs, by its HOST
 #   (zc's std/reload.zc), built by zc_reload_host from the ZcReload.cmake installed with zc,
 #   with all of libwgf linked in and exported for the module to call. x86-64 Linux (and
 #   Windows with an msvcrt MinGW-w64 gcc, MSYS2's MINGW64; untested here yet).
@@ -37,7 +37,7 @@ if(NOT WGF_HOME_USED)
     message(FATAL_ERROR "wgf_zenc: set WGF_HOME to an unpacked libwgf (or a libwgf checkout's dist/)")
 endif()
 if(NOT EXISTS "${WGF_HOME_USED}/cmake/wgf_app.cmake")
-    message(FATAL_ERROR "wgf_zenc: WGF_HOME (${WGF_HOME_USED}) is no libwgf: it has no cmake/wgf_app.cmake")
+    message(FATAL_ERROR "wgf_zenc: WGF_HOME (${WGF_HOME_USED}) isn't a libwgf: it doesn't have cmake/wgf_app.cmake")
 endif()
 include("${WGF_HOME_USED}/cmake/wgf_app.cmake")
 set(WGF_INCLUDE "${WGF_HOME_USED}/include")
@@ -104,13 +104,13 @@ function(wgf_zenc_reload_host name)
     zc_reload_host(${name} HOST "${arg_HOST}" MODULE "${arg_MODULE}" ZC "${wgf_zenc_zc}"
                    ZC_FLAGS -I "${WGF_INCLUDE}" -I "${WGF_ZENC_BINDING}" ${arg_ZC_FLAGS})
     wgf_link_libwgf(${name})
-    # All of libwgf in the host, for the module to call (it links none of it itself). A link
-    # option, so before the objects: the archive wgf_link_libwgf adds after them then adds
-    # nothing. Its C++ (RmlUi, Jolt) needs libstdc++ once all of it is in.
+    # All of libwgf in the host, for the module to call (it doesn't link any of it itself). A link
+    # option, so before the objects: the archive wgf_link_libwgf adds after them then doesn't
+    # add anything. Its C++ (RmlUi, Jolt) requires libstdc++ once all of it is in.
     # (wgf_lib: the variant's folder, which wgf_app.cmake picked)
     target_link_options(${name} PRIVATE "LINKER:--whole-archive,${wgf_lib}/libwgf.a,--no-whole-archive")
     target_link_libraries(${name} PRIVATE stdc++)
-    # libwgf's vendored code's notices, which a program ships, beside it as wgf_app copies them
+    # libwgf's vendored code's notices, which an application ships, beside it as wgf_app copies them
     add_custom_command(TARGET ${name} POST_BUILD
                        COMMAND "${CMAKE_COMMAND}" -E copy_if_different "${WGF_HOME_USED}/THIRD_PARTY_NOTICES.md"
                                "$<TARGET_FILE_DIR:${name}>/libwgf-THIRD_PARTY_NOTICES.md"

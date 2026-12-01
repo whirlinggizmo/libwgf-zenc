@@ -4,7 +4,7 @@
   generated  bindings/zenc/libwgf-api.json is the libwgf's libwgf-api.json, and wgf.zc what
              tools/gen_binding.py writes from it
   binding    the binding's test (bindings/zenc/test/main.zc) built with CMake as any Zen C
-             program on libwgf is (its CMakeLists.txt), against the debug-headless variant,
+             application on libwgf is (its CMakeLists.txt), against the debug-headless variant,
              and run; and its
              C compiled by tcc too, which is how hot reload compiles a module. The C compiler
              checks every prototype zc emits against the header's.
@@ -52,8 +52,8 @@ def step_binding(wgf):
     work = tempfile.mkdtemp()
     try:
         build = os.path.join(work, 'build')
-        # the test's CMakeLists.txt: built as any Zen C program on libwgf, with the link line
-        # libwgf's staged wgf_app.cmake gives this platform
+        # the test's CMakeLists.txt: built as any Zen C application on libwgf, with the link line
+        # libwgf's staged wgf_app.cmake provides for this platform
         r = run([cmake, '-S', os.path.join(ROOT, 'bindings', 'zenc', 'test'), '-B', build,
                  f'-DWGF_ZC={zc}', '-DCMAKE_BUILD_TYPE=Debug', '-DWGF_HEADLESS=ON'],
                 env=dict(os.environ, WGF_HOME=wgf))
@@ -68,8 +68,8 @@ def step_binding(wgf):
         test = run([program], cwd=os.path.dirname(program), timeout=120)
         ok = report('binding (cmake, run)', test.returncode == 0 and 'zenc binding test: PASS' in test.stdout,
                     test.stdout)
-        # tcc, which hot reload compiles a module with, takes the same C: compiled only, as a
-        # module is (the host resolves its calls), so no link line
+        # tcc, which hot reload compiles a module with, accepts the same C: compiled only, as a
+        # module is (the host resolves its calls), so it doesn't need a link line
         tcc = shutil.which('tcc')
         c = os.path.join(build, 'zc', 'binding_test', 'main.c')
         if tcc:

@@ -2,7 +2,7 @@
 //
 // Built by -DHOT_RELOAD=ON as @NAME@-hotreload (desktop x86-64 only), by zc_reload_host
 // (ZcReload.cmake, installed with zc). It links all of libwgf and exports it (-rdynamic), so
-// the module, compiled by zc's libtcc, calls the host's libwgf. The paths it needs are CMake's,
+// the module, compiled by zc's libtcc, calls the host's libwgf. The paths it requires are CMake's,
 // in reload_paths.h (build/zc_reload/@NAME@-hotreload/reload_paths.h).
 
 import "std/reload.zc"

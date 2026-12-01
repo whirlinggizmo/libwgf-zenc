@@ -13,7 +13,7 @@
       "hide": true
     },
     {
-      // asteroids-dev, the hot reload host (and asteroids, the release program)
+      // asteroids-dev, the hot reload host (and asteroids, the release application)
       "label": "build:asteroids",
       "type": "process",
       "command": "cmake",

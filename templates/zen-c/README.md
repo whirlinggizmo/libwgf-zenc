@@ -1,6 +1,6 @@
 # @NAME@
 
-A program on [libwgf](https://github.com/whirlinggizmo/libwgf), in Zen C.
+An application on [libwgf](https://github.com/whirlinggizmo/libwgf), in Zen C.
 
 ```sh
 cmake -B build && cmake --build build && ./build/@NAME@          # on the desktop
@@ -8,7 +8,7 @@ emcmake cmake -B build-web && cmake --build build-web             # for the web:
 python3 tools/serve_web.py                                        # and serve it: http://127.0.0.1:8000/
 ```
 
-It builds against the libwgf the environment variable `WGF_HOME` names: an unpacked release of libwgf, or a libwgf checkout's `dist/`. It's read at the first configure and kept in the build folder's cache. libwgf's `cmake/wgf_app.cmake` picks the library, `lib/<platform>/<debug|release>`, from the compiler and the build type (`-DCMAKE_BUILD_TYPE=Release`); `-DWGF_HEADLESS=ON` picks the headless one. From a checkout, stage it first with libwgf's `tools/stage_variant.py <preset>` (`linux-x64-debug`, `wasm32-release`, ...). It builds with the libwgf-zenc `WGF_ZENC` names, whose `cmake/wgf_zenc.cmake` says what else can be set. Each build copies libwgf's `THIRD_PARTY_NOTICES.md` beside the program as `libwgf-THIRD_PARTY_NOTICES.md`: ship it with the program.
+It builds against the libwgf the environment variable `WGF_HOME` names: an unpacked release of libwgf, or a libwgf checkout's `dist/`. It's read at the first configure and kept in the build folder's cache. libwgf's `cmake/wgf_app.cmake` picks the library, `lib/<platform>/<debug|release>`, from the compiler and the build type (`-DCMAKE_BUILD_TYPE=Release`); `-DWGF_HEADLESS=ON` picks the headless one. From a checkout, stage it first with libwgf's `tools/stage_variant.py <preset>` (`linux-x64-debug`, `wasm32-release`, ...). It builds with the libwgf-zenc `WGF_ZENC` names, whose `cmake/wgf_zenc.cmake` says what else can be set. Each build copies libwgf's `THIRD_PARTY_NOTICES.md` beside the application as `libwgf-THIRD_PARTY_NOTICES.md`: ship it with the application.
 
 `src/main.zc` sets an 800 by 600 design, fitted to any window or screen with bars (`wgf_presentation_set`; libwgf's `wgf_presentation.h` has the other modes): draw in those coordinates whatever the window's size.
 
@@ -16,7 +16,7 @@ It builds against the libwgf the environment variable `WGF_HOME` names: an unpac
 
 `zenc.server.json` tells zc's language server (`zc lsp`) the same paths, so an editor finds `wgf.zc` and libwgf's headers (`<WGF_HOME>/include`, as `tools/new.py` found it).
 
-The web build serves as it is from `build-web/@NAME@/`, from any static server: `tools/serve_web.py` is one (standard library Python, which emsdk needs anyway; `--port` and `--directory` change where). It serves on the LAN too, at the address it prints, for a phone or another machine; `--host 127.0.0.1` keeps it to this one. VS Code's "serve @NAME@-web" task runs it, as "Launch (web)" does before it opens the page in Chrome. A server already on the port is left serving: it serves the new build. Its page is `web/index.html`, written from libwgf's the first time it builds for the web, and the program's to change. `assets/` is copied beside the program at each build, natively and on the web.
+The web build serves as it is from `build-web/@NAME@/`, from any static server: `tools/serve_web.py` is one (standard library Python, which emsdk requires anyway; `--port` and `--directory` change where). It serves on the LAN too, at the address it prints, for a phone or another machine; `--host 127.0.0.1` keeps it to this one. VS Code's "serve @NAME@-web" task runs it, as "Launch (web)" does before it opens the page in Chrome. A server already on the port is left serving: it serves the new build. Its page is `web/index.html`, written from libwgf's the first time it builds for the web, and the application's to change. `assets/` is copied beside the application at each build, natively and on the web.
 
 ## Hot reload
 
@@ -24,4 +24,4 @@ The web build serves as it is from `build-web/@NAME@/`, from any static server: 
 cmake -B build -DHOT_RELOAD=ON && cmake --build build && ./build/@NAME@-hotreload
 ```
 
-`@NAME@-hotreload` (desktop x86-64 Linux) runs `src/main-hotreload.zc`, a host that owns the window and all of libwgf, and hot reloads `src/app.zc` with the `Reloader` of zc's `feat/reload-harness` branch (its `HOT_RELOAD.md` has what a reload keeps and refuses), built by `zc_reload_host` from the `ZcReload.cmake` installed with that zc (in `share/zenc/cmake`; `-DZENC_CMAKE_DIR=` names another): save `app.zc` and the running program switches to it between two frames, its globals (the actors' handles, the counters) kept. `app_init` runs once, so an edit to it shows at the next start; `app_frame`'s show at once. A build error or a crash leaves the version before running. `@NAME@` itself, and the web build, link `app.zc` through `src/main.zc` as before, with none of this.
+`@NAME@-hotreload` (desktop x86-64 Linux) runs `src/main-hotreload.zc`, a host that owns the window and all of libwgf, and hot reloads `src/app.zc` with the `Reloader` of zc's `feat/reload-harness` branch (its `HOT_RELOAD.md` has what a reload keeps and refuses), built by `zc_reload_host` from the `ZcReload.cmake` installed with that zc (in `share/zenc/cmake`; `-DZENC_CMAKE_DIR=` names another): save `app.zc` and the running application switches to it between two frames, its globals (the actors' handles, the counters) kept. `app_init` runs once, so an edit to it shows at the next start; `app_frame`'s show at once. A build error or a crash leaves the version before running. `@NAME@` itself, and the web build, link `app.zc` through `src/main.zc` as before, with none of this.

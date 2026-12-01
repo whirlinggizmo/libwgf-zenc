@@ -1,12 +1,12 @@
 # libwgf-zenc
 
 libwgf's [Zen C](https://github.com/robknopf/zenc) binding: [libwgf](https://github.com/whirlinggizmo/libwgf)
-from Zen C, in a repo of its own (libwgf knows nothing of it).
+from Zen C, in a repo of its own (libwgf doesn't know of it).
 
 - **The binding** ([`bindings/zenc/wgf.zc`](bindings/zenc/README.md)): libwgf's whole C API
-  declared to `zc`, so a Zen C program calls libwgf's C directly, with zc checking names, handle
+  declared to `zc`, so a Zen C application calls libwgf's C directly, with zc checking names, handle
   kinds and enums at the `.zc` line.
-- **The template** ([`templates/zen-c`](templates/zen-c/README.md)): a program to start from,
+- **The template** ([`templates/zen-c`](templates/zen-c/README.md)): an application to start from,
   built with CMake for the desktop and the web, and a desktop host that hot reloads its game
   code (`src/app.zc`) on each save, keeping its globals.
 - **Examples** ([`examples/asteroids`](examples/asteroids)): Asteroids, its game code hot
@@ -16,7 +16,7 @@ from Zen C, in a repo of its own (libwgf knows nothing of it).
   libwgf it's pinned to; `--wgf <libwgf>` moves the pin. `tools/check.py` checks
   both, and builds and runs the binding's test.
 
-## Start a program
+## Start an application
 
 ```sh
 export WGF_HOME=<libwgf>/dist                            # a libwgf: a checkout's dist/, or an unpacked release
@@ -26,15 +26,15 @@ cmake -B build -DHOT_RELOAD=ON && cmake --build build
 ./build/mygame-hotreload                                # edit and save src/app.zc
 ```
 
-`WGF_HOME`, an environment variable, names the libwgf a program builds against, read at the
+`WGF_HOME`, an environment variable, names the libwgf an application builds against, read at the
 first configure and kept in the build folder's cache; libwgf's `cmake/wgf_app.cmake` picks
 the variant there (`lib/<platform>/<debug|release>[-headless]`) from the compiler, the build
 type, and `-DWGF_HEADLESS=ON`. `cmake/wgf_zenc.cmake` is how: `.zc` sources transpiled by zc,
 then built by libwgf's `wgf_app.cmake`, and the hot reload host by zc's `ZcReload.cmake`. Each
-build copies libwgf's `THIRD_PARTY_NOTICES.md` beside the program as
+build copies libwgf's `THIRD_PARTY_NOTICES.md` beside the application as
 `libwgf-THIRD_PARTY_NOTICES.md`, to ship with it.
 
-Nothing here needs a libwgf checkout: an unpacked libwgf release is enough, for building and
+This repo doesn't require a libwgf checkout: an unpacked libwgf release is enough, for building and
 for regenerating the binding. Everything is Python and CMake, for Linux, Windows and macOS alike.
 
 ## History
@@ -42,7 +42,7 @@ for regenerating the binding. Everything is Python and CMake, for Linux, Windows
 Split from libwgf at a60a5ef (`git log` here is libwgf's for these files), with Asteroids from
 Rob's Zen C notes, both with their history.
 
-## What it needs
+## What it requires
 
 ### zc: Rob's fork, not upstream
 
@@ -51,7 +51,7 @@ zenc-lang/zenc) has neither the C header checks the binding relies on nor hot re
 [robknopf/zenc](https://github.com/robknopf/zenc), branch `feat/reload-harness`:
 
 - **1310ea17 or later** for the template (hot reload's check of the host's types against the
-  module's). The binding alone needs 6c2403aa or later: an older zc refuses `0` as a handle.
+  module's). The binding alone requires 6c2403aa or later: an older zc refuses `0` as a handle.
 
 Build and install it with the same `PREFIX` on both steps, so zc finds its share directory
 (`std/`, and `ZcReload.cmake` in `$PREFIX/share/zenc/cmake`):
@@ -75,27 +75,27 @@ libwgf's `libwgf-api.json`. For a libwgf with other calls, move the pin:
 
 ### CMake, and Python 3 for the tools
 
-Programs build with CMake 3.21 or later. The tools (`tools/*.py`, the template's
+Applications build with CMake 3.21 or later. The tools (`tools/*.py`, the template's
 `tools/serve_web.py`, and Asteroids' `reload_playthrough.py`) are Python 3, on Windows, macOS,
 and Linux. [docs/CONVENTIONS.md](docs/CONVENTIONS.md) says why they aren't in Zen C, and when
 that's revisited.
 
 ## Hot reload
 
-What a reload keeps, what it refuses, and why: the fork's
+What a reload preserves, what it refuses, and why: the fork's
 [HOT_RELOAD.md](https://github.com/robknopf/zenc/blob/feat/reload-harness/HOT_RELOAD.md).
 
 - **Linux x86-64** is what the template's `-DHOT_RELOAD=ON` target is built and tested on.
-- **Windows**: zc's hot reload needs an msvcrt MinGW-w64 gcc, such as MSYS2's **MINGW64**, not
-  UCRT64. A module's code uses msvcrt (tcc's C library there), and a UCRT program refuses to load
+- **Windows**: zc's hot reload requires an msvcrt MinGW-w64 gcc, such as MSYS2's **MINGW64**, not
+  UCRT64. A module's code uses msvcrt (tcc's C library there), and a UCRT application refuses to load
   one, saying so. The template's hot reload target isn't tested on Windows yet.
 - **macOS**: not supported yet.
 
-The web build and the plain desktop build don't use hot reload, and need no more than the
+The web build and the plain desktop build don't use hot reload, and don't require more than the
 binding.
 
 ## License
 
-[zlib](LICENSE), as libwgf is. A program built with libwgf also ships libwgf's
-`THIRD_PARTY_NOTICES.md`; each build copies it beside the program as
+[zlib](LICENSE), as libwgf is. An application built with libwgf also ships libwgf's
+`THIRD_PARTY_NOTICES.md`; each build copies it beside the application as
 `libwgf-THIRD_PARTY_NOTICES.md`.

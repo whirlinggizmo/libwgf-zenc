@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""A new Zen C program on libwgf, from templates/zen-c: CMake for the desktop and the web, and a
+"""A new Zen C application on libwgf, from templates/zen-c: CMake for the desktop and the web, and a
 desktop host that hot reloads its game code (-DHOT_RELOAD=ON).
 
     tools/new.py <dir> [--wgf-home <libwgf>] [--name NAME]
 
-The program builds against the libwgf WGF_HOME names, an environment variable: an unpacked
+The application builds against the libwgf WGF_HOME names, an environment variable: an unpacked
 release of libwgf, or a libwgf checkout's dist/. --wgf-home (default: WGF_HOME) names the one
 zc's language server reads the headers of (zenc.server.json).
 
@@ -23,7 +23,7 @@ TEMPLATE = ROOT / 'templates' / 'zen-c'
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument('dir', help='the new program\'s directory (new, or empty)')
+    ap.add_argument('dir', help='the new application\'s directory (new, or empty)')
     ap.add_argument('--name', help='its name (default: the directory\'s)')
     ap.add_argument('--wgf-home', default=os.environ.get('WGF_HOME'),
                     help='a libwgf, for zc\'s language server (default: WGF_HOME)')
@@ -35,10 +35,10 @@ def main():
     if not name.replace('-', '').replace('_', '').isalnum():
         ap.error(f'"{name}" isn\'t a name of letters, digits, - and _ (--name)')
     if dest.exists() and any(dest.iterdir()):
-        ap.error(f'{dest} isn\'t empty: a program starts in a new directory')
+        ap.error(f'{dest} isn\'t empty: an application starts in a new directory')
     home = Path(args.wgf_home).resolve()
     if not (home / 'cmake' / 'wgf_app.cmake').exists():
-        ap.error(f'{home} is no libwgf: it has no cmake/wgf_app.cmake (--wgf-home)')
+        ap.error(f'{home} isn\'t a libwgf: it doesn\'t have cmake/wgf_app.cmake (--wgf-home)')
     values = {
         '@NAME@': name,
         '@WGF_ZENC@': ROOT.as_posix(),

@@ -1,6 +1,6 @@
 // @NAME@'s app: a ship that the ecs turns, its turn reversed by Space.
 //
-// The part of the program that hot reloads: src/main-hotreload.zc (the hot reload host)
+// The part of the application that hot reloads: src/main-hotreload.zc (the hot reload host)
 // recompiles this on each save and switches to it between two frames, keeping its globals.
 // src/main.zc links it as it is, for a normal build. libwgf's state is the host's, so the
 // actors made in app_init stay.
@@ -15,10 +15,10 @@ let spin_amount: f32 = 1.2;
 
 fn app_init() {
     let outline: float[8] = [18.0, 0.0, -12.0, -10.0, -6.0, 0.0, -12.0, 10.0];
-    wgf_asset_set_host("assets"); // the program's files, beside it everywhere
+    wgf_asset_set_host("assets"); // the application's files, beside it everywhere
     wgf_render_set_clear_color(wgf_color_make(12, 14, 22, 255));
     world = wgf_stage2d_create();
-    // an actor: a shape, which the ecs moves (its motion's spin); the program only sets its intent
+    // an actor: a shape, which the ecs moves (its motion's spin); the application only sets its intent
     ship = wgf_shape2d_create();
     wgf_shape2d_set_polygon(ship, outline, 8);
     wgf_shape2d_set_outline(ship, 2.0);

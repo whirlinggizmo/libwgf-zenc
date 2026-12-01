@@ -8,19 +8,19 @@ when an edit changes the state's layout.
 export WGF_HOME=<libwgf>/dist     # a libwgf: a checkout's dist/, or an unpacked release
 cmake -B build && cmake --build build
 ./build/asteroids-dev          # the game in a window; edit and save src/game/*.zc
-./build/asteroids              # the release program: the game with its own main
+./build/asteroids              # the release application: the game with its own main
 ```
 
 It builds against the libwgf `WGF_HOME` names, an environment variable read at the first
 configure, with this repo's `cmake/wgf_zenc.cmake`; libwgf's `cmake/wgf_app.cmake` picks the
-variant (`lib/<platform>/<debug|release>[-headless]`). It needs the zc this repo's README names. `CMakeLists.txt` also has the headless and web builds.
+variant (`lib/<platform>/<debug|release>[-headless]`). It requires the zc this repo's README names. `CMakeLists.txt` also has the headless and web builds.
 
 - `src/game/`: the game, what reloads.
-- `src/main_dev.zc`: the development program. It owns the window and libwgf and reloads
+- `src/main_dev.zc`: the development application. It owns the window and libwgf and reloads
   the game (zc's `std/reload.zc`). In VS Code, open this folder: `.vscode/launch.json`'s
   "Asteroids: dev host" configurations debug it, a breakpoint in `src/game/*.zc` binding in
   each version as it loads.
-- `src/main_release.zc`: the release program, for the desktop and the web.
+- `src/main_release.zc`: the release application, for the desktop and the web.
 - `reload_playthrough.py`: the game's autopilot playthrough, edited three times while it
   plays (a callback libwgf holds, a field added at the front of the state, the explosion),
   on the headless `asteroids-dev`. Its expectations must all hold, as without the edits.

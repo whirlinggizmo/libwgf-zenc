@@ -1,12 +1,12 @@
 // Everything the game remembers, in one struct, kept in one global, `game`. A hot reload
-// keeps it: its value survives the new code, and an edit that changes GameState's layout
+// preserves it: its value survives the new code, and an edit that changes GameState's layout
 // moves it to the new one (std/reload.zc).
 
 include <math.h>
 include <stdio.h>
 include <string.h>
 
-// libwgf has no one header for everything: each part the game uses.
+// libwgf doesn't have one header for everything: each part the game uses.
 include <wgf_actor.h>
 include <wgf_app.h>
 include <wgf_asset.h>

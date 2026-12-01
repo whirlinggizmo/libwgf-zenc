@@ -14,7 +14,7 @@
         },
         {
             // configures and builds a hot reload build (HOT_RELOAD=ON): src/app.zc reloads on
-            // each save. assets/ is copied beside the program too
+            // each save. assets/ is copied beside the application too
             "label": "build @NAME@-hotreload",
             "type": "process",
             "command": "cmake",
@@ -35,7 +35,7 @@
         },
         {
             // configures and builds @NAME@ (debug; -DCMAKE_BUILD_TYPE=Release for a release).
-            // assets/ is copied beside the program too
+            // assets/ is copied beside the application too
             "label": "build @NAME@",
             "type": "process",
             "command": "cmake",

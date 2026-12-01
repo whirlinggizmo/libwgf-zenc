@@ -1,12 +1,12 @@
 """Serves the web build (build-web/@NAME@/) at http://127.0.0.1:<port>/ until stopped, and on the
 LAN at this machine's address (it prints it), so a phone or another machine can open it;
---host 127.0.0.1 keeps it to this machine.
+--host 127.0.0.1 restricts it to this machine.
 
 A server already on the port (the last launch's, left running) is used as it is: it serves the
 same folder, so the new build. Either way it prints a line starting "Serving HTTP", which
 VS Code's "serve @NAME@-web" task waits for. Standard library only, on Windows, macOS, and Linux.
 
-Python, as libwgf-zenc's tooling is (its docs/CONVENTIONS.md says why); a web build needs
+Python, as libwgf-zenc's tooling is (its docs/CONVENTIONS.md says why); a web build requires
 Emscripten, which brings its own Python anyway.
 
   python3 tools/serve_web.py [--port 8000] [--host 0.0.0.0] [--directory build-web/@NAME@]
@@ -53,8 +53,8 @@ def main():
               file=sys.stderr, flush=True)
         return 1
     class Handler(http.server.SimpleHTTPRequestHandler):
-        # wasm's own type, which WebAssembly.instantiateStreaming needs, whatever the platform's
-        # registry says (Windows' may have none)
+        # wasm's own type, which WebAssembly.instantiateStreaming requires, whatever the platform's
+        # registry says (Windows' may not have one)
         extensions_map = {**http.server.SimpleHTTPRequestHandler.extensions_map,
                           '.wasm': 'application/wasm', '.js': 'text/javascript'}
 

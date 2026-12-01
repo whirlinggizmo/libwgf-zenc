@@ -1,4 +1,4 @@
-// @NAME@, a program on libwgf in Zen C: its app is src/app.zc (which src/main-hotreload.zc
+// @NAME@, an application on libwgf in Zen C: its app is src/app.zc (which src/main-hotreload.zc
 // hot reloads).
 
 import "wgf.zc";

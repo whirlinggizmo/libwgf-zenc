@@ -1,24 +1,24 @@
-"""The Zen-C binding: libwgf's C API declared for zc, so a Zen-C program knows every libwgf
+"""The Zen-C binding: libwgf's C API declared for zc, so a Zen-C application knows every libwgf
 type, constant, and call, written by tools/gen_binding.py into bindings/zenc/wgf.zc from
 libwgf's API (bindings/zenc/libwgf-api.json). Standard library only.
 
-A Zen-C program imports it (`import "wgf.zc"`) and builds against a staged variant's
+A Zen-C application imports it (`import "wgf.zc"`) and builds against a staged variant's
 include/ and library. The file includes every public header, so the C compiler sees the
-real declarations, and declares to zc what they hold, emitting nothing that could clash:
+real declarations, and declares to zc what they hold, without emitting anything that could clash:
   - each kind of handle (wgf_actor_t, wgf_texture_t, ...) as an opaque alias of u32, so zc
-    refuses one kind where another goes, and takes a literal 0 for "none"; wgf_handle_t (any
-    handle) and wgf_color_t as plain aliases. Each is a typedef the C compiler takes again,
+    refuses one kind where another goes, and accepts a literal 0 for "none"; wgf_handle_t (any
+    handle) and wgf_color_t as plain aliases. Each is a typedef the C compiler accepts again,
     being the same;
   - a struct (the math values) as `extern struct`, opaque to zc: the C compiler checks
     its fields;
   - an enum's or a callback's type as a bare `extern`, and each enum value, and each
-    #define of a number or a color, as a typed `extern let`, which emit nothing;
+    #define of a number or a color, as a typed `extern let`, which don't emit anything;
   - each exported call as `extern fn`, its doc comment above it, its types as the header
     spells them, so the C compiler checks the prototype zc emits against the header's:
     a generator that maps a type wrong fails the build;
   - each `static inline` call (the math) and each function-like macro (wgf_log_info) as
-    a bare `extern`, which emits nothing: callable, as C defines them.
-A parameter named like a Zen-C keyword gets a trailing underscore.
+    a bare `extern`, which doesn't emit anything: callable, as C defines them.
+A parameter named like a Zen-C keyword is given a trailing underscore.
 
 Python, as tools/gen_binding.py is, which imports it (its header says why).
 """
@@ -35,7 +35,7 @@ NUMBERS = {
     'uint32_t': 'u32', 'int64_t': 'i64', 'uint64_t': 'u64',
 }
 
-# names Zen-C reserves, which a parameter can't take
+# names Zen-C reserves, which a parameter can't use
 KEYWORDS = {
     'alias', 'and', 'as', 'asm', 'assert', 'async', 'await', 'break', 'comptime', 'const', 'continue', 'def',
     'defer', 'do', 'else', 'enum', 'expect', 'extern', 'false', 'fn', 'for', 'if', 'impl', 'import', 'in',
@@ -139,7 +139,7 @@ def write(api, mark):
                 if not fn.exported:
                     continue
                 if fn.variadic:
-                    raise ZencError(f'{name}: a variadic call has no Zen-C declaration yet')
+                    raise ZencError(f"{name}: a variadic call doesn't have a Zen-C declaration yet")
                 params = ', '.join(f'{param_name(p.name)}: {zen_type(p.type, api, name)}' for p in fn.params)
                 returns = zen_type(fn.returns, api, name)
                 line = f'extern fn {name}({params})' + ('' if returns == 'void' else f' -> {returns}') + ';\n'
@@ -153,5 +153,5 @@ def write(api, mark):
 if __name__ == '__main__':
     import argparse
     argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter,
-                            epilog='A module the other tools import: there is nothing to run.').parse_args()
-    raise SystemExit('zencbinding.py: a module the other tools import: there is nothing to run')
+                            epilog='A module the other tools import: it doesn\'t run anything.').parse_args()
+    raise SystemExit('zencbinding.py: a module the other tools import: it doesn\'t run anything')

@@ -3,8 +3,8 @@
 bindings/zenc/libwgf-api.json, a copy of a libwgf's libwgf-api.json (at the top of WGF_HOME: an
 unpacked release of libwgf, or a checkout's dist/), the libwgf the binding is pinned to.
 
-Needs no libwgf at all to regenerate from the pinned copy; a libwgf to move the pin. No clang,
-none of libwgf's tools.
+Doesn't require a libwgf to regenerate from the pinned copy, only to move the pin. It doesn't
+use clang or any of libwgf's tools.
 
     tools/gen_binding.py                              wgf.zc from the pinned API
     tools/gen_binding.py --wgf <libwgf>               pin that libwgf's API, then that
@@ -34,7 +34,7 @@ FORMAT = 2  # the libwgf-api.json format this reads
 
 
 def load(path):
-    """libwgf's API, from libwgf-api.json, in the form zencbinding.write takes."""
+    """libwgf's API, from libwgf-api.json, in the form zencbinding.write expects."""
     with open(path, encoding='utf-8') as f:
         j = json.load(f)
     if j.get('format') != FORMAT:
@@ -76,7 +76,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('--wgf', help='a libwgf (a WGF_HOME): pin its libwgf-api.json first '
                                   '(with --check: compare it with the pinned copy)')
-    ap.add_argument('--check', action='store_true', help="write nothing: exit 1 if the files are stale")
+    ap.add_argument('--check', action='store_true', help="don't write anything: exit 1 if the files are stale")
     args = ap.parse_args()
     pinned = None
     if os.path.exists(PIN):
@@ -120,7 +120,7 @@ def main():
             return 1
         print(f'gen_binding.py: up to date with {what}')
         return 0
-    print('gen_binding.py: wrote ' + (', '.join(stale) if stale else 'nothing (up to date)') + f', from {what}')
+    print(f"gen_binding.py: {'wrote ' + ', '.join(stale) if stale else 'didn\'t write anything (up to date)'}, from {what}")
     return 0
 
 
