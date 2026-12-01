@@ -1,12 +1,27 @@
 {
+  // cmake run directly, with no shell between: the same on Windows, macOS, and Linux.
+  // WGF_HOME, from VS Code's environment, names the libwgf (README.md).
   "version": "2.0.0",
   "tasks": [
     {
+      "label": "configure:asteroids",
+      "type": "process",
+      "command": "cmake",
+      "args": ["-B", "build"],
+      "options": { "cwd": "${workspaceFolder}" },
+      "problemMatcher": [],
+      "hide": true
+    },
+    {
+      // asteroids-dev, the hot reload host (and asteroids, the release program)
       "label": "build:asteroids",
-      "type": "shell",
-      "command": "make",
-      "args": ["out/native/host"],
-      "problemMatcher": []
+      "type": "process",
+      "command": "cmake",
+      "args": ["--build", "build", "-j"],
+      "options": { "cwd": "${workspaceFolder}" },
+      "dependsOn": "configure:asteroids",
+      "group": "build",
+      "problemMatcher": ["$gcc"]
     }
   ]
 }

@@ -1,34 +1,70 @@
 {
+    // Each task runs cmake (or python) itself, with no shell between: the same on Windows,
+    // macOS, and Linux. WGF_HOME, from VS Code's environment, names the libwgf (README.md).
     "version": "2.0.0",
     "tasks": [
         {
-            // configures and builds a hot reload build
-            // (HOT_RELOAD=ON): src/app.zc reloads on each save
-            // assets/ is copied beside the program too
-            "label": "build @NAME@-hotreload",
-            "type": "shell",
-            "command": "cmake -B build -DHOT_RELOAD=ON && cmake --build build -j",
+            "label": "configure @NAME@-hotreload",
+            "type": "process",
+            "command": "cmake",
+            "args": ["-B", "build", "-DHOT_RELOAD=ON"],
             "options": { "cwd": "${workspaceFolder}" },
+            "problemMatcher": [],
+            "hide": true
+        },
+        {
+            // configures and builds a hot reload build (HOT_RELOAD=ON): src/app.zc reloads on
+            // each save. assets/ is copied beside the program too
+            "label": "build @NAME@-hotreload",
+            "type": "process",
+            "command": "cmake",
+            "args": ["--build", "build", "-j"],
+            "options": { "cwd": "${workspaceFolder}" },
+            "dependsOn": "configure @NAME@-hotreload",
             "group": "build",
             "problemMatcher": ["$gcc"]
         },
         {
-            // configures and builds @NAME@ (debug; -DCMAKE_BUILD_TYPE=Release for a release)
+            "label": "configure @NAME@",
+            "type": "process",
+            "command": "cmake",
+            "args": ["-B", "build", "-DHOT_RELOAD=OFF"],
+            "options": { "cwd": "${workspaceFolder}" },
+            "problemMatcher": [],
+            "hide": true
+        },
+        {
+            // configures and builds @NAME@ (debug; -DCMAKE_BUILD_TYPE=Release for a release).
             // assets/ is copied beside the program too
             "label": "build @NAME@",
-            "type": "shell",
-            "command": "cmake -B build -DHOT_RELOAD=OFF && cmake --build build -j",
+            "type": "process",
+            "command": "cmake",
+            "args": ["--build", "build", "-j"],
             "options": { "cwd": "${workspaceFolder}" },
+            "dependsOn": "configure @NAME@",
             "group": "build",
             "problemMatcher": ["$gcc"]
         },
         {
-            // configures (emcmake: emsdk on PATH) and builds the web build: build-web/@NAME@/,
-            // a static folder (the page is web/index.html); assets/ is copied beside it
-            "label": "build @NAME@-web",
-            "type": "shell",
-            "command": "emcmake cmake -B build-web && cmake --build build-web -j",
+            // emcmake: emsdk on PATH (emcmake.bat on Windows)
+            "label": "configure @NAME@-web",
+            "type": "process",
+            "command": "emcmake",
+            "windows": { "command": "emcmake.bat" },
+            "args": ["cmake", "-B", "build-web"],
             "options": { "cwd": "${workspaceFolder}" },
+            "problemMatcher": [],
+            "hide": true
+        },
+        {
+            // configures and builds the web build: build-web/@NAME@/, a static folder (the page
+            // is web/index.html); assets/ is copied beside it
+            "label": "build @NAME@-web",
+            "type": "process",
+            "command": "cmake",
+            "args": ["--build", "build-web", "-j"],
+            "options": { "cwd": "${workspaceFolder}" },
+            "dependsOn": "configure @NAME@-web",
             "group": "build",
             "problemMatcher": ["$gcc"]
         },
