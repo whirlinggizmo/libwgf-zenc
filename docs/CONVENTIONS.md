@@ -49,12 +49,12 @@ hand-written docs. `wgf.zc`'s doc comments come from libwgf's headers, and follo
 wording with each re-pin.
 
 1. **"Application", never "program",** for what a developer builds on libwgf and runs: a game,
-   an example, a benchmark, in any language. "Program" means only a GPU program (a shader's).
-   A test is a "test", and a tool a "tool".
-2. **Negate the verb, not a noun:** "doesn't emit anything", not "emits nothing"; "doesn't
+   an example, a benchmark, in any language. "Program" means only a GPU program, a shader
+   program, which is a real program and keeps the word. A test is a "test", and a tool a "tool".
+2. **Not-negation, never no-negation:** negate the verb, not a noun: "doesn't emit anything", not "emits nothing"; "doesn't
    require a checkout", not "needs no checkout"; "doesn't have CI", not "has no CI". A bare noun
    phrase isn't a negated verb, and stays: "no window or GPU", "with no shell between".
-3. **The precise, Latinate verb for what a call or a tool does,** not a general Germanic verb
+3. **Latinate, not Germanic: the precise verb for what a call or a tool does,** not a general Germanic verb
    used as if the API were a person: "accepts `0`", not "takes `0`"; "returns 0", not "gives 0
    back"; "requires the fork", not "needs the fork"; also refuses, expects, provides, preserves,
    passes. A Germanic verb stays where it's literal: "takes a second", "draws", "loads".
