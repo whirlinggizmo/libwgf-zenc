@@ -1,14 +1,15 @@
 #!/usr/bin/env python3
-"""libwgf-zenc's checks, against a staged headless libwgf variant:
+"""libwgf-zenc's checks, against a libwgf (a WGF_HOME, with a headless variant staged):
 
-  generated  bindings/zenc/libwgf-api.json is the variant's share/wgf/libwgf-api.json, and
-             wgf.zc what tools/gen_binding.py writes from it
+  generated  bindings/zenc/libwgf-api.json is the libwgf's libwgf-api.json, and wgf.zc what
+             tools/gen_binding.py writes from it
   binding    the binding's test (bindings/zenc/test/main.zc) built with CMake as any Zen C
-             program on libwgf is (its CMakeLists.txt), against the variant, and run; and its
+             program on libwgf is (its CMakeLists.txt), against the debug-headless variant,
+             and run; and its
              C compiled by tcc too, which is how hot reload compiles a module. The C compiler
              checks every prototype zc emits against the header's.
 
-    tools/check.py --wgf <libwgf>/out/linux-x64/debug-headless [--only generated,binding]
+    tools/check.py [--wgf <libwgf>] [--only generated,binding]   (--wgf: default WGF_HOME)
 
 zc is the one on PATH, or ZC; cmake and tcc the ones on PATH. Exit 1 when a check fails.
 
@@ -44,9 +45,6 @@ def step_binding(wgf):
     if not zc:
         print('  [SKIP] binding: no zc on PATH (or ZC)')
         return True
-    if not os.path.isdir(os.path.join(wgf, 'lib')):
-        print(f'  [SKIP] binding: no lib/ in {wgf}')
-        return True
     cmake = shutil.which('cmake')
     if not cmake:
         print('  [SKIP] binding: no cmake on PATH')
@@ -57,7 +55,8 @@ def step_binding(wgf):
         # the test's CMakeLists.txt: built as any Zen C program on libwgf, with the link line
         # libwgf's staged wgf_app.cmake gives this platform
         r = run([cmake, '-S', os.path.join(ROOT, 'bindings', 'zenc', 'test'), '-B', build,
-                 f'-DWGF_OUT={wgf}', f'-DWGF_ZC={zc}', '-DCMAKE_BUILD_TYPE=Debug'])
+                 f'-DWGF_ZC={zc}', '-DCMAKE_BUILD_TYPE=Debug', '-DWGF_HEADLESS=ON'],
+                env=dict(os.environ, WGF_HOME=wgf))
         if r.returncode == 0:
             r = run([cmake, '--build', build, '--config', 'Debug'])
         if r.returncode != 0:
@@ -91,9 +90,12 @@ def run(command, **kwargs):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument('--wgf', required=True, help='a staged headless libwgf variant')
+    ap.add_argument('--wgf', default=os.environ.get('WGF_HOME'),
+                    help='a libwgf: an unpacked release, or a checkout\'s out/ (default: WGF_HOME)')
     ap.add_argument('--only', default=','.join(STEPS), help='the checks to run, comma separated')
     args = ap.parse_args()
+    if not args.wgf:
+        ap.error('--wgf (or WGF_HOME): a libwgf, an unpacked release or a checkout\'s out/')
     wgf = os.path.abspath(args.wgf)
     steps = [s for s in args.only.split(',') if s]
     for s in steps:

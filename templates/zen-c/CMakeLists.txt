@@ -1,9 +1,9 @@
-# @NAME@, a program on libwgf in Zen C, built against a staged libwgf variant by
-# libwgf-zenc's cmake/wgf_zenc.cmake, which says how, and what can be set (WGF_OUT, WGF_ZC, ...).
+# @NAME@, a program on libwgf in Zen C, built against the libwgf WGF_HOME names (an environment
+# variable: an unpacked release of libwgf, or a libwgf checkout's out/) by libwgf-zenc's
+# cmake/wgf_zenc.cmake, which says how, and what else can be set (WGF_HEADLESS, WGF_ZC, ...).
 cmake_minimum_required(VERSION 3.21)
 project(@NAME@ LANGUAGES C)
 set(WGF_ZENC "@WGF_ZENC@" CACHE PATH "The libwgf-zenc this program builds with")
-set(WGF_HOME "@WGF_HOME@" CACHE PATH "A libwgf's staged variants (its out/), for WGF_OUT's default")
 include("${WGF_ZENC}/cmake/wgf_zenc.cmake")
 
 # main.zc imports app.zc: transpiled again when that changes

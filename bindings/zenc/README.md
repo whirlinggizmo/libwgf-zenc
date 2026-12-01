@@ -1,6 +1,6 @@
 # libwgf's Zen-C binding
 
-libwgf from [Zen C](https://github.com/robknopf/zenc): one file, `wgf.zc`, that declares libwgf's whole C API to `zc`. It's generated from libwgf's API, `libwgf-api.json` beside it: a copy of a staged libwgf's `share/wgf/libwgf-api.json`, the libwgf the binding is pinned to (`tools/gen_binding.py`, written by `tools/zencbinding.py`; `--wgf <variant>` moves the pin). So a new or changed call reaches Zen C with the next regeneration.
+libwgf from [Zen C](https://github.com/robknopf/zenc): one file, `wgf.zc`, that declares libwgf's whole C API to `zc`. It's generated from libwgf's API, `libwgf-api.json` beside it: a copy of the `libwgf-api.json` at the top of the libwgf the binding is pinned to (`tools/gen_binding.py`, written by `tools/zencbinding.py`; `--wgf <libwgf>` moves the pin). So a new or changed call reaches Zen C with the next regeneration.
 
 Zen C compiles to C, so the binding calls libwgf's C directly: no boundary, nothing copied. On the web the same program builds with Emscripten into one wasm with libwgf.
 
@@ -31,15 +31,15 @@ fn main() -> i32 {
 }
 ```
 
-Build against a staged variant (`tools/stage_variant.py`), its headers and its archive:
+A program builds with CMake, through libwgf-zenc's `cmake/wgf_zenc.cmake` (the repo's README says how), which gets each platform's link line from libwgf's `cmake/wgf_app.cmake`. By hand on Linux, against `WGF_HOME`'s headers and its debug variant:
 
 ```
-zc transpile -I out/linux-x64/debug/include main.zc -o main.c
-cc -I out/linux-x64/debug/include main.c out/linux-x64/debug/lib/libwgf.a -lstdc++ -lpthread -ldl -lm \
-   -lX11 -lXi -lXcursor -lXrandr -lGL -o main
+zc transpile -I $WGF_HOME/include main.zc -o main.c
+cc -I $WGF_HOME/include main.c $WGF_HOME/lib/linux-x64/debug/libwgf.a -lstdc++ -lpthread -ldl -lm \
+   -lX11 -lXi -lXcursor -lXrandr -lGL -lasound -o main
 ```
 
-A headless variant needs only `-lstdc++ -lpthread -ldl -lm` (the archive holds C++: RmlUi and Jolt). tcc builds it the same way, given libstdc++ by path (`g++ -print-file-name=libstdc++.so`), which is how Zen C's hot reload compiles a module.
+A headless variant (`lib/linux-x64/debug-headless`) needs only `-lstdc++ -lpthread -ldl -lm` (the archive holds C++: RmlUi and Jolt).
 
 ## What zc checks, and what the C compiler does
 

@@ -1,15 +1,17 @@
 #!/usr/bin/env python3
 """bindings/zenc/wgf.zc, written by tools/zencbinding.py from libwgf's API:
-bindings/zenc/libwgf-api.json, a copy of a staged libwgf variant's share/wgf/libwgf-api.json,
-the libwgf the binding is pinned to.
+bindings/zenc/libwgf-api.json, a copy of a libwgf's libwgf-api.json (at the top of WGF_HOME: an
+unpacked release of libwgf, or a checkout's out/), the libwgf the binding is pinned to.
 
-Needs no libwgf at all to regenerate from the pinned copy; a staged variant (libwgf's
-tools/stage_variant.py) to move the pin. No clang, none of libwgf's tools.
+Needs no libwgf at all to regenerate from the pinned copy; a libwgf to move the pin. No clang,
+none of libwgf's tools.
 
-    tools/gen_binding.py                                     wgf.zc from the pinned API
-    tools/gen_binding.py --wgf <libwgf>/out/linux-x64/debug  pin that variant's API, then that
-    tools/gen_binding.py [--wgf <variant>] --check           exit 1 if either is stale (with
-                                                             --wgf: if the variant's API differs)
+    tools/gen_binding.py                              wgf.zc from the pinned API
+    tools/gen_binding.py --wgf <libwgf>               pin that libwgf's API, then that
+    tools/gen_binding.py [--wgf <libwgf>] --check     exit 1 if either is stale (with --wgf:
+                                                      if that libwgf's API differs)
+
+--wgf <libwgf> is a WGF_HOME; `--wgf $WGF_HOME` (`--wgf %WGF_HOME%` in cmd) names the one set.
 
 Python, as all of libwgf-zenc's tooling is (docs/CONVENTIONS.md says why). Windows, macOS, and Linux.
 """
@@ -63,16 +65,16 @@ def load(path):
 
 
 def staged(wgf):
-    """A staged variant's libwgf-api.json."""
-    path = os.path.join(wgf, 'share', 'wgf', 'libwgf-api.json')
+    """A libwgf's libwgf-api.json (wgf: a WGF_HOME)."""
+    path = os.path.join(wgf, 'libwgf-api.json')
     if not os.path.exists(path):
-        raise SystemExit(f'gen_binding.py: no share/wgf/libwgf-api.json in {wgf}: is it a staged libwgf variant?')
+        raise SystemExit(f'gen_binding.py: no libwgf-api.json in {wgf}: is it a libwgf (a WGF_HOME)?')
     return path
 
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument('--wgf', help='a staged libwgf variant: pin its share/wgf/libwgf-api.json first '
+    ap.add_argument('--wgf', help='a libwgf (a WGF_HOME): pin its libwgf-api.json first '
                                   '(with --check: compare it with the pinned copy)')
     ap.add_argument('--check', action='store_true', help="write nothing: exit 1 if the files are stale")
     args = ap.parse_args()
@@ -108,11 +110,11 @@ def main():
             if PIN in (os.path.join(ROOT, p) for p in stale) and pinned is not None:
                 was = json.loads(pinned)
                 if was.get('api_digest') == pin['api_digest']:  # the digest leaves out the docs
-                    print(f"gen_binding.py: the pinned API has the variant's api_digest ({pin['api_digest']}): "
+                    print(f"gen_binding.py: the pinned API has that libwgf's api_digest ({pin['api_digest']}): "
                           f"only what the digest leaves out differs (doc comments, overviews, version)")
                 else:
                     print(f"gen_binding.py: the pinned API is libwgf {was['version']} (api_digest {was.get('api_digest')}), "
-                          f"the variant's {what}")
+                          f"that libwgf's {what}")
             print('gen_binding.py: stale (run tools/gen_binding.py' + (' --wgf ...' if args.wgf else '') + '): '
                   + ', '.join(stale))
             return 1

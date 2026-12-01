@@ -12,26 +12,30 @@ from Zen C, in a repo of its own (libwgf knows nothing of it).
 - **Examples** ([`examples/asteroids`](examples/asteroids)): Asteroids, its game code hot
   reloaded as it plays (from Rob's Zen C notes, with its history).
 - **The generator** (`tools/gen_binding.py`, with `tools/zencbinding.py`): writes `wgf.zc`
-  from `bindings/zenc/libwgf-api.json`, libwgf's API as the libwgf it's pinned to stages it
-  (`share/wgf/libwgf-api.json`); `--wgf <variant>` moves the pin. `tools/check.py` checks
+  from `bindings/zenc/libwgf-api.json`, a copy of the `libwgf-api.json` at the top of the
+  libwgf it's pinned to; `--wgf <libwgf>` moves the pin. `tools/check.py` checks
   both, and builds and runs the binding's test.
 
 ## Start a program
 
 ```sh
-tools/new.py ~/games/mygame --wgf-home <libwgf>/out     # from templates/zen-c
+export WGF_HOME=<libwgf>/out                            # a libwgf: a checkout's out/, or an unpacked release
+tools/new.py ~/games/mygame                             # from templates/zen-c
 cd ~/games/mygame
 cmake -B build -DHOT_RELOAD=ON && cmake --build build
 ./build/mygame-hotreload                                # edit and save src/app.zc
 ```
 
-`--wgf-home` is a libwgf's staged variants (its `out/`): the program builds against
-`<platform>/<debug|release>` there, or the variant `-DWGF_OUT=` names. `cmake/wgf_zenc.cmake`
-is how: `.zc` sources transpiled by zc, then built by the `wgf_app.cmake` libwgf stages
-with each variant (`share/wgf/cmake/`), and the hot reload host by zc's `ZcReload.cmake`.
+`WGF_HOME`, an environment variable, names the libwgf a program builds against, read at the
+first configure and kept in the build folder's cache; libwgf's `cmake/wgf_app.cmake` picks
+the variant there (`lib/<platform>/<debug|release>[-headless]`) from the compiler, the build
+type, and `-DWGF_HEADLESS=ON`. `cmake/wgf_zenc.cmake` is how: `.zc` sources transpiled by zc,
+then built by libwgf's `wgf_app.cmake`, and the hot reload host by zc's `ZcReload.cmake`. Each
+build copies libwgf's `THIRD_PARTY_NOTICES.md` beside the program as
+`libwgf-THIRD_PARTY_NOTICES.md`, to ship with it.
 
-Nothing here needs a libwgf checkout: a staged variant is enough, for building and for
-regenerating the binding. Everything is Python and CMake, for Linux, Windows and macOS alike.
+Nothing here needs a libwgf checkout: an unpacked libwgf release is enough, for building and
+for regenerating the binding. Everything is Python and CMake, for Linux, Windows and macOS alike.
 
 ## History
 
@@ -63,10 +67,11 @@ The template finds `ZcReload.cmake` beside the zc it uses (`<zc's bin>/../share/
 
 ### libwgf
 
-A staged libwgf variant (`tools/stage_variant.py` in libwgf). `bindings/zenc/libwgf-api.json`
-is the API of the libwgf the binding is pinned to (its `version` and `api_digest` say which),
-a copy of a staged variant's `share/wgf/libwgf-api.json`. For a libwgf with other calls, move
-the pin: `tools/gen_binding.py --wgf <variant>`.
+A libwgf, named by `WGF_HOME`: an unpacked release, or a checkout's `out/` with the variants
+staged (`tools/stage_variant.py` in libwgf). `bindings/zenc/libwgf-api.json` is the API of the
+libwgf the binding is pinned to (its `version` and `api_digest` say which), a copy of that
+libwgf's `libwgf-api.json`. For a libwgf with other calls, move the pin:
+`tools/gen_binding.py --wgf <libwgf>`.
 
 ### CMake, and Python 3 for the tools
 

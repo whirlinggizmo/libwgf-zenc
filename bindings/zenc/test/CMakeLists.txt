@@ -2,7 +2,7 @@
 # with what libwgf's staged wgf_app.cmake gives each platform. tools/check.py configures, builds,
 # and runs it:
 #
-#   cmake -S bindings/zenc/test -B <build> -DWGF_OUT=<a staged headless variant> && cmake --build <build>
+#   cmake -S bindings/zenc/test -B <build> -DWGF_HEADLESS=ON && cmake --build <build>   (WGF_HOME set)
 cmake_minimum_required(VERSION 3.21)
 project(wgf_zenc_binding_test LANGUAGES C)
 include("${CMAKE_CURRENT_SOURCE_DIR}/../../../cmake/wgf_zenc.cmake")

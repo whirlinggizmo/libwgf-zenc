@@ -1,12 +1,13 @@
 # Asteroids in Zen C on libwgf, with hot reload. Built by libwgf-zenc's cmake/wgf_zenc.cmake
-# (it says what can be set) against a staged libwgf variant:
+# (it says what can be set) against the libwgf WGF_HOME names (an environment variable: a libwgf
+# checkout's out/, or an unpacked release), read at the first configure:
 #
-#   cmake -B build -DWGF_HOME=<libwgf>/out && cmake --build build
+#   cmake -B build && cmake --build build
 #       build/asteroids-dev   the game in a window, src/game/*.zc reloaded on each save
 #       build/asteroids       the release program: the game with its own main, no reloading
-#   cmake -B build-headless -DWGF_HOME=<libwgf>/out -DWGF_HEADLESS=ON && cmake --build build-headless
+#   cmake -B build-headless -DWGF_HEADLESS=ON && cmake --build build-headless
 #       the same with no window or GPU (reload_playthrough.py runs its asteroids-dev)
-#   emcmake cmake -B build-web -DWGF_HOME=<libwgf>/out -DCMAKE_BUILD_TYPE=Release && cmake --build build-web
+#   emcmake cmake -B build-web -DCMAKE_BUILD_TYPE=Release && cmake --build build-web
 #       the release program for the browser: build-web/asteroids/, a static folder
 #
 # src/game/          the game: what reloads on save

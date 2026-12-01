@@ -2,11 +2,11 @@
 """A new Zen C program on libwgf, from templates/zen-c: CMake for the desktop and the web, and a
 desktop host that hot reloads its game code (-DHOT_RELOAD=ON).
 
-    tools/new.py <dir> --wgf-home <libwgf>/out [--name NAME]
+    tools/new.py <dir> [--wgf-home <libwgf>] [--name NAME]
 
---wgf-home is a libwgf's staged variants (its out/, which libwgf's tools/stage_variant.py
-fills): the program builds against <wgf-home>/<platform>/<debug|release> by default
-(-DWGF_OUT=<variant> names another). WGF_HOME, from the environment, when it isn't given.
+The program builds against the libwgf WGF_HOME names, an environment variable: an unpacked
+release of libwgf, or a libwgf checkout's out/. --wgf-home (default: WGF_HOME) names the one
+zc's language server reads the headers of (zenc.server.json).
 
 Python, as all of libwgf-zenc's tooling is (docs/CONVENTIONS.md says why). Windows, macOS, and Linux.
 """
@@ -21,23 +21,15 @@ ROOT = Path(__file__).resolve().parent.parent
 TEMPLATE = ROOT / 'templates' / 'zen-c'
 
 
-def native_platform():
-    if sys.platform == 'win32' or sys.platform in ('cygwin', 'msys'):
-        return 'windows-x64-mingw'
-    if sys.platform == 'darwin':
-        return 'macos-arm64'  # libwgf's only macOS variant
-    return 'linux-x64'
-
-
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('dir', help='the new program\'s directory (new, or empty)')
     ap.add_argument('--name', help='its name (default: the directory\'s)')
     ap.add_argument('--wgf-home', default=os.environ.get('WGF_HOME'),
-                    help='a libwgf\'s staged variants, its out/ (default: WGF_HOME)')
+                    help='a libwgf, for zc\'s language server (default: WGF_HOME)')
     args = ap.parse_args()
     if not args.wgf_home:
-        ap.error('--wgf-home (or WGF_HOME): a libwgf\'s out/, where its variants are staged')
+        ap.error('--wgf-home (or WGF_HOME): a libwgf, an unpacked release or a checkout\'s out/')
     dest = Path(args.dir).resolve()
     name = args.name or dest.name
     if not name.replace('-', '').replace('_', '').isalnum():
@@ -45,13 +37,12 @@ def main():
     if dest.exists() and any(dest.iterdir()):
         ap.error(f'{dest} isn\'t empty: a program starts in a new directory')
     home = Path(args.wgf_home).resolve()
-    if not home.is_dir():
-        ap.error(f'{home}: no such directory (--wgf-home)')
+    if not (home / 'cmake' / 'wgf_app.cmake').exists():
+        ap.error(f'{home} is no libwgf: it has no cmake/wgf_app.cmake (--wgf-home)')
     values = {
         '@NAME@': name,
         '@WGF_ZENC@': ROOT.as_posix(),
         '@WGF_HOME@': home.as_posix(),
-        '@WGF_OUT@': (home / native_platform() / 'debug').as_posix(),  # zc's language server's
     }
     for path in sorted(TEMPLATE.rglob('*')):
         target = dest / path.relative_to(TEMPLATE)
@@ -67,8 +58,8 @@ def main():
         for k, v in values.items():
             text = text.replace(k, v)
         target.write_text(text, encoding='utf-8', newline='')
-    print(f'new.py: {name} made in {dest}. In it, `cmake -B build` and then `cmake --build build` build it '
-          f'(-DHOT_RELOAD=ON for its hot reload host; its README says more)')
+    print(f'new.py: {name} made in {dest}. In it, with WGF_HOME set, `cmake -B build` and then '
+          f'`cmake --build build` build it (-DHOT_RELOAD=ON for its hot reload host; its README says more)')
     return 0
 
 

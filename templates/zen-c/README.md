@@ -8,13 +8,13 @@ emcmake cmake -B build-web && cmake --build build-web             # for the web:
 python3 tools/serve_web.py                                        # and serve it: http://127.0.0.1:8000/
 ```
 
-It builds against a staged libwgf variant: `WGF_HOME` in `CMakeLists.txt` (a libwgf's `out/`, given to libwgf-zenc's `tools/new.py`), and its `<platform>/<debug|release>`, by the build type (`-DCMAKE_BUILD_TYPE=Release`). Stage one there first with libwgf's `tools/stage_variant.py <preset>` (`linux-x64-debug`, `wasm32-release`, ...), or name another with `-DWGF_OUT=<path>`. It builds with the libwgf-zenc `WGF_ZENC` names, whose `cmake/wgf_zenc.cmake` says what else can be set.
+It builds against the libwgf the environment variable `WGF_HOME` names: an unpacked release of libwgf, or a libwgf checkout's `out/`. It's read at the first configure and kept in the build folder's cache. libwgf's `cmake/wgf_app.cmake` picks the library, `lib/<platform>/<debug|release>`, from the compiler and the build type (`-DCMAKE_BUILD_TYPE=Release`); `-DWGF_HEADLESS=ON` picks the headless one. From a checkout, stage it first with libwgf's `tools/stage_variant.py <preset>` (`linux-x64-debug`, `wasm32-release`, ...). It builds with the libwgf-zenc `WGF_ZENC` names, whose `cmake/wgf_zenc.cmake` says what else can be set. Each build copies libwgf's `THIRD_PARTY_NOTICES.md` beside the program as `libwgf-THIRD_PARTY_NOTICES.md`: ship it with the program.
 
 `src/main.zc` sets an 800 by 600 design, fitted to any window or screen with bars (`wgf_presentation_set`; libwgf's `wgf_presentation.h` has the other modes): draw in those coordinates whatever the window's size.
 
 `src/main.zc`, with the `src/app.zc` it imports, is transpiled to C by `zc` at each build (on PATH, or `-DWGF_ZC=<path>`), with libwgf-zenc's binding on its import path (`import "wgf.zc";`): its `bindings/zenc/README.md` says what it declares, and its `README.md` which zc it needs.
 
-`zenc.server.json` tells zc's language server (`zc lsp`) the same paths, so an editor finds `wgf.zc` and libwgf's headers: written for this machine's desktop debug variant; change its second path to the variant you build against.
+`zenc.server.json` tells zc's language server (`zc lsp`) the same paths, so an editor finds `wgf.zc` and libwgf's headers (`<WGF_HOME>/include`, as `tools/new.py` found it).
 
 The web build serves as it is from `build-web/@NAME@/`, from any static server: `tools/serve_web.py` is one (standard library Python, which emsdk needs anyway; `--port` and `--directory` change where). It serves on the LAN too, at the address it prints, for a phone or another machine; `--host 127.0.0.1` keeps it to this one. VS Code's "serve @NAME@-web" task runs it, as "Launch (web)" does before it opens the page in Chrome. A server already on the port is left serving: it serves the new build. Its page is `web/index.html`, written from libwgf's the first time it builds for the web, and the program's to change. `assets/` is copied beside the program at each build, natively and on the web.
 

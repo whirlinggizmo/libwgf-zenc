@@ -1,12 +1,12 @@
-# wgf_zenc.cmake: Zen C programs on libwgf, built with CMake against a staged libwgf variant.
+# wgf_zenc.cmake: Zen C programs on libwgf, built with CMake against a libwgf (WGF_HOME).
 #
 #   include("<libwgf-zenc>/cmake/wgf_zenc.cmake")
 #   wgf_zenc_app(<name> SOURCES <main.zc> [DEPENDS <.zc>...] [ASSETS <dir>] [ZC_FLAGS <flag>...])
 #   wgf_zenc_reload_host(<name> HOST <host.zc> MODULE <module.zc> [ZC_FLAGS <flag>...])
 #
 # - wgf_zenc_app: each .zc source is transpiled to C by zc, with this repo's binding on its
-#   import path (`import "wgf.zc";`) and the variant's headers on its include path, and the C
-#   is built by libwgf's wgf_app() (the variant's share/wgf/cmake/wgf_app.cmake): its system
+#   import path (`import "wgf.zc";`) and libwgf's headers (WGF_HOME/include) on its include path, and the C
+#   is built by libwgf's wgf_app() (WGF_HOME/cmake/wgf_app.cmake): its system
 #   libraries, the web's flags and page, the assets copied beside the program. DEPENDS: the
 #   .zc files a source imports, so a change to one transpiles it again.
 # - wgf_zenc_reload_host: a desktop program whose MODULE hot reloads while it runs, by its HOST
@@ -15,51 +15,32 @@
 #   Windows with an msvcrt MinGW-w64 gcc, MSYS2's MINGW64; untested here yet).
 #
 # Settings:
-#   WGF_OUT       the staged libwgf variant to build against. When unset, it is
-#                 <WGF_HOME>/<platform>/<debug|release>[-headless], by the build type.
-#   WGF_HOME      a libwgf's staged variants (libwgf's out/), for WGF_OUT's default
-#   WGF_HEADLESS  a headless variant: no window or GPU
+#   WGF_HOME      (an environment variable) the libwgf to build against: an unpacked release of
+#                 libwgf, or a libwgf checkout's out/. Read at the first configure and kept in the
+#                 cache, so a build folder stays on the libwgf it was made with, as libwgf's own
+#                 templates/c does. Its cmake/wgf_app.cmake picks the variant,
+#                 lib/<platform>/<debug|release>[-headless], from the compiler, CMAKE_BUILD_TYPE,
+#                 and WGF_HEADLESS.
+#   WGF_HEADLESS  the headless variant: no window or GPU (wgf_app.cmake's)
 #   WGF_ZC        the zc (default: zc on PATH). Rob's fork, feat/reload-harness (README.md)
 #   ZENC_CMAKE_DIR  where zc's ZcReload.cmake is (default: <zc's bin>/../share/zenc/cmake)
 
 cmake_minimum_required(VERSION 3.21)
 get_filename_component(WGF_ZENC_ROOT "${CMAKE_CURRENT_LIST_DIR}/.." ABSOLUTE)
 
-set(WGF_HOME "" CACHE PATH "A libwgf's staged variants (its out/), for WGF_OUT's default")
-if(NOT WGF_OUT)
-    # (with WGF_OUT given, the staged wgf_app.cmake tells headless from its folder's name)
-    option(WGF_HEADLESS "WGF_OUT is a headless variant: no window or GPU" OFF)
-    if(NOT WGF_HOME)
-        message(FATAL_ERROR "wgf_zenc: set WGF_OUT to a staged libwgf variant, or WGF_HOME to a libwgf's out/")
-    endif()
-    if(EMSCRIPTEN)
-        set(wgf_zenc_platform wasm32)
-    elseif(WIN32 AND MSVC)
-        set(wgf_zenc_platform windows-x64-msvc)
-    elseif(WIN32)
-        set(wgf_zenc_platform windows-x64-mingw)
-    elseif(APPLE)
-        set(wgf_zenc_platform macos-arm64)
-    else()
-        set(wgf_zenc_platform linux-x64)
-    endif()
-    if(CMAKE_BUILD_TYPE STREQUAL "Release")
-        set(wgf_zenc_variant release)
-    else()
-        set(wgf_zenc_variant debug)
-    endif()
-    if(WGF_HEADLESS)
-        string(APPEND wgf_zenc_variant -headless)
-    endif()
-    set(WGF_OUT "${WGF_HOME}/${wgf_zenc_platform}/${wgf_zenc_variant}")
+if(DEFINED ENV{WGF_HOME} AND NOT "$ENV{WGF_HOME}" STREQUAL "")
+    file(TO_CMAKE_PATH "$ENV{WGF_HOME}" wgf_zenc_home)
+    get_filename_component(wgf_zenc_home "${wgf_zenc_home}" ABSOLUTE)
+    set(WGF_HOME_USED "${wgf_zenc_home}" CACHE INTERNAL "The libwgf this build was configured with")
 endif()
-get_filename_component(WGF_OUT "${WGF_OUT}" ABSOLUTE)
-set(WGF_OUT "${WGF_OUT}" CACHE PATH "The staged libwgf variant to build against" FORCE)
-if(NOT EXISTS "${WGF_OUT}/share/wgf/cmake/wgf_app.cmake")
-    message(FATAL_ERROR "wgf_zenc: ${WGF_OUT} is no staged libwgf variant with share/wgf/cmake/wgf_app.cmake "
-                        "(stage one with libwgf's tools/stage_variant.py)")
+if(NOT WGF_HOME_USED)
+    message(FATAL_ERROR "wgf_zenc: set WGF_HOME to an unpacked libwgf (or a libwgf checkout's out/)")
 endif()
-include("${WGF_OUT}/share/wgf/cmake/wgf_app.cmake")
+if(NOT EXISTS "${WGF_HOME_USED}/cmake/wgf_app.cmake")
+    message(FATAL_ERROR "wgf_zenc: WGF_HOME (${WGF_HOME_USED}) is no libwgf: it has no cmake/wgf_app.cmake")
+endif()
+include("${WGF_HOME_USED}/cmake/wgf_app.cmake")
+set(WGF_INCLUDE "${WGF_HOME_USED}/include")
 
 set(WGF_ZC "zc" CACHE FILEPATH "The zc .zc sources are transpiled by")
 find_program(wgf_zenc_zc "${WGF_ZC}" REQUIRED)
@@ -77,7 +58,7 @@ function(wgf_zenc_transpile source out)
     get_filename_component(dir "${out}" DIRECTORY)
     add_custom_command(OUTPUT "${out}"
                        COMMAND "${CMAKE_COMMAND}" -E make_directory "${dir}"
-                       COMMAND "${wgf_zenc_zc}" transpile -q -I "${WGF_OUT}/include" -I "${WGF_ZENC_BINDING}"
+                       COMMAND "${wgf_zenc_zc}" transpile -q -I "${WGF_INCLUDE}" -I "${WGF_ZENC_BINDING}"
                                ${arg_ZC_FLAGS} "${path}" -o "${out}"
                        DEPENDS "${path}" ${deps} "${WGF_ZENC_BINDING}/wgf.zc"
                        WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}"
@@ -121,11 +102,17 @@ function(wgf_zenc_reload_host name)
     endif()
     include("${ZENC_CMAKE_DIR}/ZcReload.cmake")
     zc_reload_host(${name} HOST "${arg_HOST}" MODULE "${arg_MODULE}" ZC "${wgf_zenc_zc}"
-                   ZC_FLAGS -I "${WGF_OUT}/include" -I "${WGF_ZENC_BINDING}" ${arg_ZC_FLAGS})
+                   ZC_FLAGS -I "${WGF_INCLUDE}" -I "${WGF_ZENC_BINDING}" ${arg_ZC_FLAGS})
     wgf_link_libwgf(${name})
     # All of libwgf in the host, for the module to call (it links none of it itself). A link
     # option, so before the objects: the archive wgf_link_libwgf adds after them then adds
     # nothing. Its C++ (RmlUi, Jolt) needs libstdc++ once all of it is in.
-    target_link_options(${name} PRIVATE "LINKER:--whole-archive,${WGF_OUT}/lib/libwgf.a,--no-whole-archive")
+    # (wgf_lib: the variant's folder, which wgf_app.cmake picked)
+    target_link_options(${name} PRIVATE "LINKER:--whole-archive,${wgf_lib}/libwgf.a,--no-whole-archive")
     target_link_libraries(${name} PRIVATE stdc++)
+    # libwgf's vendored code's notices, which a program ships, beside it as wgf_app copies them
+    add_custom_command(TARGET ${name} POST_BUILD
+                       COMMAND "${CMAKE_COMMAND}" -E copy_if_different "${WGF_HOME_USED}/THIRD_PARTY_NOTICES.md"
+                               "$<TARGET_FILE_DIR:${name}>/libwgf-THIRD_PARTY_NOTICES.md"
+                       VERBATIM)
 endfunction()
