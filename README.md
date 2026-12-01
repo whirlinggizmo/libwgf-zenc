@@ -93,3 +93,9 @@ What a reload keeps, what it refuses, and why: the fork's
 
 The web build and the plain desktop build don't use hot reload, and need no more than the
 binding.
+
+## License
+
+[zlib](LICENSE), as libwgf is. A program built with libwgf also ships libwgf's
+`THIRD_PARTY_NOTICES.md`; each build copies it beside the program as
+`libwgf-THIRD_PARTY_NOTICES.md`.
