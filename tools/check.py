@@ -91,11 +91,11 @@ def run(command, **kwargs):
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('--wgf', default=os.environ.get('WGF_HOME'),
-                    help='a libwgf: an unpacked release, or a checkout\'s out/ (default: WGF_HOME)')
+                    help='a libwgf: an unpacked release, or a checkout\'s dist/ (default: WGF_HOME)')
     ap.add_argument('--only', default=','.join(STEPS), help='the checks to run, comma separated')
     args = ap.parse_args()
     if not args.wgf:
-        ap.error('--wgf (or WGF_HOME): a libwgf, an unpacked release or a checkout\'s out/')
+        ap.error('--wgf (or WGF_HOME): a libwgf, an unpacked release or a checkout\'s dist/')
     wgf = os.path.abspath(args.wgf)
     steps = [s for s in args.only.split(',') if s]
     for s in steps:

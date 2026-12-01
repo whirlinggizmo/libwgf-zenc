@@ -19,7 +19,7 @@ from Zen C, in a repo of its own (libwgf knows nothing of it).
 ## Start a program
 
 ```sh
-export WGF_HOME=<libwgf>/out                            # a libwgf: a checkout's out/, or an unpacked release
+export WGF_HOME=<libwgf>/dist                            # a libwgf: a checkout's dist/, or an unpacked release
 tools/new.py ~/games/mygame                             # from templates/zen-c
 cd ~/games/mygame
 cmake -B build -DHOT_RELOAD=ON && cmake --build build
@@ -67,7 +67,7 @@ The template finds `ZcReload.cmake` beside the zc it uses (`<zc's bin>/../share/
 
 ### libwgf
 
-A libwgf, named by `WGF_HOME`: an unpacked release, or a checkout's `out/` with the variants
+A libwgf, named by `WGF_HOME`: an unpacked release, or a checkout's `dist/` with the variants
 staged (`tools/stage_variant.py` in libwgf). `bindings/zenc/libwgf-api.json` is the API of the
 libwgf the binding is pinned to (its `version` and `api_digest` say which), a copy of that
 libwgf's `libwgf-api.json`. For a libwgf with other calls, move the pin:

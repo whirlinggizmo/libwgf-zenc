@@ -1,6 +1,6 @@
 # Asteroids in Zen C on libwgf, with hot reload. Built by libwgf-zenc's cmake/wgf_zenc.cmake
 # (it says what can be set) against the libwgf WGF_HOME names (an environment variable: a libwgf
-# checkout's out/, or an unpacked release), read at the first configure:
+# checkout's dist/, or an unpacked release), read at the first configure:
 #
 #   cmake -B build && cmake --build build
 #       build/asteroids-dev   the game in a window, src/game/*.zc reloaded on each save

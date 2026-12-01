@@ -16,7 +16,7 @@
 #
 # Settings:
 #   WGF_HOME      (an environment variable) the libwgf to build against: an unpacked release of
-#                 libwgf, or a libwgf checkout's out/. Read at the first configure and kept in the
+#                 libwgf, or a libwgf checkout's dist/. Read at the first configure and kept in the
 #                 cache, so a build folder stays on the libwgf it was made with, as libwgf's own
 #                 templates/c does. Its cmake/wgf_app.cmake picks the variant,
 #                 lib/<platform>/<debug|release>[-headless], from the compiler, CMAKE_BUILD_TYPE,
@@ -34,7 +34,7 @@ if(DEFINED ENV{WGF_HOME} AND NOT "$ENV{WGF_HOME}" STREQUAL "")
     set(WGF_HOME_USED "${wgf_zenc_home}" CACHE INTERNAL "The libwgf this build was configured with")
 endif()
 if(NOT WGF_HOME_USED)
-    message(FATAL_ERROR "wgf_zenc: set WGF_HOME to an unpacked libwgf (or a libwgf checkout's out/)")
+    message(FATAL_ERROR "wgf_zenc: set WGF_HOME to an unpacked libwgf (or a libwgf checkout's dist/)")
 endif()
 if(NOT EXISTS "${WGF_HOME_USED}/cmake/wgf_app.cmake")
     message(FATAL_ERROR "wgf_zenc: WGF_HOME (${WGF_HOME_USED}) is no libwgf: it has no cmake/wgf_app.cmake")

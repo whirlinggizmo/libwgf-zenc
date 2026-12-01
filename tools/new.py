@@ -5,7 +5,7 @@ desktop host that hot reloads its game code (-DHOT_RELOAD=ON).
     tools/new.py <dir> [--wgf-home <libwgf>] [--name NAME]
 
 The program builds against the libwgf WGF_HOME names, an environment variable: an unpacked
-release of libwgf, or a libwgf checkout's out/. --wgf-home (default: WGF_HOME) names the one
+release of libwgf, or a libwgf checkout's dist/. --wgf-home (default: WGF_HOME) names the one
 zc's language server reads the headers of (zenc.server.json).
 
 Python, as all of libwgf-zenc's tooling is (docs/CONVENTIONS.md says why). Windows, macOS, and Linux.
@@ -29,7 +29,7 @@ def main():
                     help='a libwgf, for zc\'s language server (default: WGF_HOME)')
     args = ap.parse_args()
     if not args.wgf_home:
-        ap.error('--wgf-home (or WGF_HOME): a libwgf, an unpacked release or a checkout\'s out/')
+        ap.error('--wgf-home (or WGF_HOME): a libwgf, an unpacked release or a checkout\'s dist/')
     dest = Path(args.dir).resolve()
     name = args.name or dest.name
     if not name.replace('-', '').replace('_', '').isalnum():

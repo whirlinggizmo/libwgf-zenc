@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """bindings/zenc/wgf.zc, written by tools/zencbinding.py from libwgf's API:
 bindings/zenc/libwgf-api.json, a copy of a libwgf's libwgf-api.json (at the top of WGF_HOME: an
-unpacked release of libwgf, or a checkout's out/), the libwgf the binding is pinned to.
+unpacked release of libwgf, or a checkout's dist/), the libwgf the binding is pinned to.
 
 Needs no libwgf at all to regenerate from the pinned copy; a libwgf to move the pin. No clang,
 none of libwgf's tools.

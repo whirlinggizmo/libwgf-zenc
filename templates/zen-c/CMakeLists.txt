@@ -1,5 +1,5 @@
 # @NAME@, a program on libwgf in Zen C, built against the libwgf WGF_HOME names (an environment
-# variable: an unpacked release of libwgf, or a libwgf checkout's out/) by libwgf-zenc's
+# variable: an unpacked release of libwgf, or a libwgf checkout's dist/) by libwgf-zenc's
 # cmake/wgf_zenc.cmake, which says how, and what else can be set (WGF_HEADLESS, WGF_ZC, ...).
 cmake_minimum_required(VERSION 3.21)
 project(@NAME@ LANGUAGES C)

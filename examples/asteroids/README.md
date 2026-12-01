@@ -5,7 +5,7 @@ libwgf's Asteroids in Zen C, its game code hot reloaded while it plays: save a f
 when an edit changes the state's layout.
 
 ```sh
-export WGF_HOME=<libwgf>/out     # a libwgf: a checkout's out/, or an unpacked release
+export WGF_HOME=<libwgf>/dist     # a libwgf: a checkout's dist/, or an unpacked release
 cmake -B build && cmake --build build
 ./build/asteroids-dev          # the game in a window; edit and save src/game/*.zc
 ./build/asteroids              # the release program: the game with its own main
