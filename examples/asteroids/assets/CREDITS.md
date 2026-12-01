@@ -1,6 +1,6 @@
 # Asteroids' assets
 
-libwgf's Asteroids' (games/asteroids/assets, at libwgf 8e018aa), as its autopilot/ is.
+libwgf's Asteroids' (games/asteroids/assets, at libwgf 5e2a73f), as its autopilot/ is.
 
 Made for the game, under libwgf's zlib license:
 

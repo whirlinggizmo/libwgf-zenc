@@ -39,7 +39,7 @@ for regenerating the binding. Everything is Python and CMake, for Linux, Windows
 
 ## History
 
-Split from libwgf at bca8033 (`git log` here is libwgf's for these files), with Asteroids from
+Split from libwgf at a60a5ef (`git log` here is libwgf's for these files), with Asteroids from
 Rob's Zen C notes, both with their history.
 
 ## What it needs
