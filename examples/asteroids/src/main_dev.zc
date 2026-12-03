@@ -23,6 +23,7 @@
 //                                 src/game/game.zc (reload_playthrough.py edits a copy);
 //                                 its C goes to build/game.c beside where it runs
 
+import "std/io.zc"
 import "std/reload.zc"
 
 include "reload_paths.h"
@@ -64,7 +65,7 @@ fn hold_for_edit(host: Host*) {
     if host.next_hold >= host.hold_count || host.frame_count != host.holds[host.next_hold] { return; }
     host.next_hold = host.next_hold + 1;
     let want = host.code.version() + 1;
-    println "host: holding at frame {host.frame_count} for version {want}";
+    println(f"host: holding at frame {host.frame_count} for version {want}");
     let waited = 0;
     while host.code.version() < want && waited < 3000 {
         if host.code.poll() { take_entry_points(host); }

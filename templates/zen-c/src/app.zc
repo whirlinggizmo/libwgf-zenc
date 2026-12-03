@@ -5,6 +5,7 @@
 // src/main.zc links it as it is, for a normal build. libwgf's state is the host's, so the
 // actors made in app_init stay.
 
+import "std/io.zc";
 import "wgf.zc";
 
 let frames: i32 = 0;
@@ -32,12 +33,12 @@ fn app_init() {
 
 @before_reload
 fn before_reload() {
-    println "> before reload";
+    println(f"> before reload");
 }
 
 @after_reload
 fn after_reload() {
-    println "> after reload";
+    println(f"> after reload");
     let spin: wgf_vec3_t = wgf_motion_get_spin(ship);
     wgf_motion_set_spin(ship, spin.x, spin.y, spin_amount * sign(spin.z) );
 }

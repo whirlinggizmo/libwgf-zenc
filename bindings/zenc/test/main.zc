@@ -3,13 +3,14 @@
 // handles, a math value, an enum, a color constant, a static inline call, and a log macro --
 // in a frame of the headless variant, then prints its verdict.
 
+import "std/io.zc";
 import "../wgf.zc";
 
 let failures: i32 = 0;
 
 fn expect(ok: bool, what: const char*) {
     if !ok {
-        println "FAIL: {what}";
+        println(f"FAIL: {what}");
         failures = failures + 1;
     }
 }
@@ -32,9 +33,9 @@ fn frame(_user: void*) {
     wgf_actor_destroy(stage, WGF_ACTOR_DESTROY_CHILDREN);
     expect(wgf_actor_get_kind(sprite) == WGF_ACTOR_KIND_NONE, "destroyed with its stage");
     if failures == 0 {
-        println "zenc binding test: PASS";
+        println(f"zenc binding test: PASS");
     } else {
-        println "zenc binding test: FAIL ({failures})";
+        println(f"zenc binding test: FAIL ({failures})");
     }
     wgf_app_quit();
 }

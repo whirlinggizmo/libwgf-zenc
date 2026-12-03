@@ -5,8 +5,8 @@
              tools/gen_binding.py writes from it
   binding    the binding's test (bindings/zenc/test/main.zc) built with CMake as any Zen C
              application on libwgf is (its CMakeLists.txt), against the debug-headless variant,
-             and run; and its
-             C compiled by tcc too, which is how hot reload compiles a module. The C compiler
+             and run; and transpiled for tcc (zc --cc tcc) and compiled by tcc too, which is
+             how hot reload compiles a module. The C compiler
              checks every prototype zc emits against the header's.
 
     tools/check.py [--wgf <libwgf>] [--only generated,binding]   (--wgf: default WGF_HOME)
@@ -68,12 +68,16 @@ def step_binding(wgf):
         test = run([program], cwd=os.path.dirname(program), timeout=120)
         ok = report('binding (cmake, run)', test.returncode == 0 and 'zenc binding test: PASS' in test.stdout,
                     test.stdout)
-        # tcc, which hot reload compiles a module with, accepts the same C: compiled only, as a
-        # module is (the host resolves its calls), so it doesn't need a link line
+        # tcc, which hot reload compiles a module with, accepts the binding: transpiled for tcc
+        # (zc --cc tcc, as --reload implies), then compiled only, as a module is (the host
+        # resolves its calls), so it doesn't need a link line
         tcc = shutil.which('tcc')
-        c = os.path.join(build, 'zc', 'binding_test', 'main.c')
         if tcc:
-            t = run([tcc, '-c', '-I', os.path.join(wgf, 'include'), c, '-o', os.path.join(work, 'main.o')])
+            c = os.path.join(work, 'main_tcc.c')
+            t = run([zc, 'transpile', '-q', '--cc', 'tcc', '-I', os.path.join(wgf, 'include'),
+                     os.path.join(ROOT, 'bindings', 'zenc', 'test', 'main.zc'), '-o', c])
+            if t.returncode == 0:
+                t = run([tcc, '-c', '-I', os.path.join(wgf, 'include'), c, '-o', os.path.join(work, 'main.o')])
             ok = report('binding (tcc, compiled)', t.returncode == 0, t.stdout) and ok
         else:
             print('  [SKIP] binding (tcc): no tcc on PATH')
