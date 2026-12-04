@@ -43,7 +43,7 @@ A headless variant (`lib/linux-x64/debug-headless`) requires only `-lstdc++ -lpt
 
 ## What zc checks, and what the C compiler does
 
-The binding requires Rob's fork of zc at 4701bb7e or later (`feat/reload-harness`, v0.5.2-rc3-213): an older zc refuses `0` as a handle. That zc reads the C headers an application includes and knows every name and type they declare. So a misspelled `wgf_` call or `WGF_` constant, a field that isn't there, a wrong number of arguments, another enum's value, and one kind of handle for another are zc errors at their `.zc` line, the first with a suggestion:
+The binding requires Rob's fork of zc at tag `reload-v0.5.2-rc3-1` or later: an older zc refuses `0` as a handle. That zc reads the C headers an application includes and knows every name and type they declare. So a misspelled `wgf_` call or `WGF_` constant, a field that isn't there, a wrong number of arguments, another enum's value, and one kind of handle for another are zc errors at their `.zc` line, the first with a suggestion:
 
 ```
 error: Undefined function 'wgf_actor_set_postion'; did you mean 'wgf_actor_set_position'?

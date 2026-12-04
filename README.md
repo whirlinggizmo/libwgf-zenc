@@ -52,17 +52,17 @@ Rob's Zen C notes, both with their history.
 Upstream Zen C, the community edition ([zenc-lang-ce/zenc](https://github.com/zenc-lang-ce/zenc)),
 doesn't have hot reload (`--reload`, `std/reload.zc`, `ZcReload.cmake`) or the conversion of the
 literal `0` to a C handle, which the binding relies on. Use
-[robknopf/zenc](https://github.com/robknopf/zenc), branch `feat/reload-harness`, the community
-edition with both:
+[robknopf/zenc](https://github.com/robknopf/zenc), the community edition with both:
 
-- **4701bb7e or later** (v0.5.2-rc3-213), for the binding and the template alike: an older zc
-  refuses `0` as a handle.
+- **Tag `reload-v0.5.2-rc3-1` or later**, for the binding and the template alike: an older zc
+  refuses `0` as a handle. The branch `feat/reload-harness` is the latest, rebased onto the
+  community edition as it moves; a tag stays where it is.
 
 Build and install it with the same `PREFIX` on both steps, so zc finds its share directory
 (`std/`, and `ZcReload.cmake` in `$PREFIX/share/zenc/cmake`):
 
 ```
-git clone -b feat/reload-harness https://github.com/robknopf/zenc.git && cd zenc
+git clone -b reload-v0.5.2-rc3-1 https://github.com/robknopf/zenc.git && cd zenc
 make -j8 PREFIX=$HOME/.local
 make install PREFIX=$HOME/.local
 ```
