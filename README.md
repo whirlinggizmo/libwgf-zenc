@@ -55,7 +55,7 @@ literal `0` to a C handle, which the binding relies on. Use
 [robknopf/zenc](https://github.com/robknopf/zenc), branch `feat/reload-harness`, the community
 edition with both:
 
-- **e37292be or later** (v0.5.2-rc3-209), for the binding and the template alike: an older zc
+- **4701bb7e or later** (v0.5.2-rc3-213), for the binding and the template alike: an older zc
   refuses `0` as a handle.
 
 Build and install it with the same `PREFIX` on both steps, so zc finds its share directory
