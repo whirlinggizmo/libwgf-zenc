@@ -55,7 +55,7 @@ literal `0` to a C handle, which the binding relies on. Use
 [robknopf/zenc-hotreload](https://github.com/robknopf/zenc-hotreload), the community edition
 with both:
 
-- **Tag `reload-v0.5.2-rc3-2` or later**, for the binding and the template alike: an older zc
+- **Tag `hotreload-v0.5.2-rc3-2` or later**, for the binding and the template alike: an older zc
   refuses `0` as a handle. Its `main` is the latest, with the community edition merged in as it
   moves.
 
@@ -63,7 +63,7 @@ Build and install it with the same `PREFIX` on both steps, so zc finds its share
 (`std/`, and `ZcReload.cmake` in `$PREFIX/share/zenc/cmake`):
 
 ```
-git clone -b reload-v0.5.2-rc3-2 https://github.com/robknopf/zenc-hotreload.git && cd zenc-hotreload
+git clone -b hotreload-v0.5.2-rc3-2 https://github.com/robknopf/zenc-hotreload.git && cd zenc-hotreload
 make -j8 PREFIX=$HOME/.local
 make install PREFIX=$HOME/.local
 ```
