@@ -16,7 +16,7 @@ apply to every change:**
 - libwgf doesn't know of this repo: libwgf's docs don't name it, and a change here never
   requires one in libwgf. Ask libwgf for a change to libwgf, and don't edit its checkout.
 - This repo holds everything that is both libwgf and Zen C: the binding, the template, the
-  examples, the hot reload host's CMake. Rob's zc fork (robknopf/zenc, `feat/reload-harness`)
+  examples, the hot reload host's CMake. zc with hot reload (robknopf/zenc-hotreload, Rob's)
   holds only Zen C.
 
 ## libwgf, and the pin
