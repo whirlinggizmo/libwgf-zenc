@@ -5,13 +5,14 @@
              tools/gen_binding.py writes from it
   binding    the binding's test (bindings/zenc/test/main.zc) built with CMake as any Zen C
              application on libwgf is (its CMakeLists.txt), against the debug-headless variant,
-             and run; and transpiled for tcc (zc --cc tcc) and compiled by tcc too, which is
-             how hot reload compiles a module. The C compiler
-             checks every prototype zc emits against the header's.
+             and run; and transpiled for tcc (zc --cc tcc) and compiled by zc's own tcc too,
+             the one hot reload compiles a module with. The C compiler checks every prototype
+             zc emits against the header's.
 
     tools/check.py [--wgf <libwgf>] [--only generated,binding]   (--wgf: default WGF_HOME)
 
-zc is the one on PATH, or ZC; cmake and tcc the ones on PATH. Exit 1 when a check fails.
+zc is the one on PATH, or ZC; cmake the one on PATH; tcc zc's own (in `zc --tcc-dir`), or
+the one on PATH for a zc that doesn't provide one. Exit 1 when a check fails.
 
 Python, as all of libwgf-zenc's tooling is (docs/CONVENTIONS.md says why). Windows, macOS, and Linux.
 """
@@ -68,22 +69,38 @@ def step_binding(wgf):
         test = run([program], cwd=os.path.dirname(program), timeout=120)
         ok = report('binding (cmake, run)', test.returncode == 0 and 'zenc binding test: PASS' in test.stdout,
                     test.stdout)
-        # tcc, which hot reload compiles a module with, accepts the binding: transpiled for tcc
-        # (zc --cc tcc, as --reload implies), then compiled only, as a module is (the host
-        # resolves its calls), so it doesn't need a link line
-        tcc = shutil.which('tcc')
+        # zc's own tcc, which hot reload compiles a module with, accepts the binding: transpiled
+        # for tcc (zc --cc tcc, as --reload implies), then compiled only, as a module is (the
+        # host resolves its calls), so it doesn't need a link line
+        tcc, whose = zc_tcc(zc), "zc's"
+        if not tcc:
+            tcc, whose = shutil.which('tcc'), "PATH's"
         if tcc:
             c = os.path.join(work, 'main_tcc.c')
             t = run([zc, 'transpile', '-q', '--cc', 'tcc', '-I', os.path.join(wgf, 'include'),
                      os.path.join(ROOT, 'bindings', 'zenc', 'test', 'main.zc'), '-o', c])
             if t.returncode == 0:
                 t = run([tcc, '-c', '-I', os.path.join(wgf, 'include'), c, '-o', os.path.join(work, 'main.o')])
-            ok = report('binding (tcc, compiled)', t.returncode == 0, t.stdout) and ok
+            ok = report(f'binding (tcc, compiled; {whose}: {tcc})', t.returncode == 0, t.stdout) and ok
         else:
-            print('  [SKIP] binding (tcc): no tcc on PATH')
+            print("  [SKIP] binding (tcc): zc doesn't provide a tcc, and there isn't one on PATH")
         return ok
     finally:
         shutil.rmtree(work, ignore_errors=True)
+
+
+def zc_tcc(zc):
+    """The tcc that ships with zc (its `zc --tcc-dir`), the one hot reload compiles a module
+    with; None for a zc without one (upstream's)."""
+    r = subprocess.run([zc, '--tcc-dir'], stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True,
+                       encoding='utf-8', errors='replace')
+    if r.returncode != 0:
+        return None
+    lines = r.stdout.strip().splitlines()
+    if not lines:
+        return None
+    tcc = os.path.join(lines[-1].strip(), 'tcc.exe' if os.name == 'nt' else 'tcc')
+    return tcc if os.path.isfile(tcc) else None
 
 
 def run(command, **kwargs):
