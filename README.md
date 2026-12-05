@@ -1,6 +1,6 @@
 # libwgf-zenc
 
-libwgf's [Zen C](https://github.com/robknopf/zenc) binding: [libwgf](https://github.com/whirlinggizmo/libwgf)
+libwgf's [Zen C](https://github.com/zenc-lang-ce/zenc) binding: [libwgf](https://github.com/whirlinggizmo/libwgf)
 from Zen C, in a repo of its own (libwgf doesn't know of it).
 
 - **The binding** ([`bindings/zenc/wgf.zc`](bindings/zenc/README.md)): libwgf's whole C API
@@ -47,22 +47,23 @@ Rob's Zen C notes, both with their history.
 
 ## What it requires
 
-### zc: Rob's fork, not upstream
+### zc: zenc-hotreload, not upstream
 
 Upstream Zen C, the community edition ([zenc-lang-ce/zenc](https://github.com/zenc-lang-ce/zenc)),
 doesn't have hot reload (`--reload`, `std/reload.zc`, `ZcReload.cmake`) or the conversion of the
 literal `0` to a C handle, which the binding relies on. Use
-[robknopf/zenc](https://github.com/robknopf/zenc), the community edition with both:
+[robknopf/zenc-hotreload](https://github.com/robknopf/zenc-hotreload), the community edition
+with both:
 
-- **Tag `reload-v0.5.2-rc3-1` or later**, for the binding and the template alike: an older zc
-  refuses `0` as a handle. The branch `feat/reload-harness` is the latest, rebased onto the
-  community edition as it moves; a tag stays where it is.
+- **Tag `reload-v0.5.2-rc3-2` or later**, for the binding and the template alike: an older zc
+  refuses `0` as a handle. Its `main` is the latest, with the community edition merged in as it
+  moves.
 
 Build and install it with the same `PREFIX` on both steps, so zc finds its share directory
 (`std/`, and `ZcReload.cmake` in `$PREFIX/share/zenc/cmake`):
 
 ```
-git clone -b reload-v0.5.2-rc3-1 https://github.com/robknopf/zenc.git && cd zenc
+git clone -b reload-v0.5.2-rc3-2 https://github.com/robknopf/zenc-hotreload.git && cd zenc-hotreload
 make -j8 PREFIX=$HOME/.local
 make install PREFIX=$HOME/.local
 ```
@@ -87,8 +88,8 @@ that's revisited.
 
 ## Hot reload
 
-What a reload preserves, what it refuses, and why: the fork's
-[HOT_RELOAD.md](https://github.com/robknopf/zenc/blob/feat/reload-harness/HOT_RELOAD.md).
+What a reload preserves, what it refuses, and why: zenc-hotreload's
+[HOT_RELOAD.md](https://github.com/robknopf/zenc-hotreload/blob/main/HOT_RELOAD.md).
 
 - **Linux x86-64** is what the template's `-DHOT_RELOAD=ON` target is built and tested on.
 - **Windows**: zc's hot reload requires an msvcrt MinGW-w64 gcc, such as MSYS2's **MINGW64**, not

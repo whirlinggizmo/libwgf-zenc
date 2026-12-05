@@ -1,6 +1,6 @@
 # libwgf's Zen-C binding
 
-libwgf from [Zen C](https://github.com/robknopf/zenc): one file, `wgf.zc`, that declares libwgf's whole C API to `zc`. It's generated from libwgf's API, `libwgf-api.json` beside it: a copy of the `libwgf-api.json` at the top of the libwgf the binding is pinned to (`tools/gen_binding.py`, written by `tools/zencbinding.py`; `--wgf <libwgf>` moves the pin). So a new or changed call reaches Zen C with the next regeneration.
+libwgf from [Zen C](https://github.com/zenc-lang-ce/zenc): one file, `wgf.zc`, that declares libwgf's whole C API to `zc`. It's generated from libwgf's API, `libwgf-api.json` beside it: a copy of the `libwgf-api.json` at the top of the libwgf the binding is pinned to (`tools/gen_binding.py`, written by `tools/zencbinding.py`; `--wgf <libwgf>` moves the pin). So a new or changed call reaches Zen C with the next regeneration.
 
 Zen C compiles to C, so the binding calls libwgf's C directly: no boundary, nothing copied. On the web the same application builds with Emscripten into one wasm with libwgf.
 
@@ -43,7 +43,7 @@ A headless variant (`lib/linux-x64/debug-headless`) requires only `-lstdc++ -lpt
 
 ## What zc checks, and what the C compiler does
 
-The binding requires Rob's fork of zc at tag `reload-v0.5.2-rc3-1` or later: an older zc refuses `0` as a handle. That zc reads the C headers an application includes and knows every name and type they declare. So a misspelled `wgf_` call or `WGF_` constant, a field that isn't there, a wrong number of arguments, another enum's value, and one kind of handle for another are zc errors at their `.zc` line, the first with a suggestion:
+The binding requires the zc of [zenc-hotreload](https://github.com/robknopf/zenc-hotreload) at tag `reload-v0.5.2-rc3-2` or later: an older zc refuses `0` as a handle. That zc reads the C headers an application includes and knows every name and type they declare. So a misspelled `wgf_` call or `WGF_` constant, a field that isn't there, a wrong number of arguments, another enum's value, and one kind of handle for another are zc errors at their `.zc` line, the first with a suggestion:
 
 ```
 error: Undefined function 'wgf_actor_set_postion'; did you mean 'wgf_actor_set_position'?

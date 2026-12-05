@@ -22,7 +22,7 @@
 #                 lib/<platform>/<debug|release>[-headless], from the compiler, CMAKE_BUILD_TYPE,
 #                 and WGF_HEADLESS.
 #   WGF_HEADLESS  the headless variant: no window or GPU (wgf_app.cmake's)
-#   WGF_ZC        the zc (default: zc on PATH). Rob's fork, feat/reload-harness (README.md)
+#   WGF_ZC        the zc (default: zc on PATH). zenc-hotreload's (README.md)
 #   ZENC_CMAKE_DIR  where zc's ZcReload.cmake is (default: <zc's bin>/../share/zenc/cmake)
 
 cmake_minimum_required(VERSION 3.21)
@@ -98,7 +98,7 @@ function(wgf_zenc_reload_host name)
     set(ZENC_CMAKE_DIR "${zc_bin}/../share/zenc/cmake" CACHE PATH "Where zc's ZcReload.cmake is")
     if(NOT EXISTS "${ZENC_CMAKE_DIR}/ZcReload.cmake")
         message(FATAL_ERROR "wgf_zenc_reload_host: no ZcReload.cmake in ${ZENC_CMAKE_DIR}: install zc from "
-                            "robknopf/zenc's feat/reload-harness (README.md), or set ZENC_CMAKE_DIR")
+                            "robknopf/zenc-hotreload (README.md), or set ZENC_CMAKE_DIR")
     endif()
     include("${ZENC_CMAKE_DIR}/ZcReload.cmake")
     zc_reload_host(${name} HOST "${arg_HOST}" MODULE "${arg_MODULE}" ZC "${wgf_zenc_zc}"
