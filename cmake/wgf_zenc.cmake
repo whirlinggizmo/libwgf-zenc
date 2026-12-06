@@ -2,7 +2,9 @@
 #
 #   include("<libwgf-zenc>/cmake/wgf_zenc.cmake")
 #   wgf_zenc_app(<name> SOURCES <main.zc> [DEPENDS <.zc>...] [ASSETS <dir>] [ZC_FLAGS <flag>...]
-#                [ANDROID_ID <id>] [ANDROID_LABEL <text>] [ANDROID_ORIENTATION any|landscape|portrait])
+#                [ANDROID_ID <id>] [ANDROID_LABEL <text>] [ANDROID_ORIENTATION any|landscape|portrait]
+#                [ANDROID_VERSION_CODE <n>] [ANDROID_VERSION_NAME <text>]
+#                [ANDROID_KEYSTORE <path> ANDROID_KEY_ALIAS <alias>])
 #   wgf_zenc_reload_host(<name> HOST <host.zc> MODULE <module.zc> [ZC_FLAGS <flag>...])
 #
 # - wgf_zenc_app: each .zc source is transpiled to C by zc, with this repo's binding on its
@@ -75,7 +77,9 @@ function(wgf_zenc_transpile source out)
 endfunction()
 
 function(wgf_zenc_app name)
-    cmake_parse_arguments(PARSE_ARGV 1 arg "" "ASSETS;ANDROID_ID;ANDROID_LABEL;ANDROID_ORIENTATION"
+    set(wgf_app_options ASSETS ANDROID_ID ANDROID_LABEL ANDROID_ORIENTATION ANDROID_VERSION_CODE
+        ANDROID_VERSION_NAME ANDROID_KEYSTORE ANDROID_KEY_ALIAS)
+    cmake_parse_arguments(PARSE_ARGV 1 arg "" "${wgf_app_options}"
                           "SOURCES;DEPENDS;ZC_FLAGS")
     if(NOT arg_SOURCES)
         message(FATAL_ERROR "wgf_zenc_app(${name}): SOURCES is required")
@@ -95,7 +99,7 @@ function(wgf_zenc_app name)
         endif()
     endforeach()
     set(options)
-    foreach(option ASSETS ANDROID_ID ANDROID_LABEL ANDROID_ORIENTATION)
+    foreach(option IN LISTS wgf_app_options)
         if(arg_${option})
             list(APPEND options ${option} "${arg_${option}}")
         endif()
