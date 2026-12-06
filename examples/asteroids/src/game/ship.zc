@@ -1,11 +1,12 @@
-// The player's ship: it turns the input into intent -- a spin to turn, thrust added to
-// its velocity, a bullet fired -- and the ecs does the rest (its motion's damping and top
-// speed, wrapping at the screen's edge). A new ship can't be hit for its first two
+// The player's ship: it turns the controls (controls.zc) into intent -- a spin to turn,
+// thrust added to its velocity, a bullet fired -- and the ecs does the rest (its motion's
+// damping and top speed, wrapping at the screen's edge). A new ship can't be hit for its first two
 // seconds (its collider switched off), and blinks meanwhile.
 
 import "state.zc"
 import "sounds.zc"
 import "rock.zc"
+import "controls.zc"
 
 def TURN = 4.2f;          // radians a second
 def THRUST = 420.0f;      // units a second, a second
@@ -48,24 +49,13 @@ fn ship_tick(dt: float) {
         }
     }
 
-    let stick = wgf_gamepad_get_stick(0, WGF_GAMEPAD_STICK_LEFT);
-    let turn: float = 0.0f;
-    if wgf_keyboard_is_down(WGF_KEY_LEFT) || wgf_keyboard_is_down(WGF_KEY_A) ||
-       wgf_gamepad_is_down(0, WGF_GAMEPAD_BUTTON_DPAD_LEFT) || stick.x < -0.4f {
-        turn = turn - 1.0f;
-    }
-    if wgf_keyboard_is_down(WGF_KEY_RIGHT) || wgf_keyboard_is_down(WGF_KEY_D) ||
-       wgf_gamepad_is_down(0, WGF_GAMEPAD_BUTTON_DPAD_RIGHT) || stick.x > 0.4f {
-        turn = turn + 1.0f;
-    }
+    let turn: float = controls_steer();
     wgf_motion_set_spin(ship, 0.0f, 0.0f, turn * TURN);
 
     let rotation = wgf_actor_get_rotation(ship);
     let dx: float = cosf(rotation.z);
     let dy: float = sinf(rotation.z);
-    let thrust: bool = wgf_keyboard_is_down(WGF_KEY_UP) || wgf_keyboard_is_down(WGF_KEY_W) ||
-                       wgf_gamepad_is_down(0, WGF_GAMEPAD_BUTTON_SOUTH) ||
-                       wgf_gamepad_get_trigger(0, WGF_GAMEPAD_TRIGGER_RIGHT) > 0.3f;
+    let thrust: bool = controls_thrust();
     let v = wgf_motion_get_velocity(ship);
     if thrust {
         wgf_motion_set_velocity(ship, v.x + dx * THRUST * dt, v.y + dy * THRUST * dt, 0.0f);
@@ -77,8 +67,7 @@ fn ship_tick(dt: float) {
     }
 
     game.ship.cooldown = game.ship.cooldown - dt;
-    let fire: bool = wgf_keyboard_is_down(WGF_KEY_SPACE) || wgf_gamepad_is_down(0, WGF_GAMEPAD_BUTTON_EAST) ||
-                     wgf_gamepad_is_down(0, WGF_GAMEPAD_BUTTON_RIGHT_BUMPER);
+    let fire: bool = controls_fire();
     if fire && game.ship.cooldown <= 0.0f && wgf_actor_count_with_behavior("Bullet") < BULLETS_MAX {
         game.ship.cooldown = FIRE_EVERY;
         let at = wgf_actor_get_position(ship);

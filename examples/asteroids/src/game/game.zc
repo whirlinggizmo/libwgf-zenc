@@ -15,6 +15,7 @@ import "state.zc"
 import "sounds.zc"
 import "rock.zc"
 import "ship.zc"
+import "controls.zc"
 
 // ---- the game's states -----------------------------------------------------------------
 
@@ -154,7 +155,7 @@ fn title_screen() {
     wgf_ui_begin_panel("title");
     wgf_ui_set_align(WGF_UI_ALIGN_CENTER, WGF_UI_ALIGN_START);
     wgf_ui_label("ASTEROIDS", 64.0f);
-    wgf_ui_label("turn: left and right   thrust: up   fire: space", 16.0f);
+    wgf_ui_label(controls_help(), 16.0f);
     wgf_ui_spacer(16.0f);
     if wgf_ui_button("play", "Play") && game.ready {
         start();
@@ -210,6 +211,7 @@ fn game_init() {
     game.scene = wgf_scene_create("scenes/asteroids.scene");
     game.lives = 3;
     sounds_init();
+    controls_bind();
     wgf_ui_set_style_color(WGF_UI_COLOR_PANEL, wgf_color_make(14, 18, 30, 230));
     wgf_ui_set_style_color(WGF_UI_COLOR_BUTTON, wgf_color_make(32, 40, 62, 255));
     wgf_ui_set_style_color(WGF_UI_COLOR_BUTTON_HOVERED, wgf_color_make(48, 60, 92, 255));
@@ -257,6 +259,7 @@ fn game_frame() {
         title_screen();
     } else if game.state == STATE_PLAYING {
         hud();
+        controls_draw();
     } else {
         hud();
         game_over_screen();

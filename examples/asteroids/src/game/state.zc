@@ -7,6 +7,7 @@ include <stdio.h>
 include <string.h>
 
 // libwgf doesn't have one header for everything: each part the game uses.
+include <wgf_action.h>
 include <wgf_actor.h>
 include <wgf_app.h>
 include <wgf_asset.h>

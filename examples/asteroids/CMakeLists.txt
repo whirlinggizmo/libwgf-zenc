@@ -13,7 +13,8 @@
 #   cmake --build build-android [--target asteroids_start]
 #       the release application for Android (64-bit ARM): build-android/asteroids.apk, packed by
 #       libwgf's wgf_app; asteroids_start installs and starts it on the device adb sees. It
-#       requires the NDK and SDK libwgf pins ($ANDROID_HOME) and a JDK. Its controls are keys.
+#       requires the NDK and SDK libwgf pins ($ANDROID_HOME) and a JDK. By touch: the left half a
+#       stick (across steers, up thrusts), the right half fire (src/game/controls.zc).
 #
 # src/game/          the game: what reloads on save
 # src/main_dev.zc    the development application, which loads and reloads the game

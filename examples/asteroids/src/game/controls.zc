@@ -1,0 +1,80 @@
+// The controls, as libwgf's actions: "steer", "thrust", and "fire", each bound to keys, a pad,
+// and touch, so the ship reads what the player means and not which key. On a touch screen the
+// left half is a stick, made where the thumb lands (across steers, up thrusts), and the right
+// half fires.
+
+import "state.zc"
+
+def STICK_RADIUS = 70.0f;
+// The halves reach past the design, into the bars FIT leaves on a screen wider than 4:3 (a
+// phone's): touches there are mapped into the design's coordinates too, beyond its edges, and
+// that is where a thumb rests.
+def REACH = 4000.0f;
+// Where the controls are drawn, inside the design (nothing is drawn in the bars).
+def HINT_RADIUS = 56.0f;
+def HINT_INSET = 90.0f;
+
+fn controls_bind() {
+    wgf_action_bind_keys("steer", WGF_KEY_LEFT, WGF_KEY_RIGHT);
+    wgf_action_bind_keys("steer", WGF_KEY_A, WGF_KEY_D);
+    wgf_action_bind_pad_buttons("steer", WGF_GAMEPAD_BUTTON_DPAD_LEFT, WGF_GAMEPAD_BUTTON_DPAD_RIGHT);
+    wgf_action_bind_pad_axis("steer", WGF_GAMEPAD_AXIS_LEFT_X, 0, 0.4f);
+
+    wgf_action_bind_key("thrust", WGF_KEY_UP);
+    wgf_action_bind_key("thrust", WGF_KEY_W);
+    wgf_action_bind_pad_button("thrust", WGF_GAMEPAD_BUTTON_SOUTH);
+    wgf_action_bind_pad_axis("thrust", WGF_GAMEPAD_AXIS_RIGHT_TRIGGER, 1, 0.3f);
+
+    wgf_action_bind_key("fire", WGF_KEY_SPACE);
+    wgf_action_bind_pad_button("fire", WGF_GAMEPAD_BUTTON_EAST);
+    wgf_action_bind_pad_button("fire", WGF_GAMEPAD_BUTTON_RIGHT_BUMPER);
+
+    let half: float = (float)WIDTH / 2.0f;
+    wgf_action_bind_touch_stick("steer", "thrust", -REACH, -REACH, half + REACH, (float)HEIGHT + 2.0f * REACH,
+                                STICK_RADIUS);
+    wgf_action_bind_touch("fire", half, -REACH, half + REACH, (float)HEIGHT + 2.0f * REACH);
+}
+
+// -1 to 1: full turns from keys and buttons, a part of one from a stick
+fn controls_steer() -> float {
+    return wgf_action_get_axis("steer");
+}
+
+// The stick thrusts pulled up past a third of its reach; keys, a button, and the trigger at once.
+fn controls_thrust() -> bool {
+    return wgf_action_get_axis("thrust") > 0.3f;
+}
+
+fn controls_fire() -> bool {
+    return wgf_action_is_down("fire");
+}
+
+fn controls_help() -> const char* {
+    if wgf_window_has_touch() { return "left thumb: steer, and up to thrust   right thumb: fire"; }
+    return "turn: left and right   thrust: up   fire: space";
+}
+
+// On a touch screen, while playing: the stick where the thumb holds it (kept inside the design
+// when the thumb is in a bar), else where it goes, and the fire half's button.
+fn controls_draw() {
+    if !wgf_window_has_touch() { return; }
+    let dim = wgf_color_make(255, 255, 255, 60);
+    let lit = wgf_color_make(120, 220, 255, 160);
+    let cx: float = HINT_INSET;
+    let cy: float = (float)HEIGHT - HINT_INSET;
+    if wgf_action_is_stick_held("steer") {
+        let origin = wgf_action_get_stick_origin("steer");
+        let knob = wgf_action_get_stick_knob("steer");
+        cx = fminf(fmaxf(origin.x, STICK_RADIUS), (float)WIDTH - STICK_RADIUS);
+        cy = fminf(fmaxf(origin.y, STICK_RADIUS), (float)HEIGHT - STICK_RADIUS);
+        wgf_draw_circle_lines(cx, cy, STICK_RADIUS, 2.0f, lit);
+        wgf_draw_circle(cx + knob.x - origin.x, cy + knob.y - origin.y, 24.0f, lit);
+    } else {
+        wgf_draw_circle_lines(cx, cy, HINT_RADIUS, 2.0f, dim);
+    }
+    let fire_color = dim;
+    if controls_fire() { fire_color = lit; }
+    wgf_draw_circle_lines((float)WIDTH - HINT_INSET, (float)HEIGHT - HINT_INSET, HINT_RADIUS, 2.0f, fire_color);
+    wgf_draw_text_aligned(0, "fire", (float)WIDTH - HINT_INSET, (float)HEIGHT - HINT_INSET, 18.0f, fire_color,
+                          WGF_TEXT_HALIGN_CENTER, WGF_TEXT_VALIGN_MIDDLE);
+}
