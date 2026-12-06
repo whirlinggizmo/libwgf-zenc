@@ -43,7 +43,7 @@ A headless variant (`lib/linux-x64/debug-headless`) requires only `-lstdc++ -lpt
 
 ## What zc checks, and what the C compiler does
 
-The binding requires the zc of [zenc-hotreload](https://github.com/robknopf/zenc-hotreload) at tag `hotreload-v0.5.2-rc3-2` or later: an older zc refuses `0` as a handle. The C headers an application includes are read by that zc, and every name and type they declare is known to it. So a misspelled `wgf_` call or `WGF_` constant, a field that isn't there, a wrong number of arguments, another enum's value, and one kind of handle for another are zc errors at their `.zc` line. The first is reported with a suggestion:
+The binding requires the zc of [zenc-hotreload](https://github.com/robknopf/zenc-hotreload) at tag `hotreload-v0.5.2-rc3-4` or later: a zc older than `-rc3-2` refuses `0` as a handle. The C headers an application includes are read by that zc, and every name and type they declare is known to it. So a misspelled `wgf_` call or `WGF_` constant, a field that isn't there, a wrong number of arguments, another enum's value, and one kind of handle for another are zc errors at their `.zc` line. The first is reported with a suggestion:
 
 ```
 error: Undefined function 'wgf_actor_set_postion'; did you mean 'wgf_actor_set_position'?
