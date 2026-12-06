@@ -12,7 +12,9 @@
     tools/check.py [--wgf <libwgf>] [--only generated,binding]   (--wgf: default WGF_HOME)
 
 zc is the one on PATH, or ZC. cmake is the one on PATH. tcc is zc's own (in `zc --tcc-dir`),
-or the one on PATH for a zc that doesn't provide one. Exits 1 when a check fails.
+or the one on PATH for a zc that doesn't provide one. ZC_ROOT and ZC_TCC_DIR, when set, are
+preferred by zc to its own standard library and tcc: a warning is printed when either names
+another zc's, since that zc's std and tcc are then checked instead. Exits 1 when a check fails.
 
 Python, as all of libwgf-zenc's tooling is (docs/CONVENTIONS.md says why). Windows, macOS, and Linux.
 """
@@ -50,6 +52,7 @@ def step_binding(wgf):
     if not cmake:
         print("  [SKIP] binding: cmake isn't on PATH")
         return True
+    warn_zc_root(zc)
     work = tempfile.mkdtemp()
     try:
         build = os.path.join(work, 'build')
@@ -88,6 +91,24 @@ def step_binding(wgf):
         return ok
     finally:
         shutil.rmtree(work, ignore_errors=True)
+
+
+def warn_zc_root(zc):
+    """Prints a warning when ZC_ROOT or ZC_TCC_DIR names a directory outside zc's own tree: zc
+    then reads that directory's std and tcc, not its own."""
+    path = shutil.which(zc) or zc
+    own = os.path.dirname(os.path.dirname(os.path.realpath(path)))   # <prefix>/bin/zc -> <prefix>
+    for name in ('ZC_ROOT', 'ZC_TCC_DIR'):
+        value = os.environ.get(name)
+        if not value:
+            continue
+        try:
+            inside = os.path.commonpath([os.path.realpath(value), own]) == own
+        except ValueError:   # Windows: another drive
+            inside = False
+        if not inside:
+            print(f"  [WARN] {name}={value} is outside {path}'s tree ({own}): that directory's "
+                  f"std and tcc are used by zc, not its own (unset {name} to check zc's own)")
 
 
 def zc_tcc(zc):
