@@ -1,4 +1,5 @@
-// @NAME@'s app: a ship that the ecs turns, its turn reversed by Space.
+// @NAME@'s app: a ship that the ecs turns, its turn reversed by Space, a click, or a tap (a
+// finger is the mouse, by default).
 //
 // The part of the application that hot reloads: src/main-hotreload.zc (the hot reload host)
 // recompiles this on each save and switches to it between two frames, keeping its globals.
@@ -49,7 +50,8 @@ fn sign(x:f32) -> f32 {
 
 fn app_frame() {
     frames = frames + 1;
-    if wgf_keyboard_is_pressed(WGF_KEY_SPACE) { // Space turns the ship's spin around
+    // Space, a click, or a tap turns the ship's spin around
+    if wgf_keyboard_is_pressed(WGF_KEY_SPACE) || wgf_mouse_is_pressed(WGF_MOUSE_BUTTON_LEFT) {
         flips = flips + 1;
         let spin: wgf_vec3_t = wgf_motion_get_spin(ship);
         wgf_motion_set_spin(ship, spin.x, spin.y, -spin.z );

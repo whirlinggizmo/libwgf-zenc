@@ -10,7 +10,8 @@ def STICK_RADIUS = 70.0f;
 // phone's): touches there are mapped into the design's coordinates too, beyond its edges, and
 // that is where a thumb rests.
 def REACH = 4000.0f;
-// Where the controls are drawn, inside the design (nothing is drawn in the bars).
+// Where the controls are drawn: inside the safe area (nothing is drawn in the bars, and a
+// phone's navigation bar can cover the design's edge).
 def HINT_RADIUS = 56.0f;
 def HINT_INSET = 90.0f;
 
@@ -54,19 +55,21 @@ fn controls_help() -> const char* {
     return "turn: left and right   thrust: up   fire: space";
 }
 
-// On a touch screen, while playing: the stick where the thumb holds it (kept inside the design
-// when the thumb is in a bar), else where it goes, and the fire half's button.
+// On a touch screen, while playing: the stick where the thumb holds it (kept inside the safe
+// area when the thumb is in a bar or under the navigation bar), else where it goes, and the
+// fire half's button.
 fn controls_draw() {
     if !wgf_window_has_touch() { return; }
+    let safe = wgf_presentation_get_safe_visible();
     let dim = wgf_color_make(255, 255, 255, 60);
     let lit = wgf_color_make(120, 220, 255, 160);
-    let cx: float = HINT_INSET;
-    let cy: float = (float)HEIGHT - HINT_INSET;
+    let cx: float = safe.x + HINT_INSET;
+    let cy: float = safe.y + safe.w - HINT_INSET;
     if wgf_action_is_stick_held("steer") {
         let origin = wgf_action_get_stick_origin("steer");
         let knob = wgf_action_get_stick_knob("steer");
-        cx = fminf(fmaxf(origin.x, STICK_RADIUS), (float)WIDTH - STICK_RADIUS);
-        cy = fminf(fmaxf(origin.y, STICK_RADIUS), (float)HEIGHT - STICK_RADIUS);
+        cx = fminf(fmaxf(origin.x, safe.x + STICK_RADIUS), safe.x + safe.z - STICK_RADIUS);
+        cy = fminf(fmaxf(origin.y, safe.y + STICK_RADIUS), safe.y + safe.w - STICK_RADIUS);
         wgf_draw_circle_lines(cx, cy, STICK_RADIUS, 2.0f, lit);
         wgf_draw_circle(cx + knob.x - origin.x, cy + knob.y - origin.y, 24.0f, lit);
     } else {
@@ -74,7 +77,8 @@ fn controls_draw() {
     }
     let fire_color = dim;
     if controls_fire() { fire_color = lit; }
-    wgf_draw_circle_lines((float)WIDTH - HINT_INSET, (float)HEIGHT - HINT_INSET, HINT_RADIUS, 2.0f, fire_color);
-    wgf_draw_text_aligned(0, "fire", (float)WIDTH - HINT_INSET, (float)HEIGHT - HINT_INSET, 18.0f, fire_color,
-                          WGF_TEXT_HALIGN_CENTER, WGF_TEXT_VALIGN_MIDDLE);
+    let fx: float = safe.x + safe.z - HINT_INSET;
+    let fy: float = safe.y + safe.w - HINT_INSET;
+    wgf_draw_circle_lines(fx, fy, HINT_RADIUS, 2.0f, fire_color);
+    wgf_draw_text_aligned(0, "fire", fx, fy, 18.0f, fire_color, WGF_TEXT_HALIGN_CENTER, WGF_TEXT_VALIGN_MIDDLE);
 }

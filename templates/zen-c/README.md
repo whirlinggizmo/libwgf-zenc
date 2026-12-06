@@ -6,9 +6,14 @@ An application on [libwgf](https://github.com/whirlinggizmo/libwgf), in Zen C.
 cmake -B build && cmake --build build && ./build/@NAME@          # on the desktop
 emcmake cmake -B build-web && cmake --build build-web             # for the web: build-web/@NAME@/, a static folder
 python3 tools/serve_web.py                                        # and serve it: http://127.0.0.1:8000/
+cmake -B build-android -DCMAKE_TOOLCHAIN_FILE="$WGF_HOME/cmake/android.cmake" \
+    && cmake --build build-android                                # for Android: build-android/@NAME@.apk
+cmake --build build-android --target @NAME@_start                 # installed and started on the phone adb sees
 ```
 
 It builds against the libwgf the environment variable `WGF_HOME` names: an unpacked release of libwgf, or a libwgf checkout's `dist/`. It's read at the first configure and kept in the build folder's cache. libwgf's `cmake/wgf_app.cmake` picks the library, `lib/<platform>/<debug|release>`, from the compiler and the build type (`-DCMAKE_BUILD_TYPE=Release`); `-DWGF_HEADLESS=ON` picks the headless one. From a checkout, stage it first with libwgf's `tools/stage_variant.py <preset>` (`linux-x64-debug`, `wasm32-release`, ...). It builds with the libwgf-zenc `WGF_ZENC` names, whose `cmake/wgf_zenc.cmake` says what else can be set. Each build copies libwgf's `THIRD_PARTY_NOTICES.md` beside the application as `libwgf-THIRD_PARTY_NOTICES.md`: ship it with the application.
+
+The Android build requires the Android SDK (`ANDROID_HOME`) with the NDK, build-tools, and platform libwgf pins, and a JDK; libwgf's `cmake/android.cmake` and `cmake/wgf_apk.cmake` name them. The APK is signed with a debug key, made once in your user cache. It allows landscape only, as the design is (`ANDROID_ORIENTATION` in `CMakeLists.txt`). Its id is `org.libwgf.<name>` until you set `ANDROID_ID` there. Its log: `adb logcat -s libwgf stdout`. Hot reload is for the desktop.
 
 `src/main.zc` sets an 800 by 600 design, fitted to any window or screen with bars (`wgf_presentation_set`; libwgf's `wgf_presentation.h` has the other modes): draw in those coordinates whatever the window's size.
 

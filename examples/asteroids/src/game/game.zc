@@ -138,15 +138,18 @@ fn publish() {
     wgf_probe_set_value("asteroids.ready", ready);
 }
 
+// In the safe area (wgf_presentation_get_safe_visible): clear of a phone's navigation bar,
+// notch, and rounded corners, which can cover the design's own corners.
 fn hud() {
+    let safe = wgf_presentation_get_safe_visible();
     let text: char[64];
     snprintf(text, 64, "%d", game.score);
-    wgf_draw_text(0, text, 24.0f, 16.0f, 32.0f, WGF_COLOR_WHITE);
+    wgf_draw_text(0, text, safe.x + 24.0f, safe.y + 16.0f, 32.0f, WGF_COLOR_WHITE);
     for i in 0..game.lives {
-        ship_draw_icon(32.0f + (float)i * 26.0f, 72.0f);
+        ship_draw_icon(safe.x + 32.0f + (float)i * 26.0f, safe.y + 72.0f);
     }
     snprintf(text, 64, "wave %d", game.wave);
-    wgf_draw_text_aligned(0, text, (float)WIDTH - 24.0f, 20.0f, 18.0f, WGF_COLOR_LIGHTGRAY,
+    wgf_draw_text_aligned(0, text, safe.x + safe.z - 24.0f, safe.y + 20.0f, 18.0f, WGF_COLOR_LIGHTGRAY,
                           WGF_TEXT_HALIGN_RIGHT, WGF_TEXT_VALIGN_TOP);
 }
 

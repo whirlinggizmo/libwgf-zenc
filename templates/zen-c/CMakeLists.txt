@@ -6,8 +6,9 @@ project(@NAME@ LANGUAGES C)
 set(WGF_ZENC "@WGF_ZENC@" CACHE PATH "The libwgf-zenc this application builds with")
 include("${WGF_ZENC}/cmake/wgf_zenc.cmake")
 
-# main.zc imports app.zc: transpiled again when that changes
-wgf_zenc_app(@NAME@ SOURCES src/main.zc DEPENDS src/app.zc ASSETS assets)
+# main.zc imports app.zc: transpiled again when that changes. On Android, build-android/@NAME@.apk
+# too, turned only to landscape as the 800 by 600 design is.
+wgf_zenc_app(@NAME@ SOURCES src/main.zc DEPENDS src/app.zc ASSETS assets ANDROID_ORIENTATION landscape)
 
 # @NAME@-hotreload: src/app.zc hot reloaded by src/main-hotreload.zc, with zc's std/reload.zc
 # (its HOT_RELOAD.md). Desktop x86-64 Linux.
