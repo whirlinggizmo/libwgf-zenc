@@ -12,6 +12,6 @@ wgf_zenc_app(@NAME@ SOURCES src/main.zc DEPENDS src/app.zc ASSETS assets)
 # @NAME@-hotreload: src/app.zc hot reloaded by src/main-hotreload.zc, with zc's std/reload.zc
 # (its HOT_RELOAD.md). Desktop x86-64 Linux.
 option(HOT_RELOAD "Build @NAME@-hotreload, which hot reloads src/app.zc" OFF)
-if(HOT_RELOAD AND NOT EMSCRIPTEN)
+if(HOT_RELOAD AND NOT EMSCRIPTEN AND NOT ANDROID)
     wgf_zenc_reload_host(@NAME@-hotreload HOST src/main-hotreload.zc MODULE src/app.zc)
 endif()

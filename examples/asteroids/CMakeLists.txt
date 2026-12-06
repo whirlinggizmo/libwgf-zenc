@@ -9,6 +9,11 @@
 #       the same with no window or GPU (reload_playthrough.py runs its asteroids-dev)
 #   emcmake cmake -B build-web -DCMAKE_BUILD_TYPE=Release && cmake --build build-web
 #       the release application for the browser: build-web/asteroids/, a static folder
+#   cmake -B build-android -DCMAKE_TOOLCHAIN_FILE=$WGF_HOME/cmake/android.cmake -DCMAKE_BUILD_TYPE=Release
+#   cmake --build build-android
+#       the release application for Android (64-bit ARM): build-android/libasteroids.so, which
+#       libwgf's tools/pack_apk.py packs as an APK (--assets build-android/assets); a libwgf
+#       checkout's, as dist/ doesn't ship it yet. It requires the NDK libwgf pins and $ANDROID_HOME.
 #
 # src/game/          the game: what reloads on save
 # src/main_dev.zc    the development application, which loads and reloads the game
@@ -23,7 +28,7 @@ file(GLOB game_sources CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/src/game/*
 wgf_zenc_app(asteroids SOURCES src/main_release.zc DEPENDS ${game_sources} ASSETS assets ZC_FLAGS --cc tcc)
 if(EMSCRIPTEN)
     target_link_options(asteroids PRIVATE -sSTACK_SIZE=524288)
-else()
+elseif(NOT ANDROID)
     wgf_zenc_reload_host(asteroids-dev HOST src/main_dev.zc MODULE src/game/game.zc)
     # the game's assets beside it too: libwgf reads them from the application's folder
     add_dependencies(asteroids-dev asteroids)
