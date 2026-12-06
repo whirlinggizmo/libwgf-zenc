@@ -42,7 +42,7 @@ application runs it.
   so libwgf's staged `wgf_app.cmake` supplies each platform's system libraries. A tool never
   spells out a link line itself.
 
-## Writing (Rob, 2026-11-30, as libwgf's docs/CONVENTIONS.md)
+## Writing (Rob, 2026-11-30, as libwgf's docs/CONVENTIONS.md; passive voice added 2026-12-06)
 
 These apply to all prose here: READMEs, docs, comments, tool messages, and the binding's
 hand-written docs. `wgf.zc`'s doc comments come from libwgf's headers, and follow libwgf's
@@ -58,3 +58,9 @@ wording with each re-pin.
    used as if the API were a person: "accepts `0`", not "takes `0`"; "returns 0", not "gives 0
    back"; "requires the fork", not "needs the fork"; also refuses, expects, provides, preserves,
    passes. A Germanic verb stays where it's literal: "takes a second", "draws", "loads".
+4. **Passive voice, the engineering register:** what is done is stated, not who does it: "the
+   binding is regenerated from the pinned API", not "gen_binding.py regenerates the binding";
+   "the module is compiled by zc's tcc", not "we compile the module". Not "you" or "we". A
+   call's or a tool's own description still opens with its verb ("Returns the C of one .zc
+   source.", "Builds the binding's test."), its subject the call or the tool. A command for the
+   reader to type stays a command.

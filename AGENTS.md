@@ -7,8 +7,9 @@ apply to every change:**
 - **Tools:** Python, standard library only; builds are CMake. There aren't any shell scripts or
   Makefiles. Every tool works on Windows, macOS, and Linux.
 - **Writing:** "application", never "program" (a shader program keeps the word); not-negation,
-  never no-negation; Latinate, not Germanic, for what a call or a tool does. These apply to
-  READMEs, docs, comments, and tool messages.
+  never no-negation; Latinate, not Germanic, for what a call or a tool does; passive voice, the
+  engineering register (what is done, not who does it). These apply to READMEs, docs, comments,
+  and tool messages.
 
 ## Words and boundaries
 
