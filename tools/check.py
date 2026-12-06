@@ -97,7 +97,9 @@ def warn_zc_root(zc):
     """Prints a warning when ZC_ROOT or ZC_TCC_DIR names a directory outside zc's own tree: zc
     then reads that directory's std and tcc, not its own."""
     path = shutil.which(zc) or zc
-    own = os.path.dirname(os.path.dirname(os.path.realpath(path)))   # <prefix>/bin/zc -> <prefix>
+    own = os.path.dirname(os.path.realpath(path))   # a build tree: zc is at its top
+    if os.path.basename(own).lower() == 'bin':      # installed: <prefix>/bin/zc -> <prefix>
+        own = os.path.dirname(own)
     for name in ('ZC_ROOT', 'ZC_TCC_DIR'):
         value = os.environ.get(name)
         if not value:
