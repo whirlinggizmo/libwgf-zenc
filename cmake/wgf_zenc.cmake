@@ -45,6 +45,11 @@ set(WGF_INCLUDE "${WGF_HOME_USED}/include")
 set(WGF_ZC "zc" CACHE FILEPATH "The zc .zc sources are transpiled by")
 find_program(wgf_zenc_zc "${WGF_ZC}" REQUIRED)
 set(WGF_ZENC_BINDING "${WGF_ZENC_ROOT}/bindings/zenc")
+# The warnings zc turns off for its generated C when it compiles that C itself (zc's
+# src/utils/cmd.c): its C is correct, but its form draws them, e.g. `if ((a == 3))` and
+# clang's -Wparentheses-equality. Set on the generated C only, never on hand-written C.
+set(WGF_ZENC_C_WARNINGS -Wno-parentheses -Wno-unused-value -Wno-unused-variable -Wno-unused-parameter
+    -Wno-unused-function -Wno-unused-but-set-variable -Wno-sign-compare -Wno-missing-field-initializers)
 
 # The C of one .zc source, transpiled at build time, into <out>.
 function(wgf_zenc_transpile source out)
@@ -77,6 +82,9 @@ function(wgf_zenc_app name)
             get_filename_component(stem "${source}" NAME_WE)
             set(c "${CMAKE_CURRENT_BINARY_DIR}/zc/${name}/${stem}.c")
             wgf_zenc_transpile("${source}" "${c}" DEPENDS ${arg_DEPENDS} ZC_FLAGS ${arg_ZC_FLAGS})
+            if(NOT MSVC)
+                set_source_files_properties("${c}" PROPERTIES COMPILE_OPTIONS "${WGF_ZENC_C_WARNINGS}")
+            endif()
             list(APPEND sources "${c}")
         else()
             list(APPEND sources "${source}")
