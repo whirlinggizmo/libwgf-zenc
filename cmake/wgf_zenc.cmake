@@ -1,14 +1,17 @@
 # wgf_zenc.cmake: Zen C applications on libwgf, built with CMake against a libwgf (WGF_HOME).
 #
 #   include("<libwgf-zenc>/cmake/wgf_zenc.cmake")
-#   wgf_zenc_app(<name> SOURCES <main.zc> [DEPENDS <.zc>...] [ASSETS <dir>] [ZC_FLAGS <flag>...])
+#   wgf_zenc_app(<name> SOURCES <main.zc> [DEPENDS <.zc>...] [ASSETS <dir>] [ZC_FLAGS <flag>...]
+#                [ANDROID_ID <id>] [ANDROID_LABEL <text>] [ANDROID_ORIENTATION any|landscape|portrait])
 #   wgf_zenc_reload_host(<name> HOST <host.zc> MODULE <module.zc> [ZC_FLAGS <flag>...])
 #
 # - wgf_zenc_app: each .zc source is transpiled to C by zc, with this repo's binding on its
 #   import path (`import "wgf.zc";`) and libwgf's headers (WGF_HOME/include) on its include path, and the C
 #   is built by libwgf's wgf_app() (WGF_HOME/cmake/wgf_app.cmake): its system
-#   libraries, the web's flags and page, the assets copied beside the application. DEPENDS: the
-#   .zc files a source imports, so a change to one transpiles it again.
+#   libraries, the web's flags and page, the assets copied beside the application, and on Android
+#   the APK, <build>/<name>.apk, with a <name>_start target that installs and starts it (the
+#   ANDROID_ options are wgf_app's). DEPENDS: the .zc files a source imports, so a change to one
+#   transpiles it again.
 # - wgf_zenc_reload_host: a desktop application whose MODULE hot reloads while it runs, by its HOST
 #   (zc's std/reload.zc), built by zc_reload_host from the ZcReload.cmake installed with zc,
 #   with all of libwgf linked in and exported for the module to call. x86-64 Linux (and
@@ -72,7 +75,8 @@ function(wgf_zenc_transpile source out)
 endfunction()
 
 function(wgf_zenc_app name)
-    cmake_parse_arguments(PARSE_ARGV 1 arg "" "ASSETS" "SOURCES;DEPENDS;ZC_FLAGS")
+    cmake_parse_arguments(PARSE_ARGV 1 arg "" "ASSETS;ANDROID_ID;ANDROID_LABEL;ANDROID_ORIENTATION"
+                          "SOURCES;DEPENDS;ZC_FLAGS")
     if(NOT arg_SOURCES)
         message(FATAL_ERROR "wgf_zenc_app(${name}): no SOURCES")
     endif()
@@ -90,11 +94,13 @@ function(wgf_zenc_app name)
             list(APPEND sources "${source}")
         endif()
     endforeach()
-    if(arg_ASSETS)
-        wgf_app(${name} SOURCES ${sources} ASSETS "${arg_ASSETS}")
-    else()
-        wgf_app(${name} SOURCES ${sources})
-    endif()
+    set(options)
+    foreach(option ASSETS ANDROID_ID ANDROID_LABEL ANDROID_ORIENTATION)
+        if(arg_${option})
+            list(APPEND options ${option} "${arg_${option}}")
+        endif()
+    endforeach()
+    wgf_app(${name} SOURCES ${sources} ${options})
 endfunction()
 
 function(wgf_zenc_reload_host name)

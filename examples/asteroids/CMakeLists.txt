@@ -10,10 +10,10 @@
 #   emcmake cmake -B build-web -DCMAKE_BUILD_TYPE=Release && cmake --build build-web
 #       the release application for the browser: build-web/asteroids/, a static folder
 #   cmake -B build-android -DCMAKE_TOOLCHAIN_FILE=$WGF_HOME/cmake/android.cmake -DCMAKE_BUILD_TYPE=Release
-#   cmake --build build-android
-#       the release application for Android (64-bit ARM): build-android/libasteroids.so, which
-#       libwgf's tools/pack_apk.py packs as an APK (--assets build-android/assets); a libwgf
-#       checkout's, as dist/ doesn't ship it yet. It requires the NDK libwgf pins and $ANDROID_HOME.
+#   cmake --build build-android [--target asteroids_start]
+#       the release application for Android (64-bit ARM): build-android/asteroids.apk, packed by
+#       libwgf's wgf_app; asteroids_start installs and starts it on the device adb sees. It
+#       requires the NDK and SDK libwgf pins ($ANDROID_HOME) and a JDK. Its controls are keys.
 #
 # src/game/          the game: what reloads on save
 # src/main_dev.zc    the development application, which loads and reloads the game
@@ -25,7 +25,8 @@ include("${CMAKE_CURRENT_SOURCE_DIR}/../../cmake/wgf_zenc.cmake")
 
 file(GLOB game_sources CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/src/game/*.zc")
 # `--cc tcc` only makes the C avoid what tcc lacks (__auto_type); every compiler accepts it.
-wgf_zenc_app(asteroids SOURCES src/main_release.zc DEPENDS ${game_sources} ASSETS assets ZC_FLAGS --cc tcc)
+wgf_zenc_app(asteroids SOURCES src/main_release.zc DEPENDS ${game_sources} ASSETS assets ZC_FLAGS --cc tcc
+              ANDROID_ID org.libwgf.zenc.asteroids ANDROID_LABEL "Asteroids (Zen C)" ANDROID_ORIENTATION landscape)
 if(EMSCRIPTEN)
     target_link_options(asteroids PRIVATE -sSTACK_SIZE=524288)
 elseif(NOT ANDROID)
