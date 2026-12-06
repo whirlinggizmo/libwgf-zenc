@@ -1,8 +1,8 @@
 # libwgf-zenc: notes for agents
 
-libwgf's Zen C binding, in a repository of its own. [README.md](README.md) says what is here
-and what it requires. **[docs/CONVENTIONS.md](docs/CONVENTIONS.md) holds the rules, and they
-apply to every change:**
+libwgf's Zen C binding, in a repository of its own. What is here, and what it requires, is
+described in [README.md](README.md). **[docs/CONVENTIONS.md](docs/CONVENTIONS.md) holds the
+rules, and they apply to every change:**
 
 - **Tools:** Python, standard library only; builds are CMake. There aren't any shell scripts or
   Makefiles. Every tool works on Windows, macOS, and Linux.
@@ -34,5 +34,6 @@ apply to every change:**
 - `python3 tools/check.py` (against `WGF_HOME`): the generated files, and the binding's test
   built with CMake and run.
 - After a change to the hot reload host or the Asteroids example, run
-  `examples/asteroids/reload_playthrough.py` on the headless build (its CMakeLists.txt says how).
+  `examples/asteroids/reload_playthrough.py` on the headless build (how is described in its
+  CMakeLists.txt).
 - Commit messages don't carry attribution lines. Pushing to `main` is fine.

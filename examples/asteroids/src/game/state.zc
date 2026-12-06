@@ -1,12 +1,12 @@
-// Everything the game remembers, in one struct, kept in one global, `game`. A hot reload
-// preserves it: its value survives the new code, and an edit that changes GameState's layout
-// moves it to the new one (std/reload.zc).
+// Everything the game remembers, in one struct, held in one global, `game`. It is preserved
+// across a hot reload: its value survives the new code, and it is moved to the new layout when
+// an edit changes GameState's layout (std/reload.zc).
 
 include <math.h>
 include <stdio.h>
 include <string.h>
 
-// libwgf doesn't have one header for everything: each part the game uses.
+// libwgf doesn't provide one header for everything: each part the game uses is included.
 include <wgf_action.h>
 include <wgf_actor.h>
 include <wgf_app.h>
@@ -47,7 +47,7 @@ def ROCK_LARGE = 0;
 def ROCK_MEDIUM = 1;
 def ROCK_SMALL = 2;
 
-// A few voices of one sound, taken in turn, so a quick second shot doesn't cut off the first.
+// A few voices of one sound, used in turn, so a quick second shot doesn't cut off the first.
 struct SoundPool {
     voices: uint[4];
     count: int;

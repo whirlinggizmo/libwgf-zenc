@@ -1,10 +1,10 @@
-// @NAME@'s app: a ship that the ecs turns, its turn reversed by Space, a click, or a tap (a
+// @NAME@'s app: a ship turned by the ecs, its turn reversed by Space, a click, or a tap (a
 // finger is the mouse, by default).
 //
-// The part of the application that hot reloads: src/main-hotreload.zc (the hot reload host)
-// recompiles this on each save and switches to it between two frames, keeping its globals.
-// src/main.zc links it as it is, for a normal build. libwgf's state is the host's, so the
-// actors made in app_init stay.
+// The part of the application that hot reloads. On each save, it is recompiled by
+// src/main-hotreload.zc (the hot reload host) and switched to between two frames, its globals
+// preserved. It is linked as it is by src/main.zc, for a normal build. libwgf's state is the
+// host's, so the actors made in app_init remain.
 
 import "std/io.zc";
 import "wgf.zc";
@@ -20,7 +20,7 @@ fn app_init() {
     wgf_asset_set_host("assets"); // the application's files, beside it everywhere
     wgf_render_set_clear_color(wgf_color_make(12, 14, 22, 255));
     world = wgf_stage2d_create();
-    // an actor: a shape, which the ecs moves (its motion's spin); the application only sets its intent
+    // an actor: a shape, moved by the ecs (its motion's spin); the application only sets its intent
     ship = wgf_shape2d_create();
     wgf_shape2d_set_polygon(ship, outline, 8);
     wgf_shape2d_set_outline(ship, 2.0);

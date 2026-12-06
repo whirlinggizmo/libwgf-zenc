@@ -1,6 +1,6 @@
 // The release application (main_dev.zc is the development one): the game with its own main,
 // compiled ahead of time and linked directly with libwgf. No reload, no libtcc.
-// `make web` builds it for the browser.
+// It is built for the browser by CMake under emcmake (CMakeLists.txt says how).
 
 import "game/game.zc"
 

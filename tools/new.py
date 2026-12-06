@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""A new Zen C application on libwgf, from templates/zen-c: CMake for the desktop and the web, and a
-desktop host that hot reloads its game code (-DHOT_RELOAD=ON).
+"""Creates a new Zen C application on libwgf from templates/zen-c: CMake for the desktop and the
+web, and a desktop host that hot reloads its game code (-DHOT_RELOAD=ON).
 
     tools/new.py <dir> [--wgf-home <libwgf>] [--name NAME]
 
-The application builds against the libwgf WGF_HOME names, an environment variable: an unpacked
-release of libwgf, or a libwgf checkout's dist/. --wgf-home (default: WGF_HOME) names the one
-zc's language server reads the headers of (zenc.server.json).
+The application is built against the libwgf WGF_HOME names, an environment variable: an
+unpacked release of libwgf, or a libwgf checkout's dist/. --wgf-home (default: WGF_HOME) names
+the libwgf whose headers are read by zc's language server (zenc.server.json).
 
 Python, as all of libwgf-zenc's tooling is (docs/CONVENTIONS.md says why). Windows, macOS, and Linux.
 """
@@ -35,7 +35,7 @@ def main():
     if not name.replace('-', '').replace('_', '').isalnum():
         ap.error(f'"{name}" isn\'t a name of letters, digits, - and _ (--name)')
     if dest.exists() and any(dest.iterdir()):
-        ap.error(f'{dest} isn\'t empty: an application starts in a new directory')
+        ap.error(f'{dest} isn\'t empty: an application is created in a new directory')
     home = Path(args.wgf_home).resolve()
     if not (home / 'cmake' / 'wgf_app.cmake').exists():
         ap.error(f'{home} isn\'t a libwgf: it doesn\'t have cmake/wgf_app.cmake (--wgf-home)')
@@ -58,8 +58,8 @@ def main():
         for k, v in values.items():
             text = text.replace(k, v)
         target.write_text(text, encoding='utf-8', newline='')
-    print(f'new.py: {name} made in {dest}. In it, with WGF_HOME set, `cmake -B build` and then '
-          f'`cmake --build build` build it (-DHOT_RELOAD=ON for its hot reload host; its README says more)')
+    print(f'new.py: {name} created in {dest}. To build it there, with WGF_HOME set: `cmake -B build`, '
+          f'then `cmake --build build` (-DHOT_RELOAD=ON adds its hot reload host; its README has more)')
     return 0
 
 

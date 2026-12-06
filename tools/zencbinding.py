@@ -1,33 +1,34 @@
-"""The Zen-C binding: libwgf's C API declared for zc, so a Zen-C application knows every libwgf
-type, constant, and call, written by tools/gen_binding.py into bindings/zenc/wgf.zc from
-libwgf's API (bindings/zenc/libwgf-api.json). Standard library only.
+"""The Zen-C binding: libwgf's C API declared for zc, so every libwgf type, constant, and call
+is known to a Zen-C application. It is written into bindings/zenc/wgf.zc by
+tools/gen_binding.py, from libwgf's API (bindings/zenc/libwgf-api.json). Standard library only.
 
-A Zen-C application imports it (`import "wgf.zc"`) and builds against a staged variant's
-include/ and library. The file includes every public header, so the C compiler sees the
-real declarations, and declares to zc what they hold, without emitting anything that could clash:
-  - each kind of handle (wgf_actor_t, wgf_texture_t, ...) as an opaque alias of u32, so zc
-    refuses one kind where another goes, and accepts a literal 0 for "none"; wgf_handle_t (any
-    handle) and wgf_color_t as plain aliases. Each is a typedef the C compiler accepts again,
-    being the same;
-  - a struct (the math values) as `extern struct`, opaque to zc: the C compiler checks
-    its fields;
+The binding is imported by a Zen-C application (`import "wgf.zc"`), which is built against a
+staged variant's include/ and library. Every public header is included, so the real
+declarations are seen by the C compiler. What they hold is declared to zc without emitting
+anything that could clash:
+  - each kind of handle (wgf_actor_t, wgf_texture_t, ...) as an opaque alias of u32, so one
+    kind is refused by zc where another goes, and a literal 0 is accepted for "none";
+    wgf_handle_t (any handle) and wgf_color_t as plain aliases. Each is a typedef the C
+    compiler accepts again, being the same;
+  - a struct (the math values) as `extern struct`, opaque to zc: its fields are checked by
+    the C compiler;
   - an enum's or a callback's type as a bare `extern`, and each enum value, and each
     #define of a number or a color, as a typed `extern let`, which don't emit anything;
   - each exported call as `extern fn`, its doc comment above it, its types as the header
-    spells them, so the C compiler checks the prototype zc emits against the header's:
-    a generator that maps a type wrong fails the build;
+    spells them. The prototype zc emits is checked by the C compiler against the header's,
+    so a type mapped wrong by the generator fails the build;
   - each `static inline` call (the math) and each function-like macro (wgf_log_info) as
     a bare `extern`, which doesn't emit anything: callable, as C defines them.
 A parameter named like a Zen-C keyword is given a trailing underscore.
 
-Python, as tools/gen_binding.py is, which imports it (its header says why).
+Python, as tools/gen_binding.py is; it is imported by gen_binding.py, whose header says why.
 """
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / 'bindings' / 'zenc' / 'wgf.zc'
 
-# C spellings to Zen-C's: what the headers use (a new one stops the generator, named)
+# C spellings mapped to Zen-C's: those the headers use (a new one is refused by name)
 NUMBERS = {
     'void': 'void', 'bool': 'bool', 'char': 'char', 'float': 'f32', 'double': 'f64',
     'int': 'i32', 'unsigned int': 'u32', 'unsigned char': 'u8', 'size_t': 'usize',
@@ -35,7 +36,7 @@ NUMBERS = {
     'uint32_t': 'u32', 'int64_t': 'i64', 'uint64_t': 'u64',
 }
 
-# names Zen-C reserves, which a parameter can't use
+# names reserved by Zen-C, which a parameter can't use
 KEYWORDS = {
     'alias', 'and', 'as', 'asm', 'assert', 'async', 'await', 'break', 'comptime', 'const', 'continue', 'def',
     'defer', 'do', 'else', 'enum', 'expect', 'extern', 'false', 'fn', 'for', 'if', 'impl', 'import', 'in',
@@ -49,8 +50,8 @@ class ZencError(Exception):
 
 
 def zen_type(spelling, api, where):
-    """A C type as the header spells it, in Zen-C: libwgf's own names kept, numbers
-    mapped, `const` and pointers carried."""
+    """Returns a C type, as the header spells it, in Zen-C: libwgf's own names kept, numbers
+    mapped, `const` and pointers preserved."""
     text = spelling.strip()
     const = text.startswith('const ')
     if const:
@@ -62,7 +63,7 @@ def zen_type(spelling, api, where):
     elif base in NUMBERS:
         name = NUMBERS[base]
     else:
-        raise ZencError(f'{where}: no Zen-C type for C type `{spelling}`')
+        raise ZencError(f"{where}: C type `{spelling}` doesn't have a Zen-C type")
     return ('const ' if const else '') + name + '*' * stars
 
 
@@ -79,11 +80,11 @@ def alias_target(spelling, api, where):
         return spelling
     if spelling in NUMBERS:
         return NUMBERS[spelling]
-    raise ZencError(f'{where}: no Zen-C type for C typedef target `{spelling}`')
+    raise ZencError(f"{where}: C typedef target `{spelling}` doesn't have a Zen-C type")
 
 
 def write(api, mark):
-    """bindings/zenc/wgf.zc's text."""
+    """Returns bindings/zenc/wgf.zc's text."""
     out = [f'// {mark}\n',
            '//\n',
            "// libwgf's C API for Zen C (tools/zencbinding.py says how it is declared): `import \"wgf.zc\"`,\n",
@@ -153,5 +154,5 @@ def write(api, mark):
 if __name__ == '__main__':
     import argparse
     argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter,
-                            epilog='A module the other tools import: it doesn\'t run anything.').parse_args()
-    raise SystemExit('zencbinding.py: a module the other tools import: it doesn\'t run anything')
+                            epilog='A module imported by the other tools: it doesn\'t run anything.').parse_args()
+    raise SystemExit('zencbinding.py: a module imported by the other tools: it doesn\'t run anything')

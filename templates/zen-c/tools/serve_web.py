@@ -1,13 +1,13 @@
-"""Serves the web build (build-web/@NAME@/) at http://127.0.0.1:<port>/ until stopped, and on the
-LAN at this machine's address (it prints it), so a phone or another machine can open it;
---host 127.0.0.1 restricts it to this machine.
+"""Serves the web build (build-web/@NAME@/) at http://127.0.0.1:<port>/ until stopped. It is
+also served on the LAN at this machine's address (printed), so it can be opened from a phone or
+another machine. --host 127.0.0.1 restricts it to this machine.
 
-A server already on the port (the last launch's, left running) is used as it is: it serves the
-same folder, so the new build. Either way it prints a line starting "Serving HTTP", which
+A server already on the port (the last launch's, left running) is used as it is. It serves the
+same folder, so the new build. Either way a line starting "Serving HTTP" is printed, which
 VS Code's "serve @NAME@-web" task waits for. Standard library only, on Windows, macOS, and Linux.
 
-Python, as libwgf-zenc's tooling is (its docs/CONVENTIONS.md says why); a web build requires
-Emscripten, which brings its own Python anyway.
+Python, as libwgf-zenc's tooling is (its docs/CONVENTIONS.md says why). A web build requires
+Emscripten, which provides its own Python anyway.
 
   python3 tools/serve_web.py [--port 8000] [--host 0.0.0.0] [--directory build-web/@NAME@]
 """
@@ -26,8 +26,8 @@ def in_use(port):
 
 
 def lan_address():
-    """This machine's address on its LAN, or None: the one a packet out would leave from (a UDP
-    socket's connect sends nothing)."""
+    """Returns this machine's address on its LAN, or None: the one an outgoing packet would leave
+    from (a UDP socket's connect doesn't send anything)."""
     with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as s:
         try:
             s.connect(('192.0.2.1', 9))  # a documentation address, never reached
@@ -49,11 +49,11 @@ def main():
         return 0
     directory = Path(args.directory)
     if not (directory / 'index.html').exists():
-        print(f'serve_web: no web build in {directory}: build it first (the "build @NAME@-web" task)',
+        print(f'serve_web: {directory} doesn\'t have a web build: build it first (the "build @NAME@-web" task)',
               file=sys.stderr, flush=True)
         return 1
     class Handler(http.server.SimpleHTTPRequestHandler):
-        # wasm's own type, which WebAssembly.instantiateStreaming requires, whatever the platform's
+        # wasm's own type, required by WebAssembly.instantiateStreaming, whatever the platform's
         # registry says (Windows' may not have one)
         extensions_map = {**http.server.SimpleHTTPRequestHandler.extensions_map,
                           '.wasm': 'application/wasm', '.js': 'text/javascript'}

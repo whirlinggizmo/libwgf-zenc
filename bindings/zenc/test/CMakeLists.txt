@@ -1,6 +1,6 @@
-# The binding's test, built as any Zen C application on libwgf is (cmake/wgf_zenc.cmake), so it links
-# with what libwgf's staged wgf_app.cmake provides for each platform. tools/check.py configures, builds,
-# and runs it:
+# The binding's test, built as any Zen C application on libwgf is (cmake/wgf_zenc.cmake), so it is
+# linked with what libwgf's staged wgf_app.cmake provides for each platform. It is configured, built,
+# and run by tools/check.py:
 #
 #   cmake -S bindings/zenc/test -B <build> -DWGF_HEADLESS=ON && cmake --build <build>   (WGF_HOME set)
 cmake_minimum_required(VERSION 3.21)

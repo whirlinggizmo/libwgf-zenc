@@ -1,27 +1,28 @@
 // The development application (main_release.zc is the release one): the reload host for
-// Asteroids. It owns the window and libwgf, and src/game/*.zc is
-// rebuilt and reloaded in memory (std/reload.zc: Zen C -> C -> libtcc) on every save.
+// Asteroids. The window and libwgf are owned by the host. src/game/*.zc is rebuilt and
+// reloaded in memory on every save (std/reload.zc: Zen C -> C -> libtcc).
 //
-// libwgf accepts callbacks in one call only, wgf_app_run. The host passes it these fixed
-// functions, which call the game through pointers a reload swaps, so libwgf never
-// holds a pointer into reloaded code. A function pointer the game passes to libwgf (a
-// behavior's callback) is the Reloader's stub, which follows the function to each new
+// libwgf accepts callbacks in one call only, wgf_app_run. These fixed functions are passed to
+// it, and they call the game through pointers that a reload swaps. libwgf therefore never
+// holds a pointer into reloaded code. A function pointer passed by the game to libwgf (a
+// behavior's callback) is the Reloader's stub. The stub follows the function to each new
 // version, so it can't dangle when the old one is released.
 //
 // In VS Code: the "Asteroids: dev host" configurations in .vscode/launch.json. A
 // breakpoint in src/game/*.zc binds in each version as it loads.
 //
-// The game's state is its own global (`game`, in src/game/state.zc), which the Reloader
-// preserves across reloads and moves to a new layout when an edit changes GameState: the
-// host doesn't hold any of it.
+// The game's state is its own global (`game`, in src/game/state.zc). It is preserved across
+// reloads by the Reloader, and moved to a new layout when an edit changes GameState. The host
+// doesn't hold any of it.
 //
 // The whole of libwgf is linked in and exported (wgf_zenc_reload_host, CMakeLists.txt), so
-// the game's code finds any wgf_ function in this process.
+// any wgf_ function in this process is found by the game's code.
 //
 // Usage: asteroids-dev [frames]   (frames: quit after this many; default: run until closed)
 // Env:   ASTEROIDS_GAME=path      the game's root .zc to load instead of this folder's
-//                                 src/game/game.zc (reload_playthrough.py edits a copy);
-//                                 its C goes to build/game.c beside where it runs
+//                                 src/game/game.zc (a copy is edited by
+//                                 reload_playthrough.py); its C is written to build/game.c,
+//                                 beside where it runs
 
 import "std/io.zc"
 import "std/reload.zc"
@@ -46,7 +47,7 @@ struct GameCode {
     frame: fn*();
 }
 
-// Everything the host keeps, passed to libwgf's callbacks as their `user` pointer.
+// Everything the host holds, passed to libwgf's callbacks as their `user` pointer.
 struct Host {
     code: Reloader;
     game: GameCode;
@@ -58,9 +59,10 @@ struct Host {
     next_hold: int;
 }
 
-// RELOAD_HOLD=200,800,...: at each of those frames, the host waits (up to 30 s, polling)
-// until the next version of the game loads, the game stopped meanwhile: for a script that
-// edits the game at set points of a run (reload_playthrough.py), when frames aren't paced.
+// RELOAD_HOLD=200,800,...: at each of those frames, the run is held (up to 30 s, polling)
+// until the next version of the game loads, and the game is stopped meanwhile. The hold serves
+// a script that edits the game at set points of a run (reload_playthrough.py), when frames
+// aren't paced.
 fn hold_for_edit(host: Host*) {
     if host.next_hold >= host.hold_count || host.frame_count != host.holds[host.next_hold] { return; }
     host.next_hold = host.next_hold + 1;
@@ -74,8 +76,8 @@ fn hold_for_edit(host: Host*) {
     }
 }
 
-// Looks up the game's entry points in the version just loaded. False, and `game`
-// untouched, if it doesn't have a game_frame.
+// Looks up the game's entry points in the version just loaded. Returns false, and leaves
+// `game` untouched, if that version doesn't have a game_frame.
 fn take_entry_points(host: Host*) -> bool {
     let frame: fn*() = host.code.symbol("game_frame");
     if frame == NULL {
@@ -101,12 +103,12 @@ fn host_tick(user: void*) {
 
 fn host_frame(user: void*) {
     let host = (Host*)user;
-    // Between frames, so none of the game's code is running.
+    // Between frames, so the game's code isn't running.
     host.frame_count = host.frame_count + 1;
     hold_for_edit(host);
     if host.code.poll() { take_entry_points(host); }
-    // Which version of the game is running, for an autopilot script to wait on (one that
-    // edits the game while it plays: tests/reload_playthrough.py).
+    // The running version of the game, published for an autopilot script to wait on (one that
+    // edits the game while it plays: reload_playthrough.py).
     wgf_probe_set_value("dev.version", (double)host.code.version());
     if host.game.frame != NULL { host.game.frame(); }
     if host.max_frames >= 0 {
@@ -143,7 +145,7 @@ fn main(argc: int, argv: char**) -> int {
     }
 
     if getenv("LIBWGF_AUTOPILOT") != NULL {
-        wgf_app_enable_autopilot(); // links libwgf's autopilot runner, for scripted runs
+        wgf_app_enable_autopilot(); // libwgf's autopilot runner is linked, for scripted runs
     }
     wgf_window_set_size(960, 720);
     if host.game.config != NULL { host.game.config(); }

@@ -1,6 +1,6 @@
-// A rock: a prefab of its size, its outline made jagged at random as it is made; the
-// ecs drifts, spins, and wraps it. A bullet that meets it splits it in two of the next
-// size down (a small one is gone), for points; the ship that meets it is lost.
+// A rock: a prefab of its size, its outline made jagged at random as it is made. Its drift,
+// spin, and wrapping are run by the ecs. A bullet that meets it splits it in two of the next
+// size down (a small one is gone), for points. The ship that meets it is lost.
 
 import "state.zc"
 import "sounds.zc"
@@ -60,7 +60,7 @@ fn rock_on_create(rock: uint) {
     wgf_shape2d_set_polygon(rock, points, corners * 2); // a rock is a shape
 }
 
-// Sparks at (x, y), as many as the size calls for: an emitter's burst, ending itself
+// Sparks at (x, y), as many as the size requires: an emitter's burst, ending itself
 // with its last spark.
 fn rock_explosion(x: float, y: float, size: int) {
     let sparks: uint = wgf_prefab_spawn_at(game.explosion_prefab, game.world, x, y, 0.0f, 0.0f);

@@ -1,17 +1,17 @@
 // The controls, as libwgf's actions: "steer", "thrust", and "fire", each bound to keys, a pad,
-// and touch, so the ship reads what the player means and not which key. On a touch screen the
-// left half is a stick, made where the thumb lands (across steers, up thrusts), and the right
-// half fires.
+// and touch, so what the player means is read by the ship, not which key. On a touch screen
+// the left half is a stick, made where the thumb lands (across steers, up thrusts), and the
+// right half fires.
 
 import "state.zc"
 
 def STICK_RADIUS = 70.0f;
-// The halves reach past the design, into the bars FIT leaves on a screen wider than 4:3 (a
-// phone's): touches there are mapped into the design's coordinates too, beyond its edges, and
-// that is where a thumb rests.
+// The halves reach past the design, into the bars left by FIT on a screen wider than 4:3 (a
+// phone's). Touches there are mapped into the design's coordinates too, beyond its edges, and
+// a thumb rests there.
 def REACH = 4000.0f;
-// Where the controls are drawn: inside the safe area (nothing is drawn in the bars, and a
-// phone's navigation bar can cover the design's edge).
+// Where the controls are drawn: inside the safe area (the bars aren't drawn in, and a phone's
+// navigation bar can cover the design's edge).
 def HINT_RADIUS = 56.0f;
 def HINT_INSET = 90.0f;
 
@@ -41,7 +41,8 @@ fn controls_steer() -> float {
     return wgf_action_get_axis("steer");
 }
 
-// The stick thrusts pulled up past a third of its reach; keys, a button, and the trigger at once.
+// The stick thrusts when pulled up past a third of its reach. Keys, a button, and the trigger
+// thrust at once.
 fn controls_thrust() -> bool {
     return wgf_action_get_axis("thrust") > 0.3f;
 }
@@ -55,7 +56,7 @@ fn controls_help() -> const char* {
     return "turn: left and right   thrust: up   fire: space";
 }
 
-// On a touch screen, while playing: the stick where the thumb holds it (kept inside the safe
+// On a touch screen, while playing: the stick where the thumb holds it (confined to the safe
 // area when the thumb is in a bar or under the navigation bar), else where it goes, and the
 // fire half's button.
 fn controls_draw() {

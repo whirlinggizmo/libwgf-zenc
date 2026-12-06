@@ -1,18 +1,18 @@
 #!/usr/bin/env python3
-"""libwgf-zenc's checks, against a libwgf (a WGF_HOME, with a headless variant staged):
+"""Runs libwgf-zenc's checks against a libwgf (a WGF_HOME, with a headless variant staged):
 
-  generated  bindings/zenc/libwgf-api.json is the libwgf's libwgf-api.json, and wgf.zc what
-             tools/gen_binding.py writes from it
-  binding    the binding's test (bindings/zenc/test/main.zc) built with CMake as any Zen C
+  generated  bindings/zenc/libwgf-api.json is the libwgf's libwgf-api.json, and wgf.zc is as
+             generated from it by tools/gen_binding.py.
+  binding    the binding's test (bindings/zenc/test/main.zc) is built with CMake, as any Zen C
              application on libwgf is (its CMakeLists.txt), against the debug-headless variant,
-             and run; and transpiled for tcc (zc --cc tcc) and compiled by zc's own tcc too,
-             the one hot reload compiles a module with. The C compiler checks every prototype
-             zc emits against the header's.
+             and run. It is also transpiled for tcc (zc --cc tcc) and compiled by zc's own tcc,
+             the one a module is compiled with for hot reload. Every prototype zc emits is
+             checked by the C compiler against the header's.
 
     tools/check.py [--wgf <libwgf>] [--only generated,binding]   (--wgf: default WGF_HOME)
 
-zc is the one on PATH, or ZC; cmake the one on PATH; tcc zc's own (in `zc --tcc-dir`), or
-the one on PATH for a zc that doesn't provide one. Exit 1 when a check fails.
+zc is the one on PATH, or ZC. cmake is the one on PATH. tcc is zc's own (in `zc --tcc-dir`),
+or the one on PATH for a zc that doesn't provide one. Exits 1 when a check fails.
 
 Python, as all of libwgf-zenc's tooling is (docs/CONVENTIONS.md says why). Windows, macOS, and Linux.
 """
@@ -44,17 +44,17 @@ def step_generated(wgf):
 def step_binding(wgf):
     zc = os.environ.get('ZC') or shutil.which('zc')
     if not zc:
-        print('  [SKIP] binding: no zc on PATH (or ZC)')
+        print("  [SKIP] binding: zc isn't on PATH, and ZC isn't set")
         return True
     cmake = shutil.which('cmake')
     if not cmake:
-        print('  [SKIP] binding: no cmake on PATH')
+        print("  [SKIP] binding: cmake isn't on PATH")
         return True
     work = tempfile.mkdtemp()
     try:
         build = os.path.join(work, 'build')
-        # the test's CMakeLists.txt: built as any Zen C application on libwgf, with the link line
-        # libwgf's staged wgf_app.cmake provides for this platform
+        # the test's CMakeLists.txt: built as any Zen C application on libwgf is, with the link
+        # line provided by libwgf's staged wgf_app.cmake for this platform
         r = run([cmake, '-S', os.path.join(ROOT, 'bindings', 'zenc', 'test'), '-B', build,
                  f'-DWGF_ZC={zc}', '-DCMAKE_BUILD_TYPE=Debug', '-DWGF_HEADLESS=ON'],
                 env=dict(os.environ, WGF_HOME=wgf))
@@ -65,13 +65,14 @@ def step_binding(wgf):
         program = next((os.path.join(d, f) for d, _, files in os.walk(build) for f in files
                         if f in ('binding_test', 'binding_test.exe')), None)
         if not program:
-            return report('binding (cmake, built)', False, f'no binding_test in {build}')
+            return report('binding (cmake, built)', False, f"binding_test isn't in {build}")
         test = run([program], cwd=os.path.dirname(program), timeout=120)
         ok = report('binding (cmake, run)', test.returncode == 0 and 'zenc binding test: PASS' in test.stdout,
                     test.stdout)
-        # zc's own tcc, which hot reload compiles a module with, accepts the binding: transpiled
-        # for tcc (zc --cc tcc, as --reload implies), then compiled only, as a module is (the
-        # host resolves its calls), so it doesn't need a link line
+        # The binding is accepted by zc's own tcc, the one a module is compiled with for hot
+        # reload. The test is transpiled for tcc (zc --cc tcc, as --reload implies), then only
+        # compiled, as a module is. A module's calls are resolved by the host, so a link line
+        # isn't required.
         tcc, whose = zc_tcc(zc), "zc's"
         if not tcc:
             tcc, whose = shutil.which('tcc'), "PATH's"
@@ -90,8 +91,8 @@ def step_binding(wgf):
 
 
 def zc_tcc(zc):
-    """The tcc that ships with zc (its `zc --tcc-dir`), the one hot reload compiles a module
-    with; None for a zc without one (upstream's)."""
+    """Returns the tcc shipped with zc (in its `zc --tcc-dir`), the one a module is compiled
+    with for hot reload. Returns None for a zc that doesn't provide one (upstream's)."""
     r = subprocess.run([zc, '--tcc-dir'], stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True,
                        encoding='utf-8', errors='replace')
     if r.returncode != 0:
@@ -104,7 +105,7 @@ def zc_tcc(zc):
 
 
 def run(command, **kwargs):
-    """A command's exit and its output, stdout and stderr together."""
+    """Runs a command, and returns its exit and its output, stdout and stderr together."""
     return subprocess.run(command, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
                           encoding='utf-8', errors='replace', **kwargs)
 
@@ -121,7 +122,7 @@ def main():
     steps = [s for s in args.only.split(',') if s]
     for s in steps:
         if s not in STEPS:
-            raise SystemExit(f'check.py: no check {s!r} (there are {", ".join(STEPS)})')
+            raise SystemExit(f'check.py: {s!r} isn\'t a check (the checks: {", ".join(STEPS)})')
     ok = True
     for s in steps:
         ok = globals()['step_' + s](wgf) and ok

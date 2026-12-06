@@ -1,16 +1,18 @@
 #!/usr/bin/env python3
-"""libwgf's Asteroids playthrough (its autopilot) with the game edited three times while it
-plays, through hot reload: a rock callback libwgf holds (version 2, while it shoots), a
-field added at the front of the game's state (version 3, while it flies into the field:
-every field moves), the explosion (version 4, on the game-over screen). The playthrough's
-expectations must all hold, as without the edits.
+"""Runs libwgf's Asteroids playthrough (its autopilot) while the game is edited three times,
+through hot reload:
+  - a rock callback held by libwgf (version 2, while the ship shoots);
+  - a field added at the front of the game's state (version 3, while the ship flies into the
+    field: every field moves);
+  - the explosion (version 4, on the game-over screen).
+Every one of the playthrough's expectations must hold, as without the edits.
 
     python3 reload_playthrough.py [HOST]   (HOST: a headless asteroids-dev, by default
                                            build-headless/asteroids-dev: CMakeLists.txt)
 
-The run is headless, where the autopilot doesn't pace frames, so the host holds the game at
-each of those frames (RELOAD_HOLD) until the next version loads, and the edits are made to
-a copy of src/ while it holds. Each edit is one file: each save is a reload.
+The run is headless, where frames aren't paced by the autopilot. So the game is held by the
+host at each of those frames (RELOAD_HOLD) until the next version loads. The edits are made to
+a copy of src/ while the game is held. Each edit is one file, so each save is one reload.
 
 Python, as all of libwgf-zenc's tooling is (docs/CONVENTIONS.md, at the repo's root, says why).
 Windows, macOS, and Linux (the host's .exe on Windows).
@@ -38,7 +40,7 @@ def read(path):
 
 def main():
     if not os.path.exists(HOST):
-        sys.exit(f"no {HOST}: build the headless host first (CMakeLists.txt says how)")
+        sys.exit(f"{HOST} doesn't exist: build the headless host first (CMakeLists.txt says how)")
     work = tempfile.mkdtemp(prefix="asteroids_reload_")
     shutil.copytree(os.path.join(HERE, "src"), os.path.join(work, "src"))
     os.makedirs(os.path.join(work, "build"))

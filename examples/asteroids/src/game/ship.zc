@@ -1,7 +1,7 @@
-// The player's ship: it turns the controls (controls.zc) into intent -- a spin to turn,
-// thrust added to its velocity, a bullet fired -- and the ecs does the rest (its motion's
-// damping and top speed, wrapping at the screen's edge). A new ship can't be hit for its first two
-// seconds (its collider switched off), and blinks meanwhile.
+// The player's ship: the controls (controls.zc) are translated into intent -- a spin to turn,
+// thrust added to its velocity, a bullet fired -- and the rest is done by the ecs (its motion's
+// damping and top speed, wrapping at the screen's edge). A new ship can't be hit for its first
+// two seconds (its collider switched off), and blinks meanwhile.
 
 import "state.zc"
 import "sounds.zc"

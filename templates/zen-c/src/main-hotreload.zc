@@ -1,9 +1,9 @@
 // @NAME@'s hot reload host: the window and libwgf, with src/app.zc hot reloaded on each save.
 //
 // Built by -DHOT_RELOAD=ON as @NAME@-hotreload (desktop x86-64 only), by zc_reload_host
-// (ZcReload.cmake, installed with zc). It links all of libwgf and exports it (-rdynamic), so
-// the module, compiled by zc's libtcc, calls the host's libwgf. The paths it requires are CMake's,
-// in reload_paths.h (build/zc_reload/@NAME@-hotreload/reload_paths.h).
+// (ZcReload.cmake, installed with zc). All of libwgf is linked in and exported (-rdynamic), so
+// the module, compiled by zc's libtcc, calls the host's libwgf. The paths it requires are
+// CMake's, in reload_paths.h (build/zc_reload/@NAME@-hotreload/reload_paths.h).
 
 import "std/reload.zc"
 import "wgf.zc";
@@ -29,12 +29,12 @@ fn init(_user: void*) {
 }
 
 fn frame(_user: void*) {
-    // between frames, when none of the module's code is running
+    // between frames, when the module's code isn't running
     if code.poll() {
         if !loaded {
             loaded = true;
             look_up();
-            code.call(init_fn); // its first version that built: start it now
+            code.call(init_fn); // its first version that built, started now
         } else {
             look_up();
         }

@@ -1,14 +1,14 @@
-// Asteroids on libwgf, in Zen C: a port of libwgf's games/asteroids as it was in Haxe (libwgf's is JS since 0f2606a), on the C API.
+// Asteroids on libwgf, in Zen C, on the C API: a port of libwgf's games/asteroids as it was in
+// Haxe (libwgf's has been JS since 0f2606a).
 //
-// The world is the same scene file (assets/scenes/asteroids.scene). The ecs moves
-// everything, wraps it, ages bullets and explosions out, and finds the overlaps; this
+// The world is the same scene file (assets/scenes/asteroids.scene). The rest is the ecs's:
+// everything moved and wrapped, bullets and explosions aged out, and the overlaps found. This
 // code only sets intent and keeps the score.
 //
-// Where the Haxe game has behavior classes the binding's runtime drives, this takes
-// the world's events itself each tick (take_events) and calls the ship's and the
-// rocks' functions.
+// Where the Haxe game has behavior classes driven by the binding's runtime, the world's events
+// are popped here each tick (take_events), and the ship's and the rocks' functions are called.
 //
-// Its entry points are what the host calls: game_config (before the window opens),
+// Its entry points are the ones called by the host: game_config (before the window opens),
 // game_init, game_tick, and game_frame. The state is the global `game` (state.zc).
 
 import "state.zc"
@@ -73,7 +73,7 @@ fn title_field() {
     wgf_world_clear();
     ship_on_destroy();
     for _i in 0..6 {
-        // one at a time: C doesn't say which argument of a call is worked out first
+        // one at a time: C doesn't specify which argument of a call is evaluated first
         let x: float = wgf_random_get_range(0.0f, (float)WIDTH);
         let y: float = wgf_random_get_range(0.0f, (float)HEIGHT);
         rock_spawn(ROCK_LARGE, x, y);
@@ -91,8 +91,8 @@ fn add_score(points: int) {
 
 // ---- the world's events ----------------------------------------------------------------
 
-// What the Haxe binding's runtime does for its behavior classes: each event to the
-// function of the behavior it is for.
+// What is done for behavior classes by the Haxe binding's runtime: each event is passed to
+// the function of the behavior it is for.
 fn take_events() {
     let events: int[256];
     let taken: int = wgf_world_pop_events(events, 256);
@@ -114,7 +114,7 @@ fn take_events() {
             } else if kind == WGF_WORLD_EVENT_DESTROYED {
                 if actor == game.ship.actor { ship_on_destroy(); }
             } else if kind == WGF_WORLD_EVENT_TRIGGER_ENTER {
-                // one destroyed earlier in this batch is dropped, as the binding does
+                // one destroyed earlier in this batch is dropped, as in the binding
                 let other: uint = (uint)second;
                 if !wgf_handle_is_alive(actor) || !wgf_handle_is_alive(other) { continue; }
                 if wgf_actor_find_behavior(actor, "Rock") != 0 {

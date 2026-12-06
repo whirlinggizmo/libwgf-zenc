@@ -6,7 +6,7 @@
 #       build/asteroids-dev   the game in a window, src/game/*.zc reloaded on each save
 #       build/asteroids       the release application: the game with its own main, no reloading
 #   cmake -B build-headless -DWGF_HEADLESS=ON && cmake --build build-headless
-#       the same with no window or GPU (reload_playthrough.py runs its asteroids-dev)
+#       the same with no window or GPU (its asteroids-dev is run by reload_playthrough.py)
 #   emcmake cmake -B build-web -DCMAKE_BUILD_TYPE=Release && cmake --build build-web
 #       the release application for the browser: build-web/asteroids/, a static folder
 #   cmake -B build-android -DCMAKE_TOOLCHAIN_FILE=$WGF_HOME/cmake/android.cmake -DCMAKE_BUILD_TYPE=Release
@@ -25,13 +25,14 @@ project(asteroids LANGUAGES C)
 include("${CMAKE_CURRENT_SOURCE_DIR}/../../cmake/wgf_zenc.cmake")
 
 file(GLOB game_sources CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/src/game/*.zc")
-# `--cc tcc` only makes the C avoid what tcc lacks (__auto_type); every compiler accepts it.
+# `--cc tcc` only keeps the C clear of what tcc doesn't support (__auto_type). That C is accepted
+# by every compiler.
 wgf_zenc_app(asteroids SOURCES src/main_release.zc DEPENDS ${game_sources} ASSETS assets ZC_FLAGS --cc tcc
               ANDROID_ID org.libwgf.zenc.asteroids ANDROID_LABEL "Asteroids (Zen C)" ANDROID_ORIENTATION landscape)
 if(EMSCRIPTEN)
     target_link_options(asteroids PRIVATE -sSTACK_SIZE=524288)
 elseif(NOT ANDROID)
     wgf_zenc_reload_host(asteroids-dev HOST src/main_dev.zc MODULE src/game/game.zc)
-    # the game's assets beside it too: libwgf reads them from the application's folder
+    # the game's assets are placed beside it too: they are read from the application's folder
     add_dependencies(asteroids-dev asteroids)
 endif()

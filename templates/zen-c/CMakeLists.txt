@@ -3,11 +3,11 @@
 # cmake/wgf_zenc.cmake, which says how, and what else can be set (WGF_HEADLESS, WGF_ZC, ...).
 cmake_minimum_required(VERSION 3.21)
 project(@NAME@ LANGUAGES C)
-set(WGF_ZENC "@WGF_ZENC@" CACHE PATH "The libwgf-zenc this application builds with")
+set(WGF_ZENC "@WGF_ZENC@" CACHE PATH "The libwgf-zenc this application is built with")
 include("${WGF_ZENC}/cmake/wgf_zenc.cmake")
 
-# main.zc imports app.zc: transpiled again when that changes. On Android, build-android/@NAME@.apk
-# too, turned only to landscape as the 800 by 600 design is.
+# main.zc imports app.zc, so main.zc is transpiled again when app.zc changes. On Android,
+# build-android/@NAME@.apk is built too, restricted to landscape, as the 800 by 600 design is.
 wgf_zenc_app(@NAME@ SOURCES src/main.zc DEPENDS src/app.zc ASSETS assets ANDROID_ORIENTATION landscape)
 
 # @NAME@-hotreload: src/app.zc hot reloaded by src/main-hotreload.zc, with zc's std/reload.zc
