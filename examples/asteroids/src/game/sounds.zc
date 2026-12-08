@@ -12,7 +12,7 @@ fn sounds_pool(pool: SoundPool*, name: const char*, count: int, volume: float) {
         pool.voices[i] = wgf_voice_create(sound);
         wgf_voice_set_volume(pool.voices[i], volume);
     }
-    wgf_resource_release(sound); // the voices hold their own
+    wgf_resource_release((wgf_handle_t)sound); // the voices hold their own
 }
 
 fn sounds_init() {
@@ -28,7 +28,7 @@ fn sounds_init() {
     game.sounds.thrust_voice = wgf_voice_create(thrust);
     wgf_voice_set_loop(game.sounds.thrust_voice, true);
     wgf_voice_set_volume(game.sounds.thrust_voice, 0.45f);
-    wgf_resource_release(thrust);
+    wgf_resource_release((wgf_handle_t)thrust);
 }
 
 fn sounds_play(pool: SoundPool*) {

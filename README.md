@@ -14,7 +14,8 @@ from Zen C, in a repo of its own (libwgf doesn't know of it).
 - **The generator** (`tools/gen_binding.py`, with `tools/zencbinding.py`): writes `wgf.zc`
   from `bindings/zenc/libwgf-api.json`, a copy of the `libwgf-api.json` at the top of the
   libwgf it's pinned to. The pin is moved with `--wgf <libwgf>`. Both are checked by
-  `tools/check.py`, and the binding's test is built and run.
+  `tools/check.py`: the binding's test is built and run, and every Zen C entry point here is
+  checked by `zc check`, as zc 0.6 will check it.
 
 Contributing: [docs/CONVENTIONS.md](docs/CONVENTIONS.md) holds the rules for tools and for
 writing, and they are summarized for coding agents in [AGENTS.md](AGENTS.md).

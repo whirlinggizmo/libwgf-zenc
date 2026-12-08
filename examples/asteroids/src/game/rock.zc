@@ -27,8 +27,8 @@ fn rock_points(size: int) -> int {
     return 100;
 }
 
-fn rock_spawn_toward(size: int, x: float, y: float, angle: float) -> uint {
-    let rock: uint = wgf_prefab_spawn_at(game.rock_prefabs[size], game.world, x, y, 0.0f, 0.0f);
+fn rock_spawn_toward(size: int, x: float, y: float, angle: float) -> wgf_actor_t {
+    let rock: wgf_actor_t = wgf_prefab_spawn_at(game.rock_prefabs[size], game.world, x, y, 0.0f, 0.0f);
     let speed: float = rock_speed(size) * wgf_random_get_range(0.7f, 1.3f);
     wgf_motion_set_velocity(rock, cosf(angle) * speed, sinf(angle) * speed, 0.0f);
     wgf_motion_set_spin(rock, 0.0f, 0.0f, wgf_random_get_range(-1.5f, 1.5f));
@@ -38,16 +38,16 @@ fn rock_spawn_toward(size: int, x: float, y: float, angle: float) -> uint {
     return rock;
 }
 
-fn rock_spawn(size: int, x: float, y: float) -> uint {
+fn rock_spawn(size: int, x: float, y: float) -> wgf_actor_t {
     return rock_spawn_toward(size, x, y, wgf_random_get_range(0.0f, PI * 2.0f));
 }
 
-fn rock_size(rock: uint) -> int {
+fn rock_size(rock: wgf_actor_t) -> int {
     return (int)wgf_behavior_get_param_number(rock, wgf_actor_find_behavior(rock, "Rock"), "size");
 }
 
 // The world's CREATED event for a Rock behavior.
-fn rock_on_create(rock: uint) {
+fn rock_on_create(rock: wgf_actor_t) {
     let radius: float = rock_radius(rock_size(rock));
     let corners: int = 9 + wgf_random_get_int(0, 3);
     let points: float[24];
@@ -63,14 +63,14 @@ fn rock_on_create(rock: uint) {
 // Sparks at (x, y), as many as the size requires: an emitter's burst, ending itself
 // with its last spark.
 fn rock_explosion(x: float, y: float, size: int) {
-    let sparks: uint = wgf_prefab_spawn_at(game.explosion_prefab, game.world, x, y, 0.0f, 0.0f);
+    let sparks: wgf_actor_t = wgf_prefab_spawn_at(game.explosion_prefab, game.world, x, y, 0.0f, 0.0f);
     let count = 14;
     if size <= ROCK_LARGE { count = 40; }
     if size == ROCK_MEDIUM { count = 24; }
     wgf_emitter2d_burst(sparks, count);
 }
 
-fn rock_split(rock: uint) {
+fn rock_split(rock: wgf_actor_t) {
     let at = wgf_actor_get_position(rock);
     let size: int = rock_size(rock);
     add_score(rock_points(size));
@@ -85,7 +85,7 @@ fn rock_split(rock: uint) {
 }
 
 // The world's TRIGGER_ENTER event for a rock: what it met, and that one's layer.
-fn rock_on_trigger_enter(rock: uint, other: uint, layer: int) {
+fn rock_on_trigger_enter(rock: wgf_actor_t, other: wgf_actor_t, layer: int) {
     if layer == BULLET_LAYER {
         wgf_actor_destroy(other, WGF_ACTOR_DESTROY_CHILDREN);
         rock_split(rock);

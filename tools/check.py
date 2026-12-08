@@ -8,8 +8,14 @@
              and run. It is also transpiled for tcc (zc --cc tcc) and compiled by zc's own tcc,
              the one a module is compiled with for hot reload. Every prototype zc emits is
              checked by the C compiler against the header's.
+  zc-check   `zc check` of every Zen C entry point here that imports the binding (the
+             binding's test, the template, Asteroids): a type zc refuses (one kind of handle for
+             another, a function for a callback), what zc 0.6 refuses to build, at its .zc line.
+             zc 0.5 builds these with a warning; zc check refuses them. An undefined name isn't
+             reported by zc check in a file that includes a C header (it may be C's), so it is
+             left to the C compiler.
 
-    tools/check.py [--wgf <libwgf>] [--only generated,binding]   (--wgf: default WGF_HOME)
+    tools/check.py [--wgf <libwgf>] [--only generated,binding,zc-check]   (--wgf: default WGF_HOME)
 
 zc is the one on PATH, or ZC. cmake is the one on PATH. tcc is zc's own (in `zc --tcc-dir`),
 or the one on PATH for a zc that doesn't provide one. ZC_ROOT and ZC_TCC_DIR, when set, are
@@ -27,7 +33,12 @@ import sys
 import tempfile
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
-STEPS = ('generated', 'binding')
+STEPS = ('generated', 'binding', 'zc-check')
+
+# Zen C entry points checked by zc-check, each from its own directory, as it is built
+ZC_CHECKED = ('bindings/zenc/test/main.zc', 'templates/zen-c/src/main.zc',
+              'templates/zen-c/src/main-hotreload.zc', 'examples/asteroids/src/main_release.zc',
+              'examples/asteroids/src/main_dev.zc')
 
 
 def report(what, ok, output=''):
@@ -93,6 +104,20 @@ def step_binding(wgf):
         shutil.rmtree(work, ignore_errors=True)
 
 
+def step_zc_check(wgf):
+    zc = os.environ.get('ZC') or shutil.which('zc')
+    if not zc:
+        print("  [SKIP] zc-check: zc isn't on PATH, and ZC isn't set")
+        return True
+    ok = True
+    for source in ZC_CHECKED:
+        path = os.path.join(ROOT, *source.split('/'))
+        r = run([zc, 'check', '-I', os.path.join(wgf, 'include'), '-I', os.path.join(ROOT, 'bindings', 'zenc'),
+                 os.path.basename(path)], cwd=os.path.dirname(path))
+        ok = report(f'zc-check: {source}', r.returncode == 0, r.stdout) and ok
+    return ok
+
+
 def warn_zc_root(zc):
     """Prints a warning when ZC_ROOT or ZC_TCC_DIR names a directory outside zc's own tree: zc
     then reads that directory's std and tcc, not its own."""
@@ -148,7 +173,7 @@ def main():
             raise SystemExit(f'check.py: {s!r} isn\'t a check (the checks: {", ".join(STEPS)})')
     ok = True
     for s in steps:
-        ok = globals()['step_' + s](wgf) and ok
+        ok = globals()['step_' + s.replace('-', '_')](wgf) and ok
     print('check.py: ' + ('PASS' if ok else 'FAIL'))
     return 0 if ok else 1
 

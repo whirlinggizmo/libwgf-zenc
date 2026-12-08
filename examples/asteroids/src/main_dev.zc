@@ -26,6 +26,7 @@
 
 import "std/io.zc"
 import "std/reload.zc"
+import "wgf.zc"
 
 include "reload_paths.h"
 
@@ -34,9 +35,6 @@ include <stdlib.h>
 include <string.h>
 include <sys/stat.h>
 
-include <wgf_app.h>
-include <wgf_window.h>
-include <wgf_probe.h>
 include <unistd.h>
 
 // The game's current entry points.

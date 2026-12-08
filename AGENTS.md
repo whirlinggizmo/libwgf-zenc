@@ -31,8 +31,8 @@ rules, and they apply to every change:**
 
 ## Before a commit
 
-- `python3 tools/check.py` (against `WGF_HOME`): the generated files, and the binding's test
-  built with CMake and run.
+- `python3 tools/check.py` (against `WGF_HOME`): the generated files, the binding's test
+  built with CMake and run, and `zc check` of the binding's test, the template, and Asteroids.
 - After a change to the hot reload host or the Asteroids example, run
   `examples/asteroids/reload_playthrough.py` on the headless build (how is described in its
   CMakeLists.txt).

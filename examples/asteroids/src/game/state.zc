@@ -6,35 +6,8 @@ include <math.h>
 include <stdio.h>
 include <string.h>
 
-// libwgf doesn't provide one header for everything: each part the game uses is included.
-include <wgf_action.h>
-include <wgf_actor.h>
-include <wgf_app.h>
-include <wgf_asset.h>
-include <wgf_behavior.h>
-include <wgf_collider.h>
-include <wgf_color.h>
-include <wgf_draw.h>
-include <wgf_emitter2d.h>
-include <wgf_gamepad.h>
-include <wgf_handle.h>
-include <wgf_keyboard.h>
-include <wgf_loop.h>
-include <wgf_motion.h>
-include <wgf_presentation.h>
-include <wgf_probe.h>
-include <wgf_random.h>
-include <wgf_render.h>
-include <wgf_resource.h>
-include <wgf_scene_file.h>
-include <wgf_shape2d.h>
-include <wgf_sound.h>
-include <wgf_layer2d.h>
-include <wgf_text.h>
-include <wgf_ui.h>
-include <wgf_voice.h>
-include <wgf_window.h>
-include <wgf_world.h>
+// libwgf through its binding: every call, type, and constant known to zc, and so checked by it
+import "wgf.zc"
 
 def WIDTH = 960;
 def HEIGHT = 720;
@@ -49,7 +22,7 @@ def ROCK_SMALL = 2;
 
 // A few voices of one sound, used in turn, so a quick second shot doesn't cut off the first.
 struct SoundPool {
-    voices: uint[4];
+    voices: wgf_voice_t[4];
     count: int;
     next: int;
 }
@@ -62,25 +35,25 @@ struct Sounds {
     extra_life: SoundPool;
     start: SoundPool;
     game_over: SoundPool;
-    thrust_voice: uint;
+    thrust_voice: wgf_voice_t;
 }
 
 // The one ship's behavior data (Ship.hx's fields).
 struct ShipData {
-    actor: uint;
-    flame: uint;
+    actor: wgf_actor_t;
+    flame: wgf_actor_t;
     cooldown: float;
     safe: float;
     thrusting: bool;
 }
 
 struct GameState {
-    world: uint;
-    scene_file: uint;
-    rock_prefabs: uint[3];
-    bullet_prefab: uint;
-    explosion_prefab: uint;
-    ship_prefab: uint;
+    world: wgf_actor_t;
+    scene_file: wgf_scene_file_t;
+    rock_prefabs: wgf_prefab_t[3];
+    bullet_prefab: wgf_prefab_t;
+    explosion_prefab: wgf_prefab_t;
+    ship_prefab: wgf_prefab_t;
     sounds: Sounds;
     state: int;
     score: int;

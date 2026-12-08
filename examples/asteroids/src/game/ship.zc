@@ -16,7 +16,7 @@ def BULLETS_MAX = 6;
 def SAFE_FOR = 2.0f;
 
 // The world's CREATED event for the Ship behavior.
-fn ship_on_create(ship: uint) {
+fn ship_on_create(ship: wgf_actor_t) {
     game.ship.actor = ship;
     game.ship.cooldown = 0.0f;
     game.ship.safe = SAFE_FOR;
@@ -31,13 +31,13 @@ fn ship_on_destroy() {
 }
 
 fn bullet_fire(x: float, y: float, vx: float, vy: float) {
-    let bullet: uint = wgf_prefab_spawn_at(game.bullet_prefab, game.world, x, y, 0.0f, 0.0f);
+    let bullet: wgf_actor_t = wgf_prefab_spawn_at(game.bullet_prefab, game.world, x, y, 0.0f, 0.0f);
     wgf_motion_set_velocity(bullet, vx, vy, 0.0f);
     sounds_play(&game.sounds.fire);
 }
 
 fn ship_tick(dt: float) {
-    let ship: uint = game.ship.actor;
+    let ship: wgf_actor_t = game.ship.actor;
     if ship == 0 || game.state != STATE_PLAYING { return; }
 
     if game.ship.safe > 0.0f {
@@ -77,7 +77,7 @@ fn ship_tick(dt: float) {
 
 // Hit by a rock: an explosion where it was, and a life lost.
 fn ship_explode() {
-    let ship: uint = game.ship.actor;
+    let ship: wgf_actor_t = game.ship.actor;
     if ship == 0 { return; }
     let at = wgf_actor_get_position(ship);
     rock_explosion(at.x, at.y, 2);

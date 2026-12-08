@@ -99,14 +99,14 @@ fn take_events() {
     while taken > 0 {
         let i = 0;
         while i < taken {
-            let kind: int = events[i];
-            let actor: uint = (uint)events[i + 1];
+            let kind: wgf_world_event_t = (wgf_world_event_t)events[i];
+            let actor: wgf_actor_t = (wgf_actor_t)events[i + 1];
             let second: int = events[i + 2];
             let third: int = events[i + 3];
             i = i + 4;
 
             if kind == WGF_WORLD_EVENT_CREATED {
-                if !wgf_handle_is_alive(actor) { continue; }
+                if !wgf_handle_is_alive((wgf_handle_t)actor) { continue; }
                 let name: const char* = wgf_behavior_get_name(actor, second);
                 if name == 0 { continue; }
                 if strcmp(name, "Ship") == 0 { ship_on_create(actor); }
@@ -115,8 +115,8 @@ fn take_events() {
                 if actor == game.ship.actor { ship_on_destroy(); }
             } else if kind == WGF_WORLD_EVENT_TRIGGER_ENTER {
                 // one destroyed earlier in this batch is dropped, as in the binding
-                let other: uint = (uint)second;
-                if !wgf_handle_is_alive(actor) || !wgf_handle_is_alive(other) { continue; }
+                let other: wgf_actor_t = (wgf_actor_t)second;
+                if !wgf_handle_is_alive((wgf_handle_t)actor) || !wgf_handle_is_alive((wgf_handle_t)other) { continue; }
                 if wgf_actor_find_behavior(actor, "Rock") != 0 {
                     rock_on_trigger_enter(actor, other, third);
                 }
@@ -246,7 +246,7 @@ fn game_tick() {
 
 @link_name("game_frame")
 fn game_frame() {
-    if !game.ready && wgf_resource_get_status(game.scene_file) == WGF_RESOURCE_STATUS_READY {
+    if !game.ready && wgf_resource_get_status((wgf_handle_t)game.scene_file) == WGF_RESOURCE_STATUS_READY {
         game.ready = true;
         game.rock_prefabs[0] = wgf_scene_file_find_prefab(game.scene_file, "rock_large");
         game.rock_prefabs[1] = wgf_scene_file_find_prefab(game.scene_file, "rock_medium");

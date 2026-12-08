@@ -11,5 +11,5 @@ fn release_frame(_user: void*) { game_frame(); }
 fn main() {
     wgf_window_set_size(WIDTH, HEIGHT);
     game_config();
-    wgf_app_run(release_init, release_tick, release_frame, 0, 0);
+    wgf_app_run(release_init, release_tick, release_frame, NULL, NULL);
 }
