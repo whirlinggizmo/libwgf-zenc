@@ -43,19 +43,23 @@ A headless variant (`lib/linux-x64/debug-headless`) requires only `-lstdc++ -lpt
 
 ## What zc checks, and what the C compiler does
 
-The binding requires the zc of [zenc-hotreload](https://github.com/robknopf/zenc-hotreload) at tag `hotreload-v0.5.2-rc3-4` or later: a zc older than `-rc3-2` refuses `0` as a handle. The C headers an application includes are read by that zc, and every name and type they declare is known to it. So a misspelled `wgf_` call or `WGF_` constant, a field that isn't there, a wrong number of arguments, another enum's value, and one kind of handle for another are zc errors at their `.zc` line. The first is reported with a suggestion:
-
-```
-error: Undefined function 'wgf_actor_set_postion'; did you mean 'wgf_actor_set_position'?
-error: Undefined name 'WGF_ACTOR_DESTORY_CHILDREN'; did you mean 'WGF_ACTOR_DESTROY_CHILDREN'?
-```
+The binding requires the zc of [zenc-hotreload](https://github.com/robknopf/zenc-hotreload) at tag `hotreload-v0.5.2-rc3-4` or later: a zc older than `-rc3-2` refuses `0` as a handle. Every libwgf call, type, and constant is declared to zc by the binding, so one kind of handle for another, a wrong number of arguments, another enum's value, and a string or a struct where a number goes are refused by `zc check` at their `.zc` line (`tools/check.py` runs it):
 
 ```
 error: Type validation failed. Expected 'wgf_actor_t', but got 'wgf_texture_t'
-error: Argument 1 of 'wgf_draw_set_blend_mode' is a 'enum wgf_easing_t', but the parameter is a 'enum wgf_alpha_mode_t'
+error: Too few arguments: 'wgf_actor_set_position' expects at least 4, got 3
+error: Type mismatch: expected 'wgf_alpha_mode_t', but found 'wgf_easing_t'
+error: Type mismatch: expected 'f32', but found 'string'
 ```
 
-What zc still accepts is caught by the C compiler at the `.zc` line: a string where a number goes, and a struct put into a number (Zen C's task 35).
+A build refuses the first two already. The rest it builds with a warning, until zc 0.6 refuses them too; another enum's value is caught by zc alone, an enum being a number to C.
+
+A misspelled name isn't reported by zc in an application that includes a C header with `include <...>`, as `std/io.zc` does: the name may be that header's (zc's rule). It is reported by the C compiler, at its `.zc` line: a misspelled constant, or a field that isn't there, as an error; a misspelled call as an implicit declaration, with a suggestion, and then by the linker:
+
+```
+main.zc:5:22: error: 'wgf_vec3_t' {aka 'struct wgf_vec3_t'} has no member named 'w'
+main.zc:5:9: warning: implicit declaration of function 'wgf_actor_set_postion'; did you mean 'wgf_actor_set_position'? [-Wimplicit-function-declaration]
+```
 
 ## Checks
 
