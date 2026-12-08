@@ -6,7 +6,7 @@ import "state.zc"
 import "sounds.zc"
 
 def PI = 3.14159265f;
-def SHIP_LAYER = 1; // the scene's layers: the ship 1, rocks 2, bullets 4
+def SHIP_LAYER = 1; // the scene file's collision layers: the ship 1, rocks 2, bullets 4
 def BULLET_LAYER = 4;
 
 fn rock_radius(size: int) -> float {

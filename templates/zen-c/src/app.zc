@@ -19,7 +19,7 @@ fn app_init() {
     let outline: float[8] = [18.0, 0.0, -12.0, -10.0, -6.0, 0.0, -12.0, 10.0];
     wgf_asset_set_host("assets"); // the application's files, beside it everywhere
     wgf_render_set_clear_color(wgf_color_make(12, 14, 22, 255));
-    world = wgf_stage2d_create();
+    world = wgf_layer2d_create();
     // an actor: a shape, moved by the ecs (its motion's spin); the application only sets its intent
     ship = wgf_shape2d_create();
     wgf_shape2d_set_polygon(ship, outline, 8);
@@ -61,7 +61,7 @@ fn app_frame() {
     if frames % 60 == 0 {
         wgf_log_info("hello, frame %d", frames);
     }
-    wgf_stage2d_draw(world);
+    wgf_layer2d_draw(world);
     wgf_draw_text(0, "@NAME@", 12.0, 12.0, 20.0, WGF_COLOR_WHITE);
     if wgf_app_can_quit() && wgf_keyboard_is_pressed(WGF_KEY_ESCAPE) {
         wgf_app_quit();

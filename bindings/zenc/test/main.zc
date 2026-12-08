@@ -16,10 +16,10 @@ fn expect(ok: bool, what: const char*) {
 }
 
 fn frame(_user: void*) {
-    let stage: wgf_actor_t = wgf_stage2d_create();
+    let layer: wgf_actor_t = wgf_layer2d_create();
     let sprite: wgf_actor_t = wgf_sprite_create(0);
-    expect(stage != 0 && sprite != 0, "a stage and a sprite: handles");
-    expect(wgf_actor_set_parent(sprite, stage), "set_parent");
+    expect(layer != 0 && sprite != 0, "a layer and a sprite: handles");
+    expect(wgf_actor_set_parent(sprite, layer), "set_parent");
     expect(wgf_actor_set_position(sprite, 10.0, 20.0, 0.0), "set_position");
     let at: wgf_vec3_t = wgf_actor_get_position(sprite);
     expect(at.x == 10.0 && at.y == 20.0, "get_position: a math value by value");
@@ -30,8 +30,8 @@ fn frame(_user: void*) {
     expect(wgf_sprite_set_tint(sprite, WGF_COLOR_RED), "set_tint: a color constant");
     expect(wgf_sprite_get_tint(sprite) == WGF_COLOR_RED, "get_tint");
     wgf_log_info("zenc binding: a log macro, %d", 1);
-    wgf_actor_destroy(stage, WGF_ACTOR_DESTROY_CHILDREN);
-    expect(wgf_actor_get_kind(sprite) == WGF_ACTOR_KIND_NONE, "destroyed with its stage");
+    wgf_actor_destroy(layer, WGF_ACTOR_DESTROY_CHILDREN);
+    expect(wgf_actor_get_kind(sprite) == WGF_ACTOR_KIND_NONE, "destroyed with its layer");
     if failures == 0 {
         println(f"zenc binding test: PASS");
     } else {

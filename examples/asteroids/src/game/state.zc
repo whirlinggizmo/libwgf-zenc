@@ -26,10 +26,10 @@ include <wgf_probe.h>
 include <wgf_random.h>
 include <wgf_render.h>
 include <wgf_resource.h>
-include <wgf_scene.h>
+include <wgf_scene_file.h>
 include <wgf_shape2d.h>
 include <wgf_sound.h>
-include <wgf_stage2d.h>
+include <wgf_layer2d.h>
 include <wgf_text.h>
 include <wgf_ui.h>
 include <wgf_voice.h>
@@ -76,7 +76,7 @@ struct ShipData {
 
 struct GameState {
     world: uint;
-    scene: uint;
+    scene_file: uint;
     rock_prefabs: uint[3];
     bullet_prefab: uint;
     explosion_prefab: uint;

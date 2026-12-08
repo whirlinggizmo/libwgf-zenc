@@ -47,6 +47,8 @@ include <wgf_fly.h>
 include <wgf_follow.h>
 include <wgf_font.h>
 include <wgf_image.h>
+include <wgf_layer2d.h>
+include <wgf_layer3d.h>
 include <wgf_light.h>
 include <wgf_material.h>
 include <wgf_mesh.h>
@@ -60,8 +62,6 @@ include <wgf_shape3d.h>
 include <wgf_sheet.h>
 include <wgf_sprite.h>
 include <wgf_sprite_batch.h>
-include <wgf_stage2d.h>
-include <wgf_stage3d.h>
 include <wgf_text.h>
 include <wgf_texture.h>
 include <wgf_tilemap.h>
@@ -79,7 +79,8 @@ include <wgf_component.h>
 include <wgf_lifetime.h>
 include <wgf_motion.h>
 include <wgf_scene.h>
-include <wgf_screen.h>
+include <wgf_scene_file.h>
+include <wgf_stage.h>
 include <wgf_tween.h>
 include <wgf_world.h>
 include <wgf_body2d.h>
@@ -117,7 +118,7 @@ opaque alias wgf_tilemap_t = u32;
 opaque alias wgf_bus_t = u32;
 opaque alias wgf_sound_t = u32;
 opaque alias wgf_voice_t = u32;
-opaque alias wgf_scene_t = u32;
+opaque alias wgf_scene_file_t = u32;
 opaque alias wgf_prefab_t = u32;
 opaque alias wgf_tween_t = u32;
 opaque alias wgf_document_t = u32;
@@ -2376,7 +2377,7 @@ extern fn wgf_window_is_web() -> bool;
 ///
 /// A path is an asset. Creating a resource from a path goes through here, as does every
 /// call below. That includes wgf_texture_create, wgf_font_create, wgf_sound_create, and a
-/// scene's files. Those calls are what link this layer, so an application that only creates
+/// scene file's files. Those calls are what link this layer, so an application that only creates
 /// generated content doesn't link any of it.
 ///
 /// A relative path is looked for under the asset host, which doesn't require setting:
@@ -2416,7 +2417,7 @@ extern fn wgf_window_is_web() -> bool;
 /// task is DONE once all of them are local.
 /// - A glTF file's buffers and images are listed, in an application with glTF (one that calls
 ///   wgf_mesh_create).
-/// - A scene's files aren't listed yet. To ensure a scene ahead, also ensure the files its
+/// - A scene's files aren't listed yet. To ensure a scene file ahead, also ensure the files its
 ///   lines name.
 extern wgf_asset_task_status_t;
 extern let WGF_ASSET_TASK_STATUS_NONE: wgf_asset_task_status_t;
@@ -2579,7 +2580,7 @@ extern fn wgf_asset_is_reload_enabled() -> bool;
 /// - A FAILED resource that now loads becomes READY.
 /// - These load again: a texture (compressed ones too), an image, a cubemap, a glTF mesh
 ///   with its images, a sprite sheet, a Tiled map, an environment, a shader, a sound, a
-///   font, a text buffer, a UI document, and a scene (with wgf_scene_enable_reload). Each
+///   font, a text buffer, a UI document, and a scene file (with wgf_scene_file_enable_reload). Each
 ///   kind's header describes what is preserved across it.
 /// - A resource still loading is left as it is.
 ///
@@ -2832,14 +2833,14 @@ extern fn wgf_text_buffer_get_version(buffer: wgf_text_buffer_t) -> i32;
 extern wgf_actor_kind_t;
 extern let WGF_ACTOR_KIND_NONE: wgf_actor_kind_t;
 extern let WGF_ACTOR_KIND_PLAIN: wgf_actor_kind_t;
-extern let WGF_ACTOR_KIND_STAGE2D: wgf_actor_kind_t;
+extern let WGF_ACTOR_KIND_LAYER2D: wgf_actor_kind_t;
 extern let WGF_ACTOR_KIND_SPRITE: wgf_actor_kind_t;
 extern let WGF_ACTOR_KIND_CAMERA2D: wgf_actor_kind_t;
 extern let WGF_ACTOR_KIND_TEXT: wgf_actor_kind_t;
 extern let WGF_ACTOR_KIND_SHAPE2D: wgf_actor_kind_t;
 extern let WGF_ACTOR_KIND_EMITTER2D: wgf_actor_kind_t;
 extern let WGF_ACTOR_KIND_CAMERA3D: wgf_actor_kind_t;
-extern let WGF_ACTOR_KIND_STAGE3D: wgf_actor_kind_t;
+extern let WGF_ACTOR_KIND_LAYER3D: wgf_actor_kind_t;
 extern let WGF_ACTOR_KIND_LIGHT: wgf_actor_kind_t;
 extern let WGF_ACTOR_KIND_MODEL: wgf_actor_kind_t;
 extern let WGF_ACTOR_KIND_SHAPE3D: wgf_actor_kind_t;
@@ -2863,7 +2864,7 @@ extern fn wgf_actor_create() -> wgf_actor_t;
 /// reference to its texture.
 extern fn wgf_actor_destroy(actor: wgf_actor_t, children: wgf_actor_destroy_t);
 
-/// Returns the actor's kind (a sprite, a model, a stage), which determines which calls accept it.
+/// Returns the actor's kind (a sprite, a model, a layer), which determines which calls accept it.
 ///
 /// Returns NONE if `actor` isn't an actor, or is gone.
 extern fn wgf_actor_get_kind(actor: wgf_actor_t) -> wgf_actor_kind_t;
@@ -2877,7 +2878,7 @@ extern fn wgf_actor_get_kind(actor: wgf_actor_t) -> wgf_actor_kind_t;
 /// set_parent returns false if:
 /// - `parent` isn't an actor.
 /// - `parent` is `actor`, or is under it.
-/// - `actor` is a 2D or 3D stage. Stages are always roots.
+/// - `actor` is a 2D or 3D layer. Layers are always roots.
 extern fn wgf_actor_set_parent(actor: wgf_actor_t, parent: wgf_actor_t) -> bool;
 
 extern fn wgf_actor_get_parent(actor: wgf_actor_t) -> wgf_actor_t;
@@ -2889,7 +2890,7 @@ extern fn wgf_actor_get_child(actor: wgf_actor_t, index: i32) -> wgf_actor_t;
 
 /// Sets or gets where `actor` is among its parent's children.
 ///
-/// On a 2D stage this is the drawing order: later children draw over earlier ones. An index
+/// On a 2D layer this is the drawing order: later children draw over earlier ones. An index
 /// past either end is clamped to that end, so a large index moves the actor to the front.
 ///
 /// set_index returns false if the actor doesn't have a parent.
@@ -2899,7 +2900,7 @@ extern fn wgf_actor_get_index(actor: wgf_actor_t) -> i32;
 
 /// Moves `actor` to the last place among its parent's children, or the first.
 ///
-/// On a 2D stage the last child draws over the others (the front), and the first under them
+/// On a 2D layer the last child draws over the others (the front), and the first under them
 /// (the back). Each returns false if the actor doesn't have a parent.
 extern fn wgf_actor_move_to_front(actor: wgf_actor_t) -> bool;
 
@@ -2949,7 +2950,7 @@ extern fn wgf_actor_set_transform(
 /// isn't simulated.
 extern fn wgf_actor_snap(actor: wgf_actor_t) -> bool;
 
-/// Returns where the actor is in its tree's root's space. On a 2D stage, that is stage units.
+/// Returns where the actor is in its tree's root's space. On a 2D layer, that is layer units.
 ///
 /// - The world position is the simulation's, as the transform is (see wgf_actor_snap). It is
 ///   the same in a tick and in a frame.
@@ -2989,7 +2990,7 @@ extern fn wgf_actor_look_at(actor: wgf_actor_t, x: f32, y: f32, z: f32, up_x: f3
 /// - NULL or "" means no name (default: no name).
 /// - get_name returns "" for no name. The string is borrowed, and valid until the name changes
 ///   or the actor is gone.
-/// - Its stage finds the actor by name (wgf_stage2d_find, wgf_stage3d_find) when it is the only
+/// - Its layer finds the actor by name (wgf_layer2d_find, wgf_layer3d_find) when it is the only
 ///   actor so named there.
 /// - A path from any actor finds it (wgf_actor_find) when its name is unique among its
 ///   siblings.
@@ -3024,9 +3025,9 @@ extern fn wgf_actor_find(actor: wgf_actor_t, path: const char*) -> wgf_actor_t;
 ///             behaviors don't tick. Their components' systems (motion, arcade bodies, bounds,
 ///             lifetimes) and tweens leave them. What moves by itself holds still: an
 ///             emitter's particles, a sprite's clip, a model's animation. Use it to stop a
-///             level under a dialog (wgf_screen.h pauses the screens under the top one). Its
+///             level under a dialog (wgf_stage.h pauses the scenes under the top one). Its
 ///             colliders still meet as triggers.
-///   pickable  off: a pick (wgf_stage2d_pick, wgf_stage3d_pick) and the pointer
+///   pickable  off: a pick (wgf_layer2d_pick, wgf_layer3d_pick) and the pointer
 ///             (wgf_pointer.h) pass through the actor to what is under it. Its children can
 ///             still be hit, as a panel that isn't clickable can contain buttons that are. Only
 ///             actors with a surface to hit are ever picked: a sprite, a 2D shape, a text, a
@@ -3056,7 +3057,7 @@ extern fn wgf_actor_is_enabled_in_tree(actor: wgf_actor_t) -> bool;
 extern fn wgf_actor_is_paused_in_tree(actor: wgf_actor_t) -> bool;
 
 /// Sets or gets whether suspending the game (wgf_loop_set_suspended) stops the actor and
-/// everything under it (default: yes). Set it off on a pause menu's stage, so its animations,
+/// everything under it (default: yes). Set it off on a pause menu's layer, so its animations,
 /// particles, tweens, and behaviors run while the rest is suspended. Pausing the actor, or one
 /// above it (wgf_actor_set_paused), still stops it.
 extern fn wgf_actor_set_suspendable(actor: wgf_actor_t, suspendable: bool) -> bool;
@@ -3125,7 +3126,7 @@ extern fn wgf_camera3d_get_ortho_height(camera: wgf_actor_t) -> f32;
 
 /// Converts between the world and the screen's logical pixels, through the camera as it is now.
 ///
-/// The world is the camera's tree's root's space. The view fills the visible area, as a stage
+/// The world is the camera's tree's root's space. The view fills the visible area, as a layer
 /// draws it.
 ///
 /// - world_to_screen returns where a point shows: x and y on the screen, and z its depth. Depth
@@ -3706,7 +3707,7 @@ extern fn wgf_draw_circle_3d(cx: f32, cy: f32, cz: f32, radius: f32, rx: f32, ry
 ///
 /// The model's mesh is placed by the model's actor. For a file's root (wgf_mesh_create),
 /// each visible node of its tree is placed by its own actor. A skinned part is posed as its
-/// animation has it, using the stage's joint matrices applied on the CPU.
+/// animation has it, using the layer's joint matrices applied on the CPU.
 ///
 /// - Wires draw every triangle's three edges.
 /// - Points draw every vertex, a few pixels wide.
@@ -3785,7 +3786,7 @@ extern fn wgf_emitter2d_skip_trail(emitter: wgf_actor_t) -> bool;
 /// - burst emits `count` particles at once, where the actor is. It returns false below 0.
 /// - burst_at emits them around (x, y) instead, with the emitter's settings, the place in
 ///   the space its particles live in, as Godot's emit_particle and Unity's Emit accept it:
-///   - by default, a place in the stage (where an actor at the stage's top level would be at
+///   - by default, a place in the layer (where an actor at the layer's top level would be at
 ///     that position). So one emitter produces every kill's sparks, each where it happened,
 ///     without being moved.
 ///   - with set_local_space, a place in the emitter's own space: moved, turned and scaled
@@ -3838,7 +3839,7 @@ extern fn wgf_emitter2d_prewarm(emitter: wgf_actor_t, seconds: f32) -> bool;
 ///   screen for an emitter that isn't turned.
 /// - Each particle's direction is turned up to `spread` radians either way (TAU: every way). Its
 ///   speed is faster or slower by up to `speed_variance` (0..1) of it.
-/// - set_gravity: an acceleration, in stage units a second squared, along the stage's axes
+/// - set_gravity: an acceleration, in layer units a second squared, along the layer's axes
 ///   (default: none).
 extern fn wgf_emitter2d_set_spawn_box(emitter: wgf_actor_t, half_width: f32, half_height: f32) -> bool;
 
@@ -3903,7 +3904,7 @@ extern fn wgf_emitter2d_is_aligned_to_motion(emitter: wgf_actor_t) -> bool;
 /// Sets or gets wander: each particle strays off its path on a smooth course of its own, like
 /// fireflies or dust motes.
 ///
-/// - `distance` is how far it strays: up to about that many stage units (default: 0, none).
+/// - `distance` is how far it strays: up to about that many layer units (default: 0, none).
 /// - `per_second` is about how many times a second its course turns (default: 1).
 ///
 /// The course starts on the particle's path. Its motion, for alignment and stretch, includes the
@@ -3950,7 +3951,7 @@ extern fn wgf_emitter2d_is_local_space(emitter: wgf_actor_t) -> bool;
 
 /// Sets or gets curves over a particle's life: its size and its color.
 ///
-/// - Size is in stage units. Each particle's size is scaled by up to `variance` (0..1).
+/// - Size is in layer units. Each particle's size is scaled by up to `variance` (0..1).
 /// - Color is a tint, alpha included, so a curve can fade particles out.
 /// - set_size and set_color create two keys, at 0 (birth) and 1 (death).
 /// - For more keys, clear the keys and add up to 8, each at `t` (0..1 of a life).
@@ -4059,9 +4060,9 @@ extern fn wgf_emitter2d_is_ending(emitter: wgf_actor_t) -> bool;
 /// Sets or gets whether the emitter's particles outlive it, as a ship's exhaust outlives the ship
 /// (default: off).
 ///
-/// If the emitter is destroyed while it has particles alive on a stage, directly or with an actor
+/// If the emitter is destroyed while it has particles alive on a layer, directly or with an actor
 /// above it, they finish their lives where they are. The emitter goes on as an actor of its own at
-/// the stage's top, not emitting. It is created in the update before the next frame, and ends (as
+/// the layer's top, not emitting. It is created in the update before the next frame, and ends (as
 /// above) with its last particle.
 extern fn wgf_emitter2d_set_lingering(emitter: wgf_actor_t, lingering: bool) -> bool;
 
@@ -4125,7 +4126,7 @@ extern fn wgf_emitter3d_skip_trail(emitter: wgf_actor_t) -> bool;
 /// - burst emits `count` particles at once, where the actor is. It returns false below 0.
 /// - burst_at emits them around (x, y, z) instead, with the emitter's settings, the place in
 ///   the space its particles live in, as Godot's emit_particle and Unity's Emit accept it:
-///   - by default, a place in the stage (where an actor at the stage's top level would be at
+///   - by default, a place in the layer (where an actor at the layer's top level would be at
 ///     that position). So one emitter produces every kill's sparks, each where it happened,
 ///     without being moved.
 ///   - with set_local_space, a place in the emitter's own space: moved, turned and scaled
@@ -4177,7 +4178,7 @@ extern fn wgf_emitter3d_prewarm(emitter: wgf_actor_t, seconds: f32) -> bool;
 ///   direction is in the emitter's own frame, so it turns as its actor does.
 /// - Each particle's direction is spread evenly within a cone of `spread` radians about it (PI:
 ///   every way). Its speed is faster or slower by up to `speed_variance` (0..1) of it.
-/// - set_gravity: an acceleration, in stage units a second squared, along the stage's axes
+/// - set_gravity: an acceleration, in layer units a second squared, along the layer's axes
 ///   (default: none).
 extern fn wgf_emitter3d_set_spawn_box(emitter: wgf_actor_t, half_x: f32, half_y: f32, half_z: f32) -> bool;
 
@@ -4249,7 +4250,7 @@ extern fn wgf_emitter3d_is_aligned_to_motion(emitter: wgf_actor_t) -> bool;
 /// Sets or gets wander: each particle strays off its path on a smooth course of its own, like
 /// fireflies or dust motes.
 ///
-/// - `distance` is how far it strays: up to about that many stage units (default: 0, none).
+/// - `distance` is how far it strays: up to about that many layer units (default: 0, none).
 /// - `per_second` is about how many times a second its course turns (default: 1).
 ///
 /// The course starts on the particle's path. Its motion, for alignment and stretch, includes the
@@ -4301,7 +4302,7 @@ extern fn wgf_emitter3d_is_local_space(emitter: wgf_actor_t) -> bool;
 
 /// Sets or gets curves over a particle's life: its size and its color.
 ///
-/// - Size is in stage units. Each particle's size is scaled by up to `variance` (0..1).
+/// - Size is in layer units. Each particle's size is scaled by up to `variance` (0..1).
 /// - Color is a tint, alpha included, so a curve can fade particles out.
 /// - set_size and set_color create two keys, at 0 (birth) and 1 (death).
 /// - For more keys, clear the keys and add up to 8, each at `t` (0..1 of a life).
@@ -4410,9 +4411,9 @@ extern fn wgf_emitter3d_is_ending(emitter: wgf_actor_t) -> bool;
 /// Sets or gets whether the emitter's particles outlive it, as a car's dust outlives the car
 /// (default: off).
 ///
-/// If the emitter is destroyed while it has particles alive on a stage, directly or with an actor
+/// If the emitter is destroyed while it has particles alive on a layer, directly or with an actor
 /// above it, they finish their lives where they are. The emitter goes on as an actor of its own at
-/// the stage's top, not emitting. It is created in the update before the next frame, and ends (as
+/// the layer's top, not emitting. It is created in the update before the next frame, and ends (as
 /// above) with its last particle.
 extern fn wgf_emitter3d_set_lingering(emitter: wgf_actor_t, lingering: bool) -> bool;
 
@@ -4858,13 +4859,284 @@ extern fn wgf_texture_create_from_image(image: wgf_image_t) -> wgf_texture_t;
 /// texture's size, or a second write in a frame.
 extern fn wgf_texture_write_image(texture: wgf_texture_t, image: wgf_image_t) -> bool;
 
+// ---- wgf_layer2d.h ----
+
+/// Creates a 2D layer, without a camera.
+///
+/// Returns 0 if there isn't room for another actor.
+extern fn wgf_layer2d_create() -> wgf_actor_t;
+
+/// Draws the layer into this frame. Outside a frame, it doesn't do anything.
+extern fn wgf_layer2d_draw(layer: wgf_actor_t);
+
+/// Sets or gets the layer's camera (wgf_camera2d.h).
+///
+/// - With a camera, the layer's point at the camera's position is drawn at the frame's center,
+///   turned and zoomed as the camera is. Use it for a 2D world.
+/// - Without one (0, the default), layer units are the frame's logical pixels. Use it for a HUD.
+///
+/// The camera can be anywhere: on this layer, parented to the player so it follows, or not in
+/// a tree at all. A camera that is destroyed leaves the layer without one.
+///
+/// set_camera returns false if `camera` isn't a 2D camera.
+extern fn wgf_layer2d_set_camera(layer: wgf_actor_t, camera: wgf_actor_t) -> bool;
+
+extern fn wgf_layer2d_get_camera(layer: wgf_actor_t) -> wgf_actor_t;
+
+/// Converts between the layer's units and the screen's logical pixels, through its camera as it
+/// is now.
+///
+/// Logical pixels are what the pointer reads (wgf_mouse.h).
+///
+/// - world_to_screen returns where a point of the layer shows on the screen.
+/// - screen_to_world returns the layer's point under a place on the screen, as for a click in
+///   the world.
+///
+/// Each returns 0, 0 if `layer` isn't a 2D layer.
+extern fn wgf_layer2d_world_to_screen(layer: wgf_actor_t, x: f32, y: f32) -> wgf_vec2_t;
+
+extern fn wgf_layer2d_screen_to_world(layer: wgf_actor_t, x: f32, y: f32) -> wgf_vec2_t;
+
+/// Returns the topmost actor on this layer at the screen's point (x, y).
+///
+/// The point is in logical pixels, where the pointer is (wgf_mouse.h), seen through the layer's
+/// camera as it is now. The topmost actor is the one drawn last.
+///
+/// What can be hit:
+/// - A sprite, by its quad, turned and scaled as it is drawn. Or by its texels' alpha, if set
+///   (see wgf_sprite_set_pick_alpha).
+/// - A 2D shape, by its area: a rectangle (with its corners rounded), circle, or polygon,
+///   filled or outlined. A line isn't hit.
+/// - A text, by its block.
+///
+/// An actor that isn't enabled isn't hit, and neither is any actor under it. An actor that
+/// isn't visible, or isn't pickable (wgf_actor_set_pickable), allows the point through. Its
+/// children can still be hit.
+///
+/// Where it hit goes into `hit`, your array, as many values as fit in `hit_count`. Pass NULL
+/// and 0 for none.
+/// - 0, 1: the point, in the layer's units.
+/// - 2, 3: the point, in the hit actor's own units. Its origin is at the actor's position, so a
+///   sprite's top-left corner is at minus its pivot times its size.
+///
+/// All values are 0 after a miss.
+///
+/// Returns the actor hit. Returns 0 if the point doesn't hit anything, or if `layer` isn't a 2D
+/// layer. It works outside a frame, with the layer as it is placed now.
+extern fn wgf_layer2d_pick(layer: wgf_actor_t, x: f32, y: f32, hit: f32*, hit_count: i32) -> wgf_actor_t;
+
+/// Returns the actor on this layer named `name` (wgf_actor_set_name), at any depth.
+///
+/// It looks the name up in an index, rather than walking the tree.
+///
+/// Returns 0 if:
+/// - There isn't an actor with that name.
+/// - `layer` isn't a 2D layer.
+/// - Two of its actors share the name (warned). Find it by its path from an actor above it
+///   instead (see wgf_actor_find).
+extern fn wgf_layer2d_find(layer: wgf_actor_t, name: const char*) -> wgf_actor_t;
+
+// ---- wgf_layer3d.h ----
+
+/// How a layer's lit colors map to the screen.
+///
+/// Lighting can exceed what a screen shows. Tone mapping rolls off highlights instead of
+/// clipping them.
+extern wgf_layer3d_tonemap_t;
+extern let WGF_LAYER3D_TONEMAP_NONE: wgf_layer3d_tonemap_t;
+extern let WGF_LAYER3D_TONEMAP_NEUTRAL: wgf_layer3d_tonemap_t;
+extern let WGF_LAYER3D_TONEMAP_ACES: wgf_layer3d_tonemap_t;
+
+/// Creates a 3D layer, without a camera or ambient light, and with NEUTRAL tone mapping
+/// at an exposure of 0.
+///
+/// Returns 0 if there isn't room for another actor.
+extern fn wgf_layer3d_create() -> wgf_actor_t;
+
+/// Draws the layer into this frame, through its camera.
+///
+/// It draws, in order:
+/// - Its opaque models.
+/// - Its 3D shapes (wgf_shape3d.h).
+/// - Its see-through models, back to front. A model is see-through if it has a BLEND material,
+///   or a tint with alpha below 255.
+///
+/// All are depth tested against each other, and against the frame's 3D drawn before them. Each
+/// model is lit by the up to 8 lights that reach it most.
+///
+/// Outside a frame, or without a camera, it doesn't do anything.
+extern fn wgf_layer3d_draw(layer: wgf_actor_t);
+
+/// Draws the layer as wgf_layer3d_draw does, but through `camera` in place of its own.
+///
+/// The layer's own camera is left as it is. Use it for a second view of the same layer, such as
+/// a mirror or a minimap drawn into a render target (wgf_render_begin_target).
+///
+/// The frame's shadows are fit around one view: the first drawn on the screen, or else the
+/// first drawn. The layer's other views are shaded with those shadows where they reach.
+///
+/// Doesn't do anything if `camera` isn't a 3D camera, or outside a frame.
+extern fn wgf_layer3d_draw_with(layer: wgf_actor_t, camera: wgf_actor_t);
+
+/// Sets or gets the camera the layer is seen through (default: 0, none, so the layer isn't drawn).
+///
+/// It can be a 3D camera anywhere, on this layer or not. A camera that is destroyed leaves the
+/// layer without one.
+///
+/// set_camera returns false if `camera` isn't a 3D camera.
+extern fn wgf_layer3d_set_camera(layer: wgf_actor_t, camera: wgf_actor_t) -> bool;
+
+extern fn wgf_layer3d_get_camera(layer: wgf_actor_t) -> wgf_actor_t;
+
+/// Returns the actor on this layer named `name`, as wgf_layer2d_find does.
+///
+/// It looks the name up in an index, never by walking the tree.
+///
+/// Returns 0 if there isn't an actor with that name, if `layer` isn't a 3D layer, or if the name
+/// is shared (warned).
+extern fn wgf_layer3d_find(layer: wgf_actor_t, name: const char*) -> wgf_actor_t;
+
+/// Returns the nearest actor on this layer that a ray meets.
+///
+/// - pick casts the ray from the screen's point (x, y), in logical pixels (where the pointer
+///   is, wgf_mouse.h), through the layer's camera. It constructs the ray as
+///   wgf_camera3d_screen_to_origin and wgf_camera3d_screen_to_direction do.
+/// - pick_ray casts any ray, from its origin along its direction. The direction need not be a
+///   unit vector.
+///
+/// What can be hit:
+/// - A model, by its triangles as it is drawn now. Its box is tested first. A skinned model is
+///   tested in its pose this frame, without a box test first.
+/// - A glTF file's node, which is reported as its file's root (the model wgf_model_create
+///   created).
+/// - A 3D shape's cube or sphere.
+///
+/// An actor that isn't enabled isn't hit, and neither is any actor under it. An actor that
+/// isn't visible, or isn't pickable (wgf_actor_set_pickable), allows the ray through. Its
+/// children can still be hit. A MASK or BLEND part is hit wherever it is drawn at all,
+/// including its see-through texels.
+///
+/// The hit goes into `hit`, your array, as many values as fit in `hit_count`. Pass NULL and 0
+/// for none. The layout is wgf_collide3d.h's ray hit:
+/// - 0, 1, 2: the surface's normal there, a unit vector facing the ray.
+/// - 3: zero.
+/// - 4, 5, 6: the point, in the layer's space.
+/// - 7: how far along the ray, in lengths of its direction. For a point on the screen, it is in
+///   units from the camera's near plane.
+///
+/// All values are 0 after a miss.
+///
+/// Returns the actor hit. Returns 0 if:
+/// - The ray doesn't hit anything.
+/// - `layer` isn't a 3D layer.
+/// - The layer doesn't have a camera (pick only).
+/// - The direction is 0, or not finite (pick_ray only).
+///
+/// It works outside a frame, with the layer as it is placed now.
+extern fn wgf_layer3d_pick(layer: wgf_actor_t, x: f32, y: f32, hit: f32*, hit_count: i32) -> wgf_actor_t;
+
+extern fn wgf_layer3d_pick_ray(
+    layer: wgf_actor_t,
+    ox: f32,
+    oy: f32,
+    oz: f32,
+    dx: f32,
+    dy: f32,
+    dz: f32,
+    hit: f32*,
+    hit_count: i32
+) -> wgf_actor_t;
+
+/// Sets or gets the ambient light: light that reaches everything evenly, from no direction
+/// (default: none, an intensity of 0).
+///
+/// It is `color` times `intensity`. The intensity is clamped to 0 or more. Alpha is ignored.
+extern fn wgf_layer3d_set_ambient(layer: wgf_actor_t, color: wgf_color_t, intensity: f32) -> bool;
+
+extern fn wgf_layer3d_get_ambient_color(layer: wgf_actor_t) -> wgf_color_t;
+
+extern fn wgf_layer3d_get_ambient_intensity(layer: wgf_actor_t) -> f32;
+
+/// Sets or gets the layer's tone mapping, and its exposure in stops (EV) (default: NEUTRAL,
+/// 0).
+///
+/// An exposure of +1 doubles the brightness.
+///
+/// set_tonemap returns false if `tonemap` isn't a tone mapping.
+extern fn wgf_layer3d_set_tonemap(layer: wgf_actor_t, tonemap: wgf_layer3d_tonemap_t, exposure: f32) -> bool;
+
+extern fn wgf_layer3d_get_tonemap(layer: wgf_actor_t) -> wgf_layer3d_tonemap_t;
+
+extern fn wgf_layer3d_get_exposure(layer: wgf_actor_t) -> f32;
+
+/// Sets or gets an environment (wgf_environment.h) that lights the layer's PBR models (default:
+/// none).
+///
+/// It lights them as well as the layer's lights and ambient light. It provides soft light from all
+/// around, and reflections that are sharp or blurred by each surface's roughness, darkened by
+/// its occlusion.
+///
+/// - `intensity` scales it. 1 is as the image is. It is clamped to 0 or more.
+/// - `rotation` turns it about +y, in radians.
+/// - An `environment` of 0 removes it.
+///
+/// The layer retains a reference of its own. An environment that isn't READY doesn't light
+/// anything until it is.
+///
+/// set_environment returns false if `environment` isn't an environment.
+extern fn wgf_layer3d_set_environment(
+    layer: wgf_actor_t,
+    environment: wgf_environment_t,
+    intensity: f32,
+    rotation: f32
+) -> bool;
+
+extern fn wgf_layer3d_get_environment(layer: wgf_actor_t) -> wgf_environment_t;
+
+extern fn wgf_layer3d_get_environment_intensity(layer: wgf_actor_t) -> f32;
+
+extern fn wgf_layer3d_get_environment_rotation(layer: wgf_actor_t) -> f32;
+
+/// Sets or gets an environment drawn behind everything the layer draws, as a sky (default:
+/// none).
+///
+/// It is drawn before the layer's models, where the frame's 3D drawn before it isn't
+/// nearer. It is tone mapped as the layer is.
+///
+/// - If it is the same environment as the layer's, it uses the layer's environment intensity
+///   and rotation. Otherwise it is drawn at intensity 1, unturned.
+/// - `blur` runs from 0, sharp, to 1, fully blurred (clamped).
+/// - An `environment` of 0 removes it.
+///
+/// The layer retains a reference of its own. An environment that isn't READY doesn't draw anything
+/// until it is.
+///
+/// set_background returns false if `environment` isn't an environment.
+extern fn wgf_layer3d_set_background(layer: wgf_actor_t, environment: wgf_environment_t, blur: f32) -> bool;
+
+extern fn wgf_layer3d_get_background(layer: wgf_actor_t) -> wgf_environment_t;
+
+extern fn wgf_layer3d_get_background_blur(layer: wgf_actor_t) -> f32;
+
+/// Sets or gets whether the layer skips models the camera can't see (default: on).
+///
+/// Before a model is drawn, the box around it, as it is placed now, is tested against the
+/// camera's view. The box is grown a little against rounding. The test is far cheaper than
+/// drawing the model.
+///
+/// Turn it off to draw every model, for example when checking whether a model's bounds are
+/// right.
+extern fn wgf_layer3d_set_culling(layer: wgf_actor_t, culling: bool) -> bool;
+
+extern fn wgf_layer3d_is_culling(layer: wgf_actor_t) -> bool;
+
 // ---- wgf_light.h ----
 
-/// A light: an actor that lights the stage it is on (wgf_stage3d.h).
+/// A light: an actor that lights the layer it is on (wgf_layer3d.h).
 ///
 /// Place and aim it with the actor calls (wgf_actor_look_at). A light shines down its -z.
 ///
-/// - Lighting isn't implicit. A stage without lights or ambient light is black.
+/// - Lighting isn't implicit. A layer without lights or ambient light is black.
 /// - Each model is lit by the up to 8 lights that reach it most, by their brightness and their
 ///   falloff at its box. Point and spot lights whose range doesn't reach a model are skipped
 ///   for it.
@@ -4937,9 +5209,9 @@ extern fn wgf_light_get_spot_outer_angle(light: wgf_actor_t) -> f32;
 ///   anything.
 /// - Directional and spot lights cast. A point light doesn't: turning it on is refused (returns
 ///   false, warned), since it would require six maps, one each way.
-/// - Up to 4 lights cast at once: the first ones a stage's draw finds in its tree. Past that, a
-///   light lights the stage without shadowing it.
-/// - Shadows fall on the frame's first stage drawn with a casting light. A stage drawn after it
+/// - Up to 4 lights cast at once: the first ones a layer's draw finds in its tree. Past that, a
+///   light lights the layer without shadowing it.
+/// - Shadows fall on the frame's first layer drawn with a casting light. A layer drawn after it
 ///   (a HUD's) is lit without shadows.
 /// - A model out of the camera's view still casts when its shadow reaches the view.
 extern fn wgf_light_set_shadow_casting(light: wgf_actor_t, casting: bool) -> bool;
@@ -5027,13 +5299,13 @@ extern let WGF_MATERIAL_SHADING_CUSTOM: wgf_material_shading_t;
 
 /// How a material, sprite, particle, or 2D drawing uses its alpha.
 ///
-/// On a stage, the modes draw in this order:
+/// On a layer, the modes draw in this order:
 /// - OPAQUE and MASK write depth and are drawn first, unsorted.
 /// - BLEND is drawn next, sorted back to front.
 /// - ADD is drawn last. It is for particles only: a material refuses it.
 ///
 /// MULTIPLY and PREMULTIPLIED are for 2D drawing only: immediate mode
-/// (wgf_draw_set_blend_mode), and sprites on a 2D stage. A sprite on a 3D stage draws them
+/// (wgf_draw_set_blend_mode), and sprites on a 2D layer. A sprite on a 3D layer draws them
 /// as BLEND. Materials, emitters, and sprite batches refuse them.
 extern wgf_alpha_mode_t;
 extern let WGF_ALPHA_MODE_OPAQUE: wgf_alpha_mode_t;
@@ -5052,7 +5324,7 @@ extern fn wgf_material_create(shading: wgf_material_shading_t) -> wgf_material_t
 /// Creates a material drawn by `shader` (wgf_shader_create), which may still be loading.
 /// The material retains its own reference to the shader.
 ///
-/// - With a surface shader, the material draws a stage's models.
+/// - With a surface shader, the material draws a layer's models.
 /// - With a screen effect's shader, the material is added to the frame's effects
 ///   (wgf_render_add_effect).
 ///
@@ -5453,7 +5725,7 @@ extern fn wgf_model_set_material(model: wgf_actor_t, slot: i32, material: wgf_ma
 
 extern fn wgf_model_get_material(model: wgf_actor_t, slot: i32) -> wgf_material_t;
 
-/// Sets or gets whether the model casts and receives shadows, when a light on its stage casts
+/// Sets or gets whether the model casts and receives shadows, when a light on its layer casts
 /// them (see wgf_light_set_shadow_casting).
 ///
 /// - Casting (default: on): the model is drawn into the light's depth map, so it shadows what
@@ -5652,10 +5924,10 @@ extern fn wgf_model_get_bounds_max(actor: wgf_actor_t) -> wgf_vec3_t;
 ///   its pose this frame.
 /// - For a glTF file's root, it tests its file's visible nodes.
 /// - It tests the model whether it is pickable or not (wgf_actor_set_pickable). To find a model
-///   among others, see wgf_stage3d_pick.
+///   among others, see wgf_layer3d_pick.
 ///
-/// The ray is its origin and its direction, in its stage's space. The direction need not be a
-/// unit vector. The hit goes into `hit` as wgf_stage3d_pick_ray's does, all 0 after a miss.
+/// The ray is its origin and its direction, in its layer's space. The direction need not be a
+/// unit vector. The hit goes into `hit` as wgf_layer3d_pick_ray's does, all 0 after a miss.
 ///
 /// Returns false for a miss, a handle that isn't a model, a mesh that isn't READY, or a
 /// direction of 0 or not finite.
@@ -5673,14 +5945,14 @@ extern fn wgf_model_pick_ray(
 
 // ---- wgf_pointer.h ----
 
-/// Sets or gets whether the pointer picks a stage (default: not picked).
+/// Sets or gets whether the pointer picks a layer (default: not picked).
 ///
-/// A stage that is destroyed leaves the list by itself.
+/// A layer that is destroyed leaves the list by itself.
 ///
-/// set_interactive returns false if `stage` isn't a 2D or a 3D stage.
-extern fn wgf_pointer_set_interactive(stage: wgf_actor_t, interactive: bool) -> bool;
+/// set_interactive returns false if `layer` isn't a 2D or a 3D layer.
+extern fn wgf_pointer_set_interactive(layer: wgf_actor_t, interactive: bool) -> bool;
 
-extern fn wgf_pointer_is_interactive(stage: wgf_actor_t) -> bool;
+extern fn wgf_pointer_is_interactive(layer: wgf_actor_t) -> bool;
 
 /// Returns the topmost actor under the pointer, or 0 if there isn't one.
 extern fn wgf_pointer_get_hovered() -> wgf_actor_t;
@@ -5713,7 +5985,7 @@ extern fn wgf_pointer_get_held() -> wgf_actor_t;
 /// How a game's design resolution is fitted to the window or the screen.
 ///
 /// A game is written for a design resolution. Its logical coordinates stay the design's at any
-/// window size and in fullscreen. That applies to drawing, 2D stages, the UI, the pointer and
+/// window size and in fullscreen. That applies to drawing, 2D layers, the UI, the pointer and
 /// touches (mapped back into those coordinates), and an autopilot's mouse. It works the same
 /// on the desktop, in a resized browser window, and in fullscreen.
 ///
@@ -5770,7 +6042,7 @@ extern fn wgf_presentation_get_height() -> i32;
 /// - Under FILL, it is less of the design area.
 /// - Under EXPAND, it is more, with x and y below 0 when it grows.
 ///
-/// The world, a backdrop, or a 2D stage's view fills this; a HUD anchored to a corner places
+/// The world, a backdrop, or a 2D layer's view fills this; a HUD anchored to a corner places
 /// itself from the safe area (wgf_presentation_get_safe_visible), so a phone's notch doesn't
 /// cover it.
 extern fn wgf_presentation_get_visible() -> wgf_vec4_t;
@@ -5846,25 +6118,25 @@ extern fn wgf_render_get_clear_color() -> wgf_color_t;
 /// - While there isn't a surface, these return 0, 0, and 1.
 /// - Inside a render target (wgf_render_begin_target), they return the target's size, and 1.
 ///   Drawing there is in the target's own pixels, without a presentation (wgf_presentation.h).
-///   A stage's camera sees the target at its aspect ratio.
+///   A layer's camera sees the target at its aspect ratio.
 extern fn wgf_render_get_width() -> i32;
 
 extern fn wgf_render_get_height() -> i32;
 
 extern fn wgf_render_get_dpi_scale() -> f32;
 
-/// Sets or gets the 3D scale: the fraction of the screen's pixels a 3D stage's view is drawn at
+/// Sets or gets the 3D scale: the fraction of the screen's pixels a 3D layer's view is drawn at
 /// (default 1), as Godot's scaling_3d_scale and Unity's render scale.
 ///
 /// - Below 1, the 3D costs less to draw, at the cost of sharpness: at 0.5, a quarter of the
 ///   pixels. Above 1, it is drawn larger and scaled down, smoothing its edges.
-/// - Only stages' views on the screen are scaled (wgf_stage3d_draw and _draw_with). 2D, text,
+/// - Only layers' views on the screen are scaled (wgf_layer3d_draw and _draw_with). 2D, text,
 ///   and the UI stay at the screen's pixels, so a HUD stays sharp, and the pointer and the
 ///   game's coordinates are as they were. 2D drawn before a view shows where it doesn't draw
 ///   anything.
 /// - Each view is drawn into a target of its own, at the scale of the visible area, and drawn
 ///   back over it. So immediate mode's 3D drawn after a view (wgf_draw_begin_3d) isn't hidden by the
-///   view's models; a stage's 3D shapes (wgf_shape3d.h) are, as they are drawn with it.
+///   view's models; a layer's 3D shapes (wgf_shape3d.h) are, as they are drawn with it.
 /// - A view drawn into a render target (wgf_render_begin_target) is drawn at the target's size,
 ///   unscaled: its size is the application's.
 /// - An application that never sets it doesn't link any of this.
@@ -5876,7 +6148,7 @@ extern fn wgf_render_get_3d_scale() -> f32;
 
 /// Returns frame stats: the last frame's draw calls and triangles, and the bytes the GPU stores.
 ///
-/// - Draw calls and triangles count every pass: the stages', the shadows', the render
+/// - Draw calls and triangles count every pass: the layers', the shadows', the render
 ///   targets', and immediate mode's.
 /// - GPU bytes count the buffers and images alive now, at their sizes as created, with each mip
 ///   level and slice. A GPU's own padding isn't counted.
@@ -5897,7 +6169,7 @@ extern fn wgf_render_get_gpu_bytes() -> f64;
 ///
 /// While the context is lost (is_context_lost), libwgf doesn't draw anything or send
 /// anything to the GPU. Frames, ticks, input, and sound go on.
-/// - A draw, a stage's draw, a document's draw, or a target begun doesn't do anything, silently.
+/// - A draw, a layer's draw, a document's draw, or a target begun doesn't do anything, silently.
 /// - A UI is laid out and its buttons answer, but it isn't drawn.
 /// - A texture, mesh, shader, font, or other resource that is loading finishes once the
 ///   context is back.
@@ -5924,7 +6196,7 @@ extern fn wgf_render_is_context_restored() -> bool;
 /// Begins drawing into a render target (wgf_texture_create_target) instead of the screen,
 /// until wgf_render_end_target.
 ///
-/// - Call it inside a frame. Everything then draws into the target: stages, sprites,
+/// - Call it inside a frame. Everything then draws into the target: layers, sprites,
 ///   particles, text, the UI, and immediate mode.
 /// - Targets are drawn before the screen, in the order begun, so the screen shows what they
 ///   drew this frame.
@@ -5961,7 +6233,7 @@ extern fn wgf_render_get_target_clear_color(target: wgf_texture_t) -> wgf_color_
 
 /// Adds, clears, or counts screen effects: post-processing of the finished frame.
 ///
-/// The finished frame (stages, sprites, text, and the UI) is redrawn by each effect in the
+/// The finished frame (layers, sprites, text, and the UI) is redrawn by each effect in the
 /// order added. The last effect draws onto the screen.
 ///
 /// - An effect is a custom material (wgf_material_create_custom) whose shader is a screen
@@ -5987,7 +6259,7 @@ extern fn wgf_render_get_effect_count() -> i32;
 ///
 /// - The rectangle is in logical pixels from the top-left. Inside a render target, it is in
 ///   the target's own pixels.
-/// - Everything drawn between push and pop is clipped: immediate mode, and the 2D stages
+/// - Everything drawn between push and pop is clipped: immediate mode, and the 2D layers
 ///   drawn there.
 /// - Clips nest. Each push intersects with the clip it's pushed inside, so a scroll area
 ///   inside a panel stays inside the panel.
@@ -6015,7 +6287,7 @@ extern fn wgf_shader_create(path: const char*) -> wgf_shader_t;
 
 // ---- wgf_shape2d.h ----
 
-/// A 2D shape: an actor that draws a rectangle, a circle, a line, or a polygon on a 2D stage.
+/// A 2D shape: an actor that draws a rectangle, a circle, a line, or a polygon on a 2D layer.
 ///
 /// A shape is filled or outlined, in one color. Shapes are actors (wgf_actor.h): place, turn,
 /// scale, parent, and destroy them with the actor calls. The shape turns and scales with its
@@ -6133,7 +6405,7 @@ extern fn wgf_shape2d_get_color(shape: wgf_actor_t) -> wgf_color_t;
 
 // ---- wgf_shape3d.h ----
 
-/// A 3D shape: an actor that draws a simple shape on a 3D stage (wgf_stage3d.h), in one
+/// A 3D shape: an actor that draws a simple shape on a 3D layer (wgf_layer3d.h), in one
 /// color, unlit.
 ///
 /// Use shapes to draw debug views and markers. A shape is one of:
@@ -6141,10 +6413,10 @@ extern fn wgf_shape2d_get_color(shape: wgf_actor_t) -> wgf_color_t;
 /// - a filled rectangle, or a circle's outline, in its local x-y plane;
 /// - a line, or a line strip.
 ///
-/// On a 2D stage it doesn't draw anything. For 2D shapes, see wgf_shape2d.h. Place, turn, scale, and
+/// On a 2D layer it doesn't draw anything. For 2D shapes, see wgf_shape2d.h. Place, turn, scale, and
 /// parent it with the actor calls.
 ///
-/// On a stage, shapes are drawn after its opaque models and before its see-through ones,
+/// On a layer, shapes are drawn after its opaque models and before its see-through ones,
 /// depth tested. A see-through color blends over what is behind it, in the order the shapes
 /// are found. Lines are a pixel wide.
 extern wgf_shape3d_kind_t;
@@ -6340,9 +6612,9 @@ extern fn wgf_sprite_get_source(sprite: wgf_actor_t) -> wgf_vec4_t;
 /// Sets or gets the sprite's size, in its own units.
 ///
 /// A width or height of 0 or less (the default) means a size isn't set. The sprite then draws
-/// at its region's size in pixels on a 2D stage, and at 1 by 1 on a 3D stage.
+/// at its region's size in pixels on a 2D layer, and at 1 by 1 on a 3D layer.
 ///
-/// get_size returns the size set, or else the region's size in pixels, on either stage. It
+/// get_size returns the size set, or else the region's size in pixels, on either layer. It
 /// returns 0, 0 while the texture isn't READY and a size isn't set. The setter returns false
 /// for a handle that isn't a sprite.
 extern fn wgf_sprite_set_size(sprite: wgf_actor_t, width: f32, height: f32) -> bool;
@@ -6368,7 +6640,7 @@ extern fn wgf_sprite_get_pivot(sprite: wgf_actor_t) -> wgf_vec2_t;
 /// - The edges stretch along their length.
 /// - The middle stretches both ways.
 ///
-/// On a 3D stage, a texel of the borders is 0.01 units (Godot's pixel size and Unity's 100
+/// On a 3D layer, a texel of the borders is 0.01 units (Godot's pixel size and Unity's 100
 /// pixels a unit), times the actor's scale. So a health bar's frame 2 units wide, from a 32 by
 /// 32 picture with borders of 8, has corners 0.08 units across.
 ///
@@ -6390,7 +6662,7 @@ extern fn wgf_sprite_get_tint(sprite: wgf_actor_t) -> wgf_color_t;
 ///
 /// - OPAQUE draws without blending.
 /// - ADD adds its color.
-/// - MASK draws blended on a 2D stage, since immediate mode doesn't cut anything out.
+/// - MASK draws blended on a 2D layer, since immediate mode doesn't cut anything out.
 ///
 /// The setter returns false for a handle that isn't a sprite, or a `mode` that isn't an alpha
 /// mode.
@@ -6400,10 +6672,10 @@ extern fn wgf_sprite_get_alpha_mode(sprite: wgf_actor_t) -> wgf_alpha_mode_t;
 
 extern fn wgf_sprite_get_alpha_cutoff(sprite: wgf_actor_t) -> f32;
 
-/// Sets or gets the material (wgf_material.h) a sprite is drawn with on a 3D stage, as a
+/// Sets or gets the material (wgf_material.h) a sprite is drawn with on a 3D layer, as a
 /// model's part is. 0 (the default) goes back to the texture times the tint.
 ///
-/// - A PBR material is lit by the stage's lights (the up to 8 reaching it most) and its
+/// - A PBR material is lit by the layer's lights (the up to 8 reaching it most) and its
 ///   environment, and shadows fall on it.
 /// - An UNLIT material draws its base color.
 /// - A custom material (wgf_material_create_custom) draws by its shader, with the same lights.
@@ -6420,7 +6692,7 @@ extern fn wgf_sprite_get_alpha_cutoff(sprite: wgf_actor_t) -> f32;
 /// - The sprite's facing, size, pivot, and depth offset still determine where it draws.
 ///
 /// A sprite with a material doesn't cast a shadow, and is drawn whole (no nine-slice). Sprites with
-/// the same texture, material, and lights go up as one draw. A 2D stage doesn't have lights, so
+/// the same texture, material, and lights go up as one draw. A 2D layer doesn't have lights, so
 /// there the material isn't used and the sprite draws as it would without one.
 ///
 /// The sprite retains a reference to the material. The setter returns false for a handle that
@@ -6430,8 +6702,8 @@ extern fn wgf_sprite_set_material(sprite: wgf_actor_t, material: wgf_material_t)
 extern fn wgf_sprite_get_material(sprite: wgf_actor_t) -> wgf_material_t;
 
 /// Sets or gets the alpha below which a pick passes through the sprite's texels, so a round
-/// button or a character is hit only where it shows. This applies to picks on a 2D stage
-/// (wgf_stage2d_pick, and the pointer, wgf_pointer.h).
+/// button or a character is hit only where it shows. This applies to picks on a 2D layer
+/// (wgf_layer2d_pick, and the pointer, wgf_pointer.h).
 ///
 /// `threshold` is 0..1. At 0 (the default), the whole quad is hit.
 ///
@@ -6444,7 +6716,7 @@ extern fn wgf_sprite_set_pick_alpha(sprite: wgf_actor_t, threshold: f32) -> bool
 
 extern fn wgf_sprite_get_pick_alpha(sprite: wgf_actor_t) -> f32;
 
-/// How a sprite on a 3D stage faces. On a 2D stage, a sprite lies in the stage, turned by its
+/// How a sprite on a 3D layer faces. On a 2D layer, a sprite lies in the layer, turned by its
 /// actor.
 extern wgf_sprite_facing_t;
 extern let WGF_SPRITE_FACING_CAMERA: wgf_sprite_facing_t;
@@ -6452,14 +6724,14 @@ extern let WGF_SPRITE_FACING_CAMERA_FIXED_Y: wgf_sprite_facing_t;
 extern let WGF_SPRITE_FACING_Y_UP: wgf_sprite_facing_t;
 extern let WGF_SPRITE_FACING_FREE: wgf_sprite_facing_t;
 
-/// Sets or gets how the sprite faces on a 3D stage (default: CAMERA). The setter returns false
+/// Sets or gets how the sprite faces on a 3D layer (default: CAMERA). The setter returns false
 /// for a handle that isn't a sprite, or a `facing` that isn't a facing.
 extern fn wgf_sprite_set_facing(sprite: wgf_actor_t, facing: wgf_sprite_facing_t) -> bool;
 
 extern fn wgf_sprite_get_facing(sprite: wgf_actor_t) -> wgf_sprite_facing_t;
 
-/// Sets or gets how far the sprite is drawn nearer the camera on a 3D stage, along its line of
-/// sight, in stage units (default: 0, where it is).
+/// Sets or gets how far the sprite is drawn nearer the camera on a 3D layer, along its line of
+/// sight, in layer units (default: 0, where it is).
 ///
 /// The sprite stays in the same place on the screen, but wins the depth test over whatever
 /// shares its place: a bar's fill over its back, or a label over its sprite. A negative
@@ -6590,7 +6862,7 @@ extern fn wgf_sprite_batch_set_sizes(batch: wgf_actor_t, first: i32, sizes: cons
 extern fn wgf_sprite_batch_get_sizes(batch: wgf_actor_t, first: i32, out: f32*, count: i32) -> i32;
 
 /// Sets or gets the quads' turns about their pivots, in radians. There is one float a quad
-/// (`count` floats, for `count` quads). On a 2D stage they turn clockwise, as an actor's turn
+/// (`count` floats, for `count` quads). On a 2D layer they turn clockwise, as an actor's turn
 /// does.
 extern fn wgf_sprite_batch_set_rotations(batch: wgf_actor_t, first: i32, radians: const f32*, count: i32) -> i32;
 
@@ -6638,283 +6910,12 @@ extern fn wgf_sprite_batch_get_alpha_mode(batch: wgf_actor_t) -> wgf_alpha_mode_
 
 extern fn wgf_sprite_batch_get_alpha_cutoff(batch: wgf_actor_t) -> f32;
 
-// ---- wgf_stage2d.h ----
-
-/// Creates a 2D stage, without a camera.
-///
-/// Returns 0 if there isn't room for another actor.
-extern fn wgf_stage2d_create() -> wgf_actor_t;
-
-/// Draws the stage into this frame. Outside a frame, it doesn't do anything.
-extern fn wgf_stage2d_draw(stage: wgf_actor_t);
-
-/// Sets or gets the stage's camera (wgf_camera2d.h).
-///
-/// - With a camera, the stage's point at the camera's position is drawn at the frame's center,
-///   turned and zoomed as the camera is. Use it for a 2D world.
-/// - Without one (0, the default), stage units are the frame's logical pixels. Use it for a HUD.
-///
-/// The camera can be anywhere: on this stage, parented to the player so it follows, or not in
-/// a tree at all. A camera that is destroyed leaves the stage without one.
-///
-/// set_camera returns false if `camera` isn't a 2D camera.
-extern fn wgf_stage2d_set_camera(stage: wgf_actor_t, camera: wgf_actor_t) -> bool;
-
-extern fn wgf_stage2d_get_camera(stage: wgf_actor_t) -> wgf_actor_t;
-
-/// Converts between the stage's units and the screen's logical pixels, through its camera as it
-/// is now.
-///
-/// Logical pixels are what the pointer reads (wgf_mouse.h).
-///
-/// - world_to_screen returns where a point of the stage shows on the screen.
-/// - screen_to_world returns the stage's point under a place on the screen, as for a click in
-///   the world.
-///
-/// Each returns 0, 0 if `stage` isn't a 2D stage.
-extern fn wgf_stage2d_world_to_screen(stage: wgf_actor_t, x: f32, y: f32) -> wgf_vec2_t;
-
-extern fn wgf_stage2d_screen_to_world(stage: wgf_actor_t, x: f32, y: f32) -> wgf_vec2_t;
-
-/// Returns the topmost actor on this stage at the screen's point (x, y).
-///
-/// The point is in logical pixels, where the pointer is (wgf_mouse.h), seen through the stage's
-/// camera as it is now. The topmost actor is the one drawn last.
-///
-/// What can be hit:
-/// - A sprite, by its quad, turned and scaled as it is drawn. Or by its texels' alpha, if set
-///   (see wgf_sprite_set_pick_alpha).
-/// - A 2D shape, by its area: a rectangle (with its corners rounded), circle, or polygon,
-///   filled or outlined. A line isn't hit.
-/// - A text, by its block.
-///
-/// An actor that isn't enabled isn't hit, and neither is any actor under it. An actor that
-/// isn't visible, or isn't pickable (wgf_actor_set_pickable), allows the point through. Its
-/// children can still be hit.
-///
-/// Where it hit goes into `hit`, your array, as many values as fit in `hit_count`. Pass NULL
-/// and 0 for none.
-/// - 0, 1: the point, in the stage's units.
-/// - 2, 3: the point, in the hit actor's own units. Its origin is at the actor's position, so a
-///   sprite's top-left corner is at minus its pivot times its size.
-///
-/// All values are 0 after a miss.
-///
-/// Returns the actor hit. Returns 0 if the point doesn't hit anything, or if `stage` isn't a 2D
-/// stage. It works outside a frame, with the stage as it is placed now.
-extern fn wgf_stage2d_pick(stage: wgf_actor_t, x: f32, y: f32, hit: f32*, hit_count: i32) -> wgf_actor_t;
-
-/// Returns the actor on this stage named `name` (wgf_actor_set_name), at any depth.
-///
-/// It looks the name up in an index, rather than walking the tree.
-///
-/// Returns 0 if:
-/// - There isn't an actor with that name.
-/// - `stage` isn't a 2D stage.
-/// - Two of its actors share the name (warned). Find it by its path from an actor above it
-///   instead (see wgf_actor_find).
-extern fn wgf_stage2d_find(stage: wgf_actor_t, name: const char*) -> wgf_actor_t;
-
-// ---- wgf_stage3d.h ----
-
-/// How a stage's lit colors map to the screen.
-///
-/// Lighting can exceed what a screen shows. Tone mapping rolls off highlights instead of
-/// clipping them.
-extern wgf_stage3d_tonemap_t;
-extern let WGF_STAGE3D_TONEMAP_NONE: wgf_stage3d_tonemap_t;
-extern let WGF_STAGE3D_TONEMAP_NEUTRAL: wgf_stage3d_tonemap_t;
-extern let WGF_STAGE3D_TONEMAP_ACES: wgf_stage3d_tonemap_t;
-
-/// Creates a 3D stage, without a camera or ambient light, and with NEUTRAL tone mapping
-/// at an exposure of 0.
-///
-/// Returns 0 if there isn't room for another actor.
-extern fn wgf_stage3d_create() -> wgf_actor_t;
-
-/// Draws the stage into this frame, through its camera.
-///
-/// It draws, in order:
-/// - Its opaque models.
-/// - Its 3D shapes (wgf_shape3d.h).
-/// - Its see-through models, back to front. A model is see-through if it has a BLEND material,
-///   or a tint with alpha below 255.
-///
-/// All are depth tested against each other, and against the frame's 3D drawn before them. Each
-/// model is lit by the up to 8 lights that reach it most.
-///
-/// Outside a frame, or without a camera, it doesn't do anything.
-extern fn wgf_stage3d_draw(stage: wgf_actor_t);
-
-/// Draws the stage as wgf_stage3d_draw does, but through `camera` in place of its own.
-///
-/// The stage's own camera is left as it is. Use it for a second view of the same stage, such as
-/// a mirror or a minimap drawn into a render target (wgf_render_begin_target).
-///
-/// The frame's shadows are fit around one view: the first drawn on the screen, or else the
-/// first drawn. The stage's other views are shaded with those shadows where they reach.
-///
-/// Doesn't do anything if `camera` isn't a 3D camera, or outside a frame.
-extern fn wgf_stage3d_draw_with(stage: wgf_actor_t, camera: wgf_actor_t);
-
-/// Sets or gets the camera the stage is seen through (default: 0, none, so the stage isn't drawn).
-///
-/// It can be a 3D camera anywhere, on this stage or not. A camera that is destroyed leaves the
-/// stage without one.
-///
-/// set_camera returns false if `camera` isn't a 3D camera.
-extern fn wgf_stage3d_set_camera(stage: wgf_actor_t, camera: wgf_actor_t) -> bool;
-
-extern fn wgf_stage3d_get_camera(stage: wgf_actor_t) -> wgf_actor_t;
-
-/// Returns the actor on this stage named `name`, as wgf_stage2d_find does.
-///
-/// It looks the name up in an index, never by walking the tree.
-///
-/// Returns 0 if there isn't an actor with that name, if `stage` isn't a 3D stage, or if the name
-/// is shared (warned).
-extern fn wgf_stage3d_find(stage: wgf_actor_t, name: const char*) -> wgf_actor_t;
-
-/// Returns the nearest actor on this stage that a ray meets.
-///
-/// - pick casts the ray from the screen's point (x, y), in logical pixels (where the pointer
-///   is, wgf_mouse.h), through the stage's camera. It constructs the ray as
-///   wgf_camera3d_screen_to_origin and wgf_camera3d_screen_to_direction do.
-/// - pick_ray casts any ray, from its origin along its direction. The direction need not be a
-///   unit vector.
-///
-/// What can be hit:
-/// - A model, by its triangles as it is drawn now. Its box is tested first. A skinned model is
-///   tested in its pose this frame, without a box test first.
-/// - A glTF file's node, which is reported as its file's root (the model wgf_model_create
-///   created).
-/// - A 3D shape's cube or sphere.
-///
-/// An actor that isn't enabled isn't hit, and neither is any actor under it. An actor that
-/// isn't visible, or isn't pickable (wgf_actor_set_pickable), allows the ray through. Its
-/// children can still be hit. A MASK or BLEND part is hit wherever it is drawn at all,
-/// including its see-through texels.
-///
-/// The hit goes into `hit`, your array, as many values as fit in `hit_count`. Pass NULL and 0
-/// for none. The layout is wgf_collide3d.h's ray hit:
-/// - 0, 1, 2: the surface's normal there, a unit vector facing the ray.
-/// - 3: zero.
-/// - 4, 5, 6: the point, in the stage's space.
-/// - 7: how far along the ray, in lengths of its direction. For a point on the screen, it is in
-///   units from the camera's near plane.
-///
-/// All values are 0 after a miss.
-///
-/// Returns the actor hit. Returns 0 if:
-/// - The ray doesn't hit anything.
-/// - `stage` isn't a 3D stage.
-/// - The stage doesn't have a camera (pick only).
-/// - The direction is 0, or not finite (pick_ray only).
-///
-/// It works outside a frame, with the stage as it is placed now.
-extern fn wgf_stage3d_pick(stage: wgf_actor_t, x: f32, y: f32, hit: f32*, hit_count: i32) -> wgf_actor_t;
-
-extern fn wgf_stage3d_pick_ray(
-    stage: wgf_actor_t,
-    ox: f32,
-    oy: f32,
-    oz: f32,
-    dx: f32,
-    dy: f32,
-    dz: f32,
-    hit: f32*,
-    hit_count: i32
-) -> wgf_actor_t;
-
-/// Sets or gets the ambient light: light that reaches everything evenly, from no direction
-/// (default: none, an intensity of 0).
-///
-/// It is `color` times `intensity`. The intensity is clamped to 0 or more. Alpha is ignored.
-extern fn wgf_stage3d_set_ambient(stage: wgf_actor_t, color: wgf_color_t, intensity: f32) -> bool;
-
-extern fn wgf_stage3d_get_ambient_color(stage: wgf_actor_t) -> wgf_color_t;
-
-extern fn wgf_stage3d_get_ambient_intensity(stage: wgf_actor_t) -> f32;
-
-/// Sets or gets the stage's tone mapping, and its exposure in stops (EV) (default: NEUTRAL,
-/// 0).
-///
-/// An exposure of +1 doubles the brightness.
-///
-/// set_tonemap returns false if `tonemap` isn't a tone mapping.
-extern fn wgf_stage3d_set_tonemap(stage: wgf_actor_t, tonemap: wgf_stage3d_tonemap_t, exposure: f32) -> bool;
-
-extern fn wgf_stage3d_get_tonemap(stage: wgf_actor_t) -> wgf_stage3d_tonemap_t;
-
-extern fn wgf_stage3d_get_exposure(stage: wgf_actor_t) -> f32;
-
-/// Sets or gets an environment (wgf_environment.h) that lights the stage's PBR models (default:
-/// none).
-///
-/// It lights them as well as the stage's lights and ambient light. It provides soft light from all
-/// around, and reflections that are sharp or blurred by each surface's roughness, darkened by
-/// its occlusion.
-///
-/// - `intensity` scales it. 1 is as the image is. It is clamped to 0 or more.
-/// - `rotation` turns it about +y, in radians.
-/// - An `environment` of 0 removes it.
-///
-/// The stage retains a reference of its own. An environment that isn't READY doesn't light
-/// anything until it is.
-///
-/// set_environment returns false if `environment` isn't an environment.
-extern fn wgf_stage3d_set_environment(
-    stage: wgf_actor_t,
-    environment: wgf_environment_t,
-    intensity: f32,
-    rotation: f32
-) -> bool;
-
-extern fn wgf_stage3d_get_environment(stage: wgf_actor_t) -> wgf_environment_t;
-
-extern fn wgf_stage3d_get_environment_intensity(stage: wgf_actor_t) -> f32;
-
-extern fn wgf_stage3d_get_environment_rotation(stage: wgf_actor_t) -> f32;
-
-/// Sets or gets an environment drawn behind everything the stage draws, as a sky (default:
-/// none).
-///
-/// It is drawn before the stage's models, where the frame's 3D drawn before it isn't
-/// nearer. It is tone mapped as the stage is.
-///
-/// - If it is the same environment as the stage's, it uses the stage's environment intensity
-///   and rotation. Otherwise it is drawn at intensity 1, unturned.
-/// - `blur` runs from 0, sharp, to 1, fully blurred (clamped).
-/// - An `environment` of 0 removes it.
-///
-/// The stage retains a reference of its own. An environment that isn't READY doesn't draw anything
-/// until it is.
-///
-/// set_background returns false if `environment` isn't an environment.
-extern fn wgf_stage3d_set_background(stage: wgf_actor_t, environment: wgf_environment_t, blur: f32) -> bool;
-
-extern fn wgf_stage3d_get_background(stage: wgf_actor_t) -> wgf_environment_t;
-
-extern fn wgf_stage3d_get_background_blur(stage: wgf_actor_t) -> f32;
-
-/// Sets or gets whether the stage skips models the camera can't see (default: on).
-///
-/// Before a model is drawn, the box around it, as it is placed now, is tested against the
-/// camera's view. The box is grown a little against rounding. The test is far cheaper than
-/// drawing the model.
-///
-/// Turn it off to draw every model, for example when checking whether a model's bounds are
-/// right.
-extern fn wgf_stage3d_set_culling(stage: wgf_actor_t, culling: bool) -> bool;
-
-extern fn wgf_stage3d_is_culling(stage: wgf_actor_t) -> bool;
-
 // ---- wgf_text.h ----
 
 /// A text actor: a string drawn in a font.
 ///
-/// - On a 2D stage it is flat on the screen.
-/// - On a 3D stage it is a block in the world, facing as it is set (wgf_text_set_facing).
+/// - On a 2D layer it is flat on the screen.
+/// - On a 3D layer it is a block in the world, facing as it is set (wgf_text_set_facing).
 ///   It is depth tested, and sorted with the other see-through drawing.
 /// - Its actor's position is where its block of lines sits, by its alignment. The actor
 ///   turns and scales it like any other.
@@ -6950,11 +6951,11 @@ extern fn wgf_text_set_string(text: wgf_actor_t, string_: const char*) -> bool;
 
 extern fn wgf_text_get_string(text: wgf_actor_t) -> const char*;
 
-/// Sets or gets the text's font size: the height of its lines in stage units, before the
+/// Sets or gets the text's font size: the height of its lines in layer units, before the
 /// actor's scale.
 ///
 /// It is called a font size so it isn't taken for a sprite's size. A size of 0 or less (the
-/// default) is 16 on a 2D stage, and 1 on a 3D one. The getter returns the size it draws at.
+/// default) is 16 on a 2D layer, and 1 on a 3D one. The getter returns the size it draws at.
 ///
 /// The setter returns false for a handle that isn't text.
 extern fn wgf_text_set_font_size(text: wgf_actor_t, size: f32) -> bool;
@@ -6966,7 +6967,7 @@ extern fn wgf_text_set_color(text: wgf_actor_t, color: wgf_color_t) -> bool;
 
 extern fn wgf_text_get_color(text: wgf_actor_t) -> wgf_color_t;
 
-/// Sets or gets the width the text's lines wrap to, in stage units (default: 0).
+/// Sets or gets the width the text's lines wrap to, in layer units (default: 0).
 ///
 /// - Lines wrap at spaces and tabs to fit `width`.
 /// - A word wider than `width` occupies a line of its own.
@@ -7001,7 +7002,7 @@ extern fn wgf_text_get_letter_spacing(text: wgf_actor_t) -> f32;
 
 extern fn wgf_text_get_line_spacing(text: wgf_actor_t) -> f32;
 
-/// Sets or gets which way the text's block faces on a 3D stage, as a sprite's does
+/// Sets or gets which way the text's block faces on a 3D layer, as a sprite's does
 /// (wgf_sprite.h).
 ///
 /// It faces one of these:
@@ -7010,13 +7011,13 @@ extern fn wgf_text_get_line_spacing(text: wgf_actor_t) -> f32;
 /// - up, lying flat;
 /// - the way its actor is turned.
 ///
-/// Text on a 2D stage is flat on the screen whatever this specifies. The setter returns false if
+/// Text on a 2D layer is flat on the screen whatever this specifies. The setter returns false if
 /// `facing` isn't a facing.
 extern fn wgf_text_set_facing(text: wgf_actor_t, facing: wgf_sprite_facing_t) -> bool;
 
 extern fn wgf_text_get_facing(text: wgf_actor_t) -> wgf_sprite_facing_t;
 
-/// Sets or gets how far nearer the camera the text is drawn on a 3D stage, in stage units.
+/// Sets or gets how far nearer the camera the text is drawn on a 3D layer, in layer units.
 ///
 /// It works as a sprite's does (wgf_sprite_set_depth_offset). Use it for text over the sprite
 /// it labels, to keep the text in front at a distance.
@@ -7501,7 +7502,7 @@ extern fn wgf_tilemap_get_tile_terrain(map: wgf_tilemap_t, set: i32, gid: i32, p
 /// it is a layer actor (wgf_tilemap_layer.h) for each of the map's layers, in their order. Each
 /// layer actor is named for its layer, and shown or hidden and offset as in Tiled.
 ///
-/// The map draws on a 2D stage. Each layer is faded by its opacity.
+/// The map draws on a 2D layer. Each layer is faded by its opacity.
 ///
 /// A tile layer's cells are drawn as sprite batches' quads (wgf_sprite_batch.h) under it:
 /// - Each tile is flipped as the map specifies. Its bottom-left is on its cell's box's bottom-left.
@@ -7610,7 +7611,7 @@ extern fn wgf_tilemap_layer_paint_terrain(layer: wgf_actor_t, column: i32, row: 
 /// the layer (see wgf_tilemap_instantiate).
 ///
 /// Returns 0 for an object that isn't a tile, an `object` past the layer's objects, or a sprite
-/// that was destroyed. wgf_scene_spawn_objects destroys a sprite when it spawns a prefab in its
+/// that was destroyed. wgf_scene_file_spawn_objects destroys a sprite when it spawns a prefab in its
 /// place.
 extern fn wgf_tilemap_layer_get_object_actor(layer: wgf_actor_t, object: i32) -> wgf_actor_t;
 
@@ -8323,9 +8324,9 @@ extern fn wgf_behavior_get_name(actor: wgf_actor_t, behavior: i32) -> const char
 ///   doesn't have, or one that isn't a number.
 ///
 /// A value starting with '@' refers to another actor. The actor is found once, when the value
-/// is set, and again when all of a scene's actors are created. It is then stored, so
+/// is set, and again when all of a scene file's actors are created. It is then stored, so
 /// get_param_actor returns it without a search.
-/// - "@start_gate" is the one actor with that name on this actor's stage (wgf_stage2d_find).
+/// - "@start_gate" is the one actor with that name on this actor's layer (wgf_layer2d_find).
 /// - "@car/wheel_rl" is a path from that actor (wgf_actor_find).
 /// - "@./flame" is a path from this actor, and "@../gun" a path from its parent.
 ///
@@ -8430,14 +8431,14 @@ extern let WGF_COLLIDER_POLYGON_MAX: i32;
 /// Shapes:
 /// - A circle, which is a sphere: its z counts against another circle's. Its radius is scaled
 ///   by the larger of the actor's scale's x and y.
-/// - A rectangle, a convex polygon, or a segment, on a 2D stage's plane (x and y, with z
+/// - A rectangle, a convex polygon, or a segment, on a 2D layer's plane (x and y, with z
 ///   ignored). Each is scaled by the actor's scale and turned by its turn about z.
-/// - A box, for a 3D stage: centered, axis-aligned, and never turned, whatever the actor's
+/// - A box, for a 3D layer: centered, axis-aligned, and never turned, whatever the actor's
 ///   turn. It is scaled by the actor's scale, x, y, and z. It meets circles, as spheres, and
 ///   other boxes, but not the plane's shapes: a rectangle, a polygon, or a segment. Its
 ///   meetings are in the application once it calls wgf_collider_set_box, so an application
-///   without boxes doesn't link them. A scene's box key calls it, once the application has
-///   called wgf_scene_enable_arcade3d (wgf_scene.h).
+///   without boxes doesn't link them. A scene file's box key calls it, once the application has
+///   called wgf_scene_file_enable_arcade3d (wgf_scene_file.h).
 ///
 /// Each shape is about the actor's position moved by its offset. The offset is scaled and
 /// turned with the shape.
@@ -8537,7 +8538,7 @@ extern fn wgf_collider_get_overlaps(actor: wgf_actor_t, out: wgf_actor_t*, count
 /// overlap.
 ///
 /// get_push_3d returns the move with its z: a box's and a sphere's push in 3D. A pair on a 2D
-/// stage's plane, or two circles at the same z, has a z of 0, and its x and y are get_push's.
+/// layer's plane, or two circles at the same z, has a z of 0, and its x and y are get_push's.
 extern fn wgf_collider_get_push(actor: wgf_actor_t, other: wgf_actor_t) -> wgf_vec2_t;
 
 extern fn wgf_collider_get_push_3d(actor: wgf_actor_t, other: wgf_actor_t) -> wgf_vec3_t;
@@ -8545,7 +8546,7 @@ extern fn wgf_collider_get_push_3d(actor: wgf_actor_t, other: wgf_actor_t) -> wg
 /// Finds the colliders under `parent` that overlap a sphere, and returns how many.
 ///
 /// The sphere is `radius` about `x`, `y`, `z`, in the parent's space. A circle meets it as a
-/// sphere, and a box as a box. A rectangle, a polygon, or a segment, of a 2D stage's plane,
+/// sphere, and a box as a box. A rectangle, a polygon, or a segment, of a 2D layer's plane,
 /// meets it as a circle in x and y, its z ignored. The query sees the colliders as they are
 /// now, switched on, whose layer is in `mask`; their own masks don't count. Use it for an
 /// explosion's reach, or what is near a player, without a collider of its own.
@@ -8599,7 +8600,7 @@ extern fn wgf_collider_cast_ray(
 /// Components: the simulation's data on an actor, run each tick by libwgf's systems
 /// (wgf_world.h).
 ///
-/// Any actor of any kind can carry components, a 2D stage's UI actors and cameras included. libwgf
+/// Any actor of any kind can carry components, a 2D layer's UI actors and cameras included. libwgf
 /// has one kind of object, the actor, arranged like Godot's tree and given components like Unity's
 /// (https://github.com/whirlinggizmo/libwgf/blob/main/docs/SPEC.md):
 /// - What an actor draws is its kind: a shape, a sprite, a model.
@@ -8700,59 +8701,109 @@ extern fn wgf_motion_get_max_speed(actor: wgf_actor_t) -> f32;
 
 // ---- wgf_scene.h ----
 
-/// Enables loading scenes again in place, or reports whether it is enabled.
+/// Creates a scene: an actor at the top of its own tree, off the stack and switched off.
+/// Returns 0 when there isn't room for another actor.
+extern fn wgf_scene_create() -> wgf_actor_t;
+
+/// Adds, removes, or lists a scene's layers, drawn in the order added (at most 8).
 ///
-/// - It enables reload for every other kind too (wgf_asset_enable_reload), which scene reload
+/// - add_layer returns false for an actor that isn't a scene, one that isn't a layer, or a
+///   layer the scene already has.
+/// - remove_layer returns false for a layer the scene doesn't have.
+///
+/// A layer that is destroyed leaves its scene.
+extern fn wgf_scene_add_layer(scene: wgf_actor_t, layer: wgf_actor_t) -> bool;
+
+extern fn wgf_scene_remove_layer(scene: wgf_actor_t, layer: wgf_actor_t) -> bool;
+
+extern fn wgf_scene_get_layer_count(scene: wgf_actor_t) -> i32;
+
+extern fn wgf_scene_get_layer(scene: wgf_actor_t, index: i32) -> wgf_actor_t;
+
+/// Sets or gets whether a scene is opaque, and whether it is pausing.
+///
+/// - opaque: a scene under it isn't drawn (default: on). Turn it off for a pause menu over the
+///   game.
+/// - pausing: the scenes under it are paused (default: on). Turn it off for a HUD over play.
+///
+/// Returns false for an actor that isn't a scene.
+extern fn wgf_scene_set_opaque(scene: wgf_actor_t, opaque_: bool) -> bool;
+
+extern fn wgf_scene_is_opaque(scene: wgf_actor_t) -> bool;
+
+extern fn wgf_scene_set_pausing(scene: wgf_actor_t, pausing: bool) -> bool;
+
+extern fn wgf_scene_is_pausing(scene: wgf_actor_t) -> bool;
+
+/// Sets or gets what `scene` waits for before the stage changes to it: an asset task (a group of
+/// its files, made local), or 0 for none. Returns false for an actor that isn't a scene, or a
+/// handle that isn't a task.
+extern fn wgf_scene_set_assets(scene: wgf_actor_t, task: wgf_asset_task_t) -> bool;
+
+extern fn wgf_scene_get_assets(scene: wgf_actor_t) -> wgf_asset_task_t;
+
+/// Sets or gets whether a change to `scene` also waits for every load pending in your game
+/// (default: off): the textures and meshes created as it was built. Returns false for an actor
+/// that isn't a scene.
+extern fn wgf_scene_set_wait_loads(scene: wgf_actor_t, wait: bool) -> bool;
+
+extern fn wgf_scene_is_wait_loads(scene: wgf_actor_t) -> bool;
+
+// ---- wgf_scene_file.h ----
+
+/// Enables loading scene files again in place, or reports whether it is enabled.
+///
+/// - It enables reload for every other kind too (wgf_asset_enable_reload), which scene file reload
 ///   requires: an application that reloads only its other assets calls that alone.
 /// - The wgf tool's own builds call it; a game's export doesn't, and doesn't carry any of
-///   scene reload's code where the linker drops what isn't called (the web).
-/// - Call it before the scenes' actors are created: what a scene creates is recorded from then on.
+///   scene file reload's code where the linker drops what isn't called (the web).
+/// - Call it before the scene files' actors are created: what a scene file creates is recorded from then on.
 /// - Without it, a scene's file saved isn't loaded again in place: the application loads it again
 ///   itself, or starts over.
 ///
 /// Returns true.
-extern fn wgf_scene_enable_reload() -> bool;
+extern fn wgf_scene_file_enable_reload() -> bool;
 
-extern fn wgf_scene_is_reload_enabled() -> bool;
+extern fn wgf_scene_file_is_reload_enabled() -> bool;
 
-/// Enables a scene's arcade bodies, or reports whether they are enabled. wgf_scene_enable_arcade2d
-/// enables its `arcade2d` lines (wgf_arcade2d.h). wgf_scene_enable_arcade3d enables its `arcade3d`
+/// Enables a scene file's arcade bodies, or reports whether they are enabled. wgf_scene_file_enable_arcade2d
+/// enables its `arcade2d` lines (wgf_arcade2d.h). wgf_scene_file_enable_arcade3d enables its `arcade3d`
 /// lines (wgf_arcade3d.h) and a collider's `box` (wgf_collider.h), the 3D body's solids.
 ///
-/// - Call it before the scenes' actors are created.
+/// - Call it before the scene files' actors are created.
 /// - Without it, each of those lines and every collider's box is skipped, with one error logged:
 ///   the actor doesn't receive the body, and a collider keeps the shape it had.
-/// - An application that loads scenes without calling one doesn't carry that arcade body's system,
+/// - An application that loads scene files without calling one doesn't carry that arcade body's system,
 ///   or box colliders' meetings, where the linker drops what isn't called (the web).
 /// - Each stays enabled until the application exits.
 ///
 /// Returns true.
-extern fn wgf_scene_enable_arcade2d() -> bool;
+extern fn wgf_scene_file_enable_arcade2d() -> bool;
 
-extern fn wgf_scene_is_arcade2d_enabled() -> bool;
+extern fn wgf_scene_file_is_arcade2d_enabled() -> bool;
 
-extern fn wgf_scene_enable_arcade3d() -> bool;
+extern fn wgf_scene_file_enable_arcade3d() -> bool;
 
-extern fn wgf_scene_is_arcade3d_enabled() -> bool;
+extern fn wgf_scene_file_is_arcade3d_enabled() -> bool;
 
-/// Creates the scene at `path`, and starts loading it. The same path again returns the same
-/// scene, with one more reference. Returns 0 only when there isn't room for another scene.
-extern fn wgf_scene_create(path: const char*) -> wgf_scene_t;
+/// Creates the scene file at `path`, and starts loading it. The same path again returns the same
+/// scene file, with one more reference. Returns 0 only when there isn't room for another scene.
+extern fn wgf_scene_file_create(path: const char*) -> wgf_scene_file_t;
 
-/// Makes the scene's top actors' trees, in file order, under `parent` (0 for none).
+/// Makes the scene file's top actors' trees, in file order, under `parent` (0 for none).
 ///
 /// Each actor is created as the file specifies, and each behavior's CREATED is raised. Returns the
-/// number of top actors created. Returns 0 for a scene that isn't READY, or a `parent` that isn't
+/// number of top actors created. Returns 0 for a scene file that isn't READY, or a `parent` that isn't
 /// an actor (0 is allowed).
-extern fn wgf_scene_instantiate(scene: wgf_scene_t, parent: wgf_actor_t) -> i32;
+extern fn wgf_scene_file_instantiate(scene_file: wgf_scene_file_t, parent: wgf_actor_t) -> i32;
 
-/// Returns the prefab `name` of a READY scene, to spawn. It returns the same handle on each call.
+/// Returns the prefab `name` of a READY scene file, to spawn. It returns the same handle on each call.
 ///
-/// Returns 0 for a scene that isn't READY, or a prefab it doesn't have. A released scene's
+/// Returns 0 for a scene file that isn't READY, or a prefab it doesn't have. A released scene file's
 /// prefabs are released with it, and their handles go stale.
-extern fn wgf_scene_find_prefab(scene: wgf_scene_t, name: const char*) -> wgf_prefab_t;
+extern fn wgf_scene_file_find_prefab(scene_file: wgf_scene_file_t, name: const char*) -> wgf_prefab_t;
 
-/// Returns what the file contains, once the scene is READY.
+/// Returns what the file contains, once the scene file is READY.
 ///
 /// - get_actor_count returns the number of top actors in the file: those without a parent
 ///   there, whatever they are. It is not how many actors are simulated now
@@ -8760,26 +8811,26 @@ extern fn wgf_scene_find_prefab(scene: wgf_scene_t, name: const char*) -> wgf_pr
 /// - get_prefab_count returns the number of prefabs.
 /// - get_prefab_name returns each prefab's name in file order, or "" past the end.
 ///
-/// They return 0 and "" until the scene is READY.
-extern fn wgf_scene_get_actor_count(scene: wgf_scene_t) -> i32;
+/// They return 0 and "" until the scene file is READY.
+extern fn wgf_scene_file_get_actor_count(scene_file: wgf_scene_file_t) -> i32;
 
-extern fn wgf_scene_get_prefab_count(scene: wgf_scene_t) -> i32;
+extern fn wgf_scene_file_get_prefab_count(scene_file: wgf_scene_file_t) -> i32;
 
-extern fn wgf_scene_get_prefab_name(scene: wgf_scene_t, index: i32) -> const char*;
+extern fn wgf_scene_file_get_prefab_name(scene_file: wgf_scene_file_t, index: i32) -> const char*;
 
-extern fn wgf_scene_has_prefab(scene: wgf_scene_t, name: const char*) -> bool;
+extern fn wgf_scene_file_has_prefab(scene_file: wgf_scene_file_t, name: const char*) -> bool;
 
 /// Makes one tree of the prefab under `parent` (0 for none), and returns its top actor.
 ///
 /// Each actor is created as the file specifies, each behavior's CREATED is raised, and the tree's
-/// references are found. Returns 0 for a prefab that isn't one (or whose scene is gone), or a
+/// references are found. Returns 0 for a prefab that isn't one (or whose scene file is gone), or a
 /// `parent` that isn't an actor.
 extern fn wgf_prefab_spawn(prefab: wgf_prefab_t, parent: wgf_actor_t) -> wgf_actor_t;
 
 /// Makes one tree of the prefab, as wgf_prefab_spawn does, with its top actor placed and turned.
 ///
 /// - The top actor is placed at `x`, `y`, `z` in `parent`'s space.
-/// - It is turned `angle` radians about its stage's up axis: y on a 3D stage, z otherwise.
+/// - It is turned `angle` radians about its layer's up axis: y on a 3D layer, z otherwise.
 /// - Its other angles and its scale are the prefab's.
 ///
 /// The actor is then snapped, so it is drawn there from its first frame. Whatever it bursts as
@@ -8795,7 +8846,7 @@ extern fn wgf_prefab_spawn_at(
 
 /// Makes actors from a placed Tiled map's object layer (wgf_tilemap_layer.h).
 ///
-/// For each object whose class (wgf_tilemap_get_object_class) names one of the scene's
+/// For each object whose class (wgf_tilemap_get_object_class) names one of the scene file's
 /// prefabs, that prefab is spawned under the layer (see wgf_prefab_spawn_at):
 /// - It is placed at the object's middle (wgf_tilemap_get_object_middle). That is a point
 ///   object's point, a polygon's or polyline's place, or a tile object's tile as drawn.
@@ -8807,57 +8858,53 @@ extern fn wgf_prefab_spawn_at(
 ///   on its top actor (wgf_tilemap_get_property). A value starting with '@' is a reference
 ///   (wgf_behavior.h). This happens before the binding receives their CREATED.
 ///
-/// Objects without a class, or a class the scene doesn't have a prefab of, are left for your
+/// Objects without a class, or a class the scene file doesn't have a prefab of, are left for your
 /// game to read.
 ///
-/// Returns the number spawned. Returns 0 for a scene that isn't READY, or an actor that isn't
+/// Returns the number spawned. Returns 0 for a scene file that isn't READY, or an actor that isn't
 /// a placed object layer.
-extern fn wgf_scene_spawn_objects(scene: wgf_scene_t, layer: wgf_actor_t) -> i32;
+extern fn wgf_scene_file_spawn_objects(scene_file: wgf_scene_file_t, layer: wgf_actor_t) -> i32;
 
-// ---- wgf_screen.h ----
+// ---- wgf_stage.h ----
 
-/// Screens and scene flow: a game as a stack of screens, such as a title, play, a pause menu,
-/// and game over. There isn't a callback.
-///
-/// A screen is an actor, and your game's behaviors for it go on it. Its stages, 2D and 3D, are
-/// added to it in the order they draw. Stages are always roots: they belong to the screen
-/// without being its children. Every other actor of the screen hangs under its stages.
+/// The stage: the one stack of scenes (wgf_scene.h) a game is shown as, and the change from one
+/// to the next. There isn't a callback, and there is one stage.
 ///
 /// The stack:
-/// - push places a screen on top.
-/// - pop removes the top screen.
-/// - replace swaps the top screen for another.
+/// - push places a scene on top.
+/// - pop removes the top scene.
+/// - replace swaps the top scene for another.
 ///
-/// The top screen runs. The screens under it run or pause:
-/// - A screen under one that pauses (the default) is paused, with its stages
+/// The top scene runs. The scenes under it run or pause:
+/// - A scene under one that pauses (the default) is paused, with its layers
 ///   (wgf_actor_set_paused: drawn, but stopped).
-/// - A screen under one that doesn't pause, such as a HUD laid over play, runs on.
-/// - What a paused screen's stages contain waits with them: their actors' motion, behaviors, and
-///   tweens. A number's tween (wgf_tween_create) doesn't belong to a stage, and runs on.
-/// - A screen off the stack is switched off and paused, with its stages (wgf_actor_set_enabled:
+/// - A scene under one that doesn't pause, such as a HUD laid over play, runs on.
+/// - What a paused scene's layers contain waits with them: their actors' motion, behaviors, and
+///   tweens. A number's tween (wgf_tween_create) doesn't belong to a layer, and runs on.
+/// - A scene off the stack is switched off and paused, with its layers (wgf_actor_set_enabled:
 ///   not drawn, and nothing under them moving). It is retained for your game to push again or
 ///   destroy.
 ///
-/// wgf_screen_draw draws what is shown. It draws from the bottom up, each screen's stages in
-/// their order, but not a screen under an opaque one (the default). It then draws the
+/// wgf_stage_draw draws what is shown. It draws from the bottom up, each scene's layers in
+/// their order, but not a scene under an opaque one (the default). It then draws the
 /// transition's cover.
 ///
 /// A change runs through the transition that is set (none to start, so changes happen at once).
 /// - It covers the frame over half its seconds, applies the change at the middle, and uncovers
 ///   over the other half. Each half runs on the ease.
-/// - A screen can wait for assets: a group (set_assets, wgf_asset.h), or every load pending
-///   (set_wait_loads: the textures and meshes created as it was built). The change to it happens
-///   only once they have settled.
-/// - Meanwhile the stack remains covered. The loading screen (set_loading_screen) is drawn over
+/// - A scene can wait for assets: a group (wgf_scene_set_assets), or every load pending
+///   (wgf_scene_set_wait_loads: the textures and meshes created as it was built). The change to
+///   it happens only once they have settled.
+/// - Meanwhile the stack remains covered. The loading scene (set_loading_scene) is drawn over
 ///   the cover, and its progress can be read.
 /// - While a change runs, another change is refused (false).
 ///
 /// Each change is reported as world events (wgf_world.h):
-/// - SCREEN_ENTER for the screen that comes to the top.
-/// - SCREEN_EXIT for the one that leaves the top: pushed under, popped, or replaced.
+/// - SCENE_ENTER for the scene that comes to the top.
+/// - SCENE_EXIT for the one that leaves the top: pushed under, popped, or replaced.
 ///
-/// Each event carries the other screen (0 for none) as its second value. A binding's behaviors
-/// on a screen hear them.
+/// Each event carries the other scene (0 for none) as its second value. A binding's behaviors
+/// on a scene hear them.
 extern wgf_transition_t;
 extern let WGF_TRANSITION_NONE: wgf_transition_t;
 extern let WGF_TRANSITION_FADE: wgf_transition_t;
@@ -8868,68 +8915,34 @@ extern let WGF_TRANSITION_SLIDE_DOWN: wgf_transition_t;
 extern let WGF_TRANSITION_WIPE: wgf_transition_t;
 extern let WGF_TRANSITION_IRIS: wgf_transition_t;
 
-/// Creates a screen: an actor at the top of its own tree, off the stack and switched off.
-/// Returns 0 when there isn't room for another actor.
-extern fn wgf_screen_create() -> wgf_actor_t;
-
-/// Adds, removes, or lists a screen's stages, drawn in the order added (at most 8).
-///
-/// - add_stage returns false for an actor that isn't a screen, one that isn't a stage, or a
-///   stage the screen already has.
-/// - remove_stage returns false for a stage the screen doesn't have.
-///
-/// A stage that is destroyed leaves its screen.
-extern fn wgf_screen_add_stage(screen: wgf_actor_t, stage: wgf_actor_t) -> bool;
-
-extern fn wgf_screen_remove_stage(screen: wgf_actor_t, stage: wgf_actor_t) -> bool;
-
-extern fn wgf_screen_get_stage_count(screen: wgf_actor_t) -> i32;
-
-extern fn wgf_screen_get_stage(screen: wgf_actor_t, index: i32) -> wgf_actor_t;
-
 /// Changes the stack, through the transition.
 ///
-/// - push returns false for an actor that isn't a screen, or one already on the stack.
-/// - pop returns false without a screen, or with the bottom screen alone.
-/// - replace returns false as push does, or without a screen to replace.
+/// - push_scene returns false for an actor that isn't a scene, or one already on the stack.
+/// - pop_scene returns false without a scene, or with the bottom scene alone.
+/// - replace_scene returns false as push_scene does, or without a scene to replace.
 ///
 /// All of them return false while a change runs.
-extern fn wgf_screen_push(screen: wgf_actor_t) -> bool;
+extern fn wgf_stage_push_scene(scene: wgf_actor_t) -> bool;
 
-extern fn wgf_screen_pop() -> bool;
+extern fn wgf_stage_pop_scene() -> bool;
 
-extern fn wgf_screen_replace(screen: wgf_actor_t) -> bool;
+extern fn wgf_stage_replace_scene(scene: wgf_actor_t) -> bool;
 
-/// Returns the stack's screens.
+/// Returns the stack's scenes.
 ///
-/// - get_top returns the top screen, or 0 with none.
-/// - get_count returns how many are on the stack.
-/// - get returns the one `index` up from the bottom, or 0 for an index off the stack.
+/// - get_top_scene returns the top scene, or 0 with none.
+/// - get_scene_count returns how many are on the stack.
+/// - get_scene returns the one `index` up from the bottom, or 0 for an index off the stack.
 ///
 /// Each is as of the last change made. A change still running isn't counted yet.
-extern fn wgf_screen_get_top() -> wgf_actor_t;
+extern fn wgf_stage_get_top_scene() -> wgf_actor_t;
 
-extern fn wgf_screen_get_count() -> i32;
+extern fn wgf_stage_get_scene_count() -> i32;
 
-extern fn wgf_screen_get(index: i32) -> wgf_actor_t;
+extern fn wgf_stage_get_scene(index: i32) -> wgf_actor_t;
 
-/// Sets or gets whether a screen is opaque, and whether it is pausing.
-///
-/// - opaque: a screen under it isn't drawn (default: on). Turn it off for a pause menu over the
-///   game.
-/// - pausing: the screens under it are paused (default: on). Turn it off for a HUD over play.
-///
-/// Returns false for an actor that isn't a screen.
-extern fn wgf_screen_set_opaque(screen: wgf_actor_t, opaque_: bool) -> bool;
-
-extern fn wgf_screen_is_opaque(screen: wgf_actor_t) -> bool;
-
-extern fn wgf_screen_set_pausing(screen: wgf_actor_t, pausing: bool) -> bool;
-
-extern fn wgf_screen_is_pausing(screen: wgf_actor_t) -> bool;
-
-/// Draws what is shown, into this frame: each shown screen's stages, then the cover.
-extern fn wgf_screen_draw();
+/// Draws what is shown, into this frame: each shown scene's layers, then the cover.
+extern fn wgf_stage_draw();
 
 /// Sets or gets the transition the changes run through.
 ///
@@ -8938,19 +8951,19 @@ extern fn wgf_screen_draw();
 /// - Each half's ease (default: linear).
 ///
 /// Returns false for a kind that isn't one, or seconds that aren't finite.
-extern fn wgf_screen_set_transition(kind: wgf_transition_t, seconds: f32) -> bool;
+extern fn wgf_stage_set_transition(kind: wgf_transition_t, seconds: f32) -> bool;
 
-extern fn wgf_screen_get_transition() -> wgf_transition_t;
+extern fn wgf_stage_get_transition() -> wgf_transition_t;
 
-extern fn wgf_screen_get_transition_seconds() -> f32;
+extern fn wgf_stage_get_transition_seconds() -> f32;
 
-extern fn wgf_screen_set_transition_color(color: wgf_color_t);
+extern fn wgf_stage_set_transition_color(color: wgf_color_t);
 
-extern fn wgf_screen_get_transition_color() -> wgf_color_t;
+extern fn wgf_stage_get_transition_color() -> wgf_color_t;
 
-extern fn wgf_screen_set_transition_ease(ease: wgf_easing_t) -> bool;
+extern fn wgf_stage_set_transition_ease(ease: wgf_easing_t) -> bool;
 
-extern fn wgf_screen_get_transition_ease() -> wgf_easing_t;
+extern fn wgf_stage_get_transition_ease() -> wgf_easing_t;
 
 /// Returns whether a change is running, and how far it has come.
 ///
@@ -8959,34 +8972,21 @@ extern fn wgf_screen_get_transition_ease() -> wgf_easing_t;
 /// - 0.5 to 1: uncovering.
 ///
 /// The progress is 0 without a change running.
-extern fn wgf_screen_is_changing() -> bool;
+extern fn wgf_stage_is_changing() -> bool;
 
-extern fn wgf_screen_get_change_progress() -> f32;
+extern fn wgf_stage_get_change_progress() -> f32;
 
-/// Sets or gets what `screen` waits for before it is changed to: an asset task (a group of its
-/// files, made local), or 0 for none. Returns false for an actor that isn't a screen, or a
-/// handle that isn't a task.
-extern fn wgf_screen_set_assets(screen: wgf_actor_t, task: wgf_asset_task_t) -> bool;
-
-extern fn wgf_screen_get_assets(screen: wgf_actor_t) -> wgf_asset_task_t;
-
-/// Sets or gets whether a change to `screen` also waits for every load pending in your game
-/// (default: off). Returns false for an actor that isn't a screen.
-extern fn wgf_screen_set_wait_loads(screen: wgf_actor_t, wait: bool) -> bool;
-
-extern fn wgf_screen_is_wait_loads(screen: wgf_actor_t) -> bool;
-
-/// Sets or gets the loading screen, drawn over the cover while a change waits on loads (0 for
+/// Sets or gets the loading scene, drawn over the cover while a change waits on loads (0 for
 /// none). get_load_progress returns how far the loads have come, 0 to 1.
 ///
 /// - With assets to wait for, it is their progress.
 /// - Otherwise it is the share of the loads pending when the wait began that have settled.
 /// - It is 1 with nothing waiting.
-extern fn wgf_screen_set_loading_screen(screen: wgf_actor_t) -> bool;
+extern fn wgf_stage_set_loading_scene(scene: wgf_actor_t) -> bool;
 
-extern fn wgf_screen_get_loading_screen() -> wgf_actor_t;
+extern fn wgf_stage_get_loading_scene() -> wgf_actor_t;
 
-extern fn wgf_screen_get_load_progress() -> f32;
+extern fn wgf_stage_get_load_progress() -> f32;
 
 // ---- wgf_tween.h ----
 
@@ -9112,9 +9112,9 @@ extern fn wgf_tween_is_suspendable(tween: wgf_tween_t) -> bool;
 ///   CONTACT_BEGIN    two solid bodies beginning to touch (wgf_body3d.h, wgf_body2d.h),
 ///                    reported to each: the actor, the other, and the other's body layer
 ///   CONTACT_END      two solid bodies ceasing to touch, as CONTACT_BEGIN
-///   SCREEN_ENTER     a screen coming to the top of the stack (wgf_screen.h): the screen,
+///   SCENE_ENTER     a scene coming to the top of the stage's stack (wgf_stage.h): the scene,
 ///                    the one it covers or replaced (0 for none)
-///   SCREEN_EXIT      a screen leaving the top: the screen, the one now there (0 for none)
+///   SCENE_EXIT      a scene leaving the top: the scene, the one now there (0 for none)
 ///   JOINT_BREAK      a 2D joint pulled past its break force (wgf_joint2d.h): its actor, its
 ///                    target (0 for the world), 0
 ///
@@ -9134,8 +9134,8 @@ extern let WGF_WORLD_EVENT_TRIGGER_ENTER: wgf_world_event_t;
 extern let WGF_WORLD_EVENT_TRIGGER_EXIT: wgf_world_event_t;
 extern let WGF_WORLD_EVENT_CONTACT_BEGIN: wgf_world_event_t;
 extern let WGF_WORLD_EVENT_CONTACT_END: wgf_world_event_t;
-extern let WGF_WORLD_EVENT_SCREEN_ENTER: wgf_world_event_t;
-extern let WGF_WORLD_EVENT_SCREEN_EXIT: wgf_world_event_t;
+extern let WGF_WORLD_EVENT_SCENE_ENTER: wgf_world_event_t;
+extern let WGF_WORLD_EVENT_SCENE_EXIT: wgf_world_event_t;
 extern let WGF_WORLD_EVENT_JOINT_BREAK: wgf_world_event_t;
 
 /// Returns how many events wait, or pops the oldest off the queue.
@@ -9148,8 +9148,8 @@ extern fn wgf_world_get_event_count() -> i32;
 extern fn wgf_world_pop_events(out: i32*, count: i32) -> i32;
 
 /// Returns how many actors have a component or a behavior: the simulated ones. An actor without
-/// either, such as a text or a sprite that only draws, isn't counted. For the actors a scene
-/// file contains, see wgf_scene_get_actor_count.
+/// either, such as a text or a sprite that only draws, isn't counted. For the actors a scene file
+/// file contains, see wgf_scene_file_get_actor_count.
 extern fn wgf_actor_get_count() -> i32;
 
 /// Destroys every actor with a component or a behavior, with every actor under it, oldest
@@ -9165,12 +9165,12 @@ extern fn wgf_world_set_listener(actor: wgf_actor_t) -> bool;
 
 extern fn wgf_world_get_listener() -> wgf_actor_t;
 
-/// Returns the simulated actors as a scene's text, in wgf_scene.h's format.
+/// Returns the simulated actors as a scene file's text, in wgf_scene_file.h's format.
 ///
 /// - Each top actor is written, oldest first, as an `actor` block. A top actor has a component
 ///   or a behavior, and its parent doesn't have any.
 /// - Each block contains the actor's kind, its transform, its components, its behaviors, and the
-///   actors under it, as they are now. Loading the text as a scene and instantiating it creates
+///   actors under it, as they are now. Loading the text as a scene file and instantiating it creates
 ///   the same actors again.
 /// - An actor under a glTF file's model is written with the file's root, as its `model path=`
 ///   block.
@@ -9198,7 +9198,7 @@ extern let WGF_BODY2D_POINTS_MAX: i32;
 ///
 /// Friction, bounce, rolling resistance, damping, and the gravity scale take effect at once, and the body's motion
 /// is preserved. Its other settings take effect at the next tick, when the world's body is
-/// created again from them, at rest. Set them together, before the first tick, as a scene does.
+/// created again from them, at rest. Set them together, before the first tick, as a scene file does.
 ///
 /// The actor's transform is the body's: its position's x and y, and its rotation about z.
 /// - Each tick, the actor is set to where the world moved a dynamic body, or a kinematic body or a
@@ -9206,10 +9206,10 @@ extern let WGF_BODY2D_POINTS_MAX: i32;
 /// - A transform your game sets places the body there. A static or dynamic body jumps there. A
 ///   kinematic body, or a sensor, is moved there over the tick, pushing the bodies it meets, and
 ///   then moves by its velocity again. A move too fast for the world ends with a jump.
-/// - A parent's move doesn't move the body. Its place is its own in the stage.
+/// - A parent's move doesn't move the body. Its place is its own in the layer.
 ///
-/// A shape's size isn't scaled with its actor. The body's place is in its 2D stage's space, and
-/// the actor may be anywhere in the stage's tree.
+/// A shape's size isn't scaled with its actor. The body's place is in its 2D layer's space, and
+/// the actor may be anywhere in the layer's tree.
 ///
 /// The calls return false (or 0) for an actor without a body.
 extern wgf_body2d_type_t;
@@ -9255,7 +9255,7 @@ extern fn wgf_body2d_get_size(actor: wgf_actor_t) -> wgf_vec2_t;
 ///
 /// A chain is one-sided, for ground and terrain: listed left to right, its top is solid, and a
 /// body passes up through it from below. A loop is solid from outside, its points listed
-/// clockwise as the stage shows them (y down). Neither has mass, so each is for a static or
+/// clockwise as the layer shows them (y down). Neither has mass, so each is for a static or
 /// kinematic body.
 ///
 /// The setter also returns false for an odd `count`, too few or too many points, or a number
@@ -9343,7 +9343,7 @@ extern fn wgf_body2d_set_mask(actor: wgf_actor_t, mask: i32) -> bool;
 
 extern fn wgf_body2d_get_mask(actor: wgf_actor_t) -> i32;
 
-/// Sets or gets the body's velocity and spin, in its stage's space, or gives it a push.
+/// Sets or gets the body's velocity and spin, in its layer's space, or gives it a push.
 ///
 /// - The velocity is in units a second.
 /// - The spin is in radians a second, positive turning as wgf_actor_set_rotation's z does.
@@ -9562,7 +9562,7 @@ extern fn wgf_joint2d_get_translation(actor: wgf_actor_t) -> f32;
 
 // ---- wgf_physics2d.h ----
 
-/// Sets or gets how many of a stage's units are a meter (default: 1). A game in pixels sets
+/// Sets or gets how many of a layer's units are a meter (default: 1). A game in pixels sets
 /// its own, such as 32 or 64, so that a crate of 32 pixels is a crate of a meter to Box2D.
 ///
 /// It is set before physics starts. The setter returns false once physics has started, and for
@@ -9579,18 +9579,18 @@ extern fn wgf_physics2d_set_gravity(x: f32, y: f32) -> bool;
 
 extern fn wgf_physics2d_get_gravity() -> wgf_vec2_t;
 
-/// Draws the shape of every body on `stage` outlined in `color`, as a debug view.
+/// Draws the shape of every body on `layer` outlined in `color`, as a debug view.
 ///
 /// - A sensor is outlined at half the color's alpha.
-/// - It draws through the stage's camera, as the stage draws (wgf_stage2d.h), so call it after
-///   drawing the stage, in the same frame.
+/// - It draws through the layer's camera, as the layer draws (wgf_layer2d.h), so call it after
+///   drawing the layer, in the same frame.
 /// - It doesn't draw anything outside a frame, or before physics starts.
-extern fn wgf_physics2d_draw_bodies(stage: wgf_actor_t, color: wgf_color_t);
+extern fn wgf_physics2d_draw_bodies(layer: wgf_actor_t, color: wgf_color_t);
 
 /// Casts a ray or a circle through the world, and returns what it hits.
 ///
 /// The queries in this header see the bodies as they are now (as of their last tick), in their
-/// 2D stage's space. Each meets the bodies whose layer is in `mask` (wgf_body2d_set_layer), and
+/// 2D layer's space. Each meets the bodies whose layer is in `mask` (wgf_body2d_set_layer), and
 /// never a sensor. Each starts physics.
 ///
 /// - The ray starts at `x`, `y` and goes along `dx`, `dy` for `distance`. The direction may
@@ -9675,7 +9675,7 @@ extern fn wgf_physics2d_overlap_box(
 /// Friction, bounce, and damping take effect at once, and the body's motion is preserved. A car's
 /// drag on grass can be set as it goes. Its other settings take effect at the next tick, when
 /// the world's body is created again from them, at rest. Set them together, before the first
-/// tick, as a scene does.
+/// tick, as a scene file does.
 ///
 /// The actor's transform is the body's:
 /// - Each tick, the actor is set to where the world moved a dynamic body, or a kinematic body or a
@@ -9683,13 +9683,13 @@ extern fn wgf_physics2d_overlap_box(
 /// - A transform your game sets places the body there. A static or dynamic body jumps there. A
 ///   kinematic body, or a sensor, is moved there over the tick, pushing the bodies it meets, and
 ///   then moves by its velocity again. A move too fast for the world ends with a jump.
-/// - A parent's move doesn't move the body. Its place is its own in the stage.
+/// - A parent's move doesn't move the body. Its place is its own in the layer.
 ///
 /// A box's, sphere's, or capsule's size isn't scaled with its actor. A convex or mesh shape is
 /// read from the models at and under the actor, as they are drawn. That includes the actor's
 /// own scale and each model's place under it.
 ///
-/// The body's place is in its 3D stage's space, and the actor may be anywhere in the stage's
+/// The body's place is in its 3D layer's space, and the actor may be anywhere in the layer's
 /// tree.
 ///
 /// The calls return false (or 0) for an actor without a body.
@@ -9783,7 +9783,7 @@ extern fn wgf_body3d_set_mask(actor: wgf_actor_t, mask: i32) -> bool;
 
 extern fn wgf_body3d_get_mask(actor: wgf_actor_t) -> i32;
 
-/// Sets or gets the body's velocity and spin, in its stage's space, or gives it a push.
+/// Sets or gets the body's velocity and spin, in its layer's space, or gives it a push.
 ///
 /// - The velocity is in units a second.
 /// - The spin is in radians a second about each axis.
@@ -9854,7 +9854,7 @@ extern fn wgf_body3d_get_max_slope(actor: wgf_actor_t) -> f32;
 ///
 /// Characters are linked on purpose. This call links them, so a game without characters doesn't
 /// carry any of their code (about 42 KB). A game enables them with "characters" in wgf.json's
-/// features. Without it, a character type is refused (logged), in a scene too. Call it any time
+/// features. Without it, a character type is refused (logged), in a scene file too. Call it any time
 /// before the first character.
 extern fn wgf_physics3d_enable_characters() -> bool;
 
@@ -9865,7 +9865,7 @@ extern fn wgf_physics3d_is_characters_enabled() -> bool;
 ///
 /// Vehicles are linked on purpose. This call links them, so a game with physics but without a
 /// car doesn't carry any of their code (about 46 KB). A game enables them with "vehicles" in
-/// wgf.json's features. Without it, a vehicle component is refused (logged), in a scene too.
+/// wgf.json's features. Without it, a vehicle component is refused (logged), in a scene file too.
 /// Call it any time before the first vehicle.
 extern fn wgf_physics3d_enable_vehicles() -> bool;
 
@@ -9889,7 +9889,7 @@ extern fn wgf_physics3d_draw_bodies(color: wgf_color_t);
 /// Casts a ray or a sphere through the world, and returns what it hits.
 ///
 /// The queries in this header see the bodies as they are now (as of their last tick), in their
-/// 3D stage's space. Each meets the bodies whose layer is in `mask` (wgf_body3d_set_layer), and
+/// 3D layer's space. Each meets the bodies whose layer is in `mask` (wgf_body3d_set_layer), and
 /// never a sensor. Each starts physics.
 ///
 /// - The ray starts at `x`, `y`, `z` and goes along `dx`, `dy`, `dz` for `distance`. The
@@ -11395,7 +11395,7 @@ extern fn wgf_loop_get_time_scale() -> f32;
 /// - Voices hold where they are, and one played while suspended waits to start. Each still
 ///   reads PLAYING.
 /// - What is set not suspendable runs on: an actor and everything under it
-///   (wgf_actor_set_suspendable: a pause menu's stage), a number's tween (its fade), a voice
+///   (wgf_actor_set_suspendable: a pause menu's layer), a number's tween (its fade), a voice
 ///   (its music), and a sound's plays (its clicks). Ticks still count for them: their
 ///   components' systems, tweens, and behaviors tick.
 ///
@@ -11408,8 +11408,8 @@ extern fn wgf_loop_get_time_scale() -> f32;
 /// game picks up where it stopped.
 ///
 /// Narrower calls stop less: wgf_loop_set_time_scale slows or stops ticks alone (slow
-/// motion), wgf_actor_set_paused stops one tree (a level under a dialog, as wgf_screen.h's
-/// screens do), and wgf_audio_set_paused silences every voice.
+/// motion), wgf_actor_set_paused stops one tree (a level under a dialog, as the stage
+/// does a scene under its top one: wgf_stage.h), and wgf_audio_set_paused silences every voice.
 extern fn wgf_loop_set_suspended(suspended: bool);
 
 extern fn wgf_loop_is_suspended() -> bool;
