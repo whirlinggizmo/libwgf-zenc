@@ -10,8 +10,10 @@ anything that could clash:
     kind is refused by zc where another goes, and a literal 0 is accepted for "none";
     wgf_handle_t (any handle) and wgf_color_t as plain aliases. Each is a typedef the C
     compiler accepts again, being the same;
-  - a struct (the math values) as `extern struct`, opaque to zc: its fields are checked by
-    the C compiler;
+  - a struct (the math values) as a struct with its fields, marked `@crepr` with its C name:
+    its fields are known to zc, and only `typedef <name> <name>;` is emitted, a repeat of the
+    header's typedef, which C11 accepts. Its fields are the header's, in its order; a wrong
+    name fails the C compiler, a wrong type wouldn't, so they are generated, never written;
   - a callback's type (wgf_app_callback_t) as an alias of a function pointer, `fn*(...)`: zc
     checks what is passed for it, and the typedef emitted is the header's, which C accepts
     again;
@@ -114,8 +116,10 @@ def write(api, mark):
             out.append(f'opaque alias {name} = u32;\n')
         else:
             out.append(f'alias {name} = {alias_target(target, api, name)};\n')
-    for name in api.structs:
-        out.append(f'extern struct {name};\n')
+    for name, struct in api.structs.items():  # the math values: fields known to zc
+        fields = ' '.join(f"{param_name(f['name'])}: {zen_type(f['type'], api, name)}"
+                          + (f"[{f['count']}]" if f.get('count') else '') + ';' for f in struct['fields'])
+        out.append(f'@crepr("{name}")\nstruct {name} {{ {fields} }}\n')
     by_header = {}
     for name, enum in api.enums.items():
         by_header.setdefault(enum.header, []).append(('enum', enum.place, name))

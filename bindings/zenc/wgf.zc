@@ -124,11 +124,16 @@ opaque alias wgf_tween_t = u32;
 opaque alias wgf_document_t = u32;
 opaque alias wgf_element_t = u32;
 alias wgf_app_callback_t = fn*(void*);
-extern struct wgf_vec2_t;
-extern struct wgf_vec3_t;
-extern struct wgf_quat_t;
-extern struct wgf_mat4_t;
-extern struct wgf_vec4_t;
+@crepr("wgf_vec2_t")
+struct wgf_vec2_t { x: f32; y: f32; }
+@crepr("wgf_vec3_t")
+struct wgf_vec3_t { x: f32; y: f32; z: f32; }
+@crepr("wgf_quat_t")
+struct wgf_quat_t { x: f32; y: f32; z: f32; w: f32; }
+@crepr("wgf_mat4_t")
+struct wgf_mat4_t { m: f32[16]; }
+@crepr("wgf_vec4_t")
+struct wgf_vec4_t { x: f32; y: f32; z: f32; w: f32; }
 
 // ---- wgf_collide2d.h ----
 
