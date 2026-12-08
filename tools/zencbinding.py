@@ -12,8 +12,11 @@ anything that could clash:
     compiler accepts again, being the same;
   - a struct (the math values) as `extern struct`, opaque to zc: its fields are checked by
     the C compiler;
-  - an enum's or a callback's type as a bare `extern`, and each enum value, and each
-    #define of a number or a color, as a typed `extern let`, which don't emit anything;
+  - a callback's type (wgf_app_callback_t) as an alias of a function pointer, `fn*(...)`: zc
+    checks what is passed for it, and the typedef emitted is the header's, which C accepts
+    again;
+  - an enum's type as a bare `extern`, and each enum value, and each #define of a number or
+    a color, as a typed `extern let`, which don't emit anything;
   - each exported call as `extern fn`, its doc comment above it, its types as the header
     spells them. The prototype zc emits is checked by the C compiler against the header's,
     so a type mapped wrong by the generator fails the build;
@@ -83,6 +86,18 @@ def alias_target(spelling, api, where):
     raise ZencError(f"{where}: C typedef target `{spelling}` doesn't have a Zen-C type")
 
 
+def fn_pointer(spelling, api, where):
+    """Returns a C function pointer type, `R (*)(P, ...)`, as Zen-C's `fn*(P, ...) -> R`
+    (`fn*`, a C function pointer; `fn` alone is a closure)."""
+    head, _, rest = spelling.partition('(*)')
+    if not rest.startswith('(') or not rest.endswith(')'):
+        raise ZencError(f"{where}: C type `{spelling}` isn't a function pointer zc is given")
+    inner = rest[1:-1].strip()
+    params = [] if inner in ('', 'void') else [zen_type(p, api, where) for p in inner.split(',')]
+    returns = zen_type(head, api, where)
+    return f"fn*({', '.join(params)})" + ('' if returns == 'void' else f' -> {returns}')
+
+
 def write(api, mark):
     """Returns bindings/zenc/wgf.zc's text."""
     out = [f'// {mark}\n',
@@ -93,8 +108,8 @@ def write(api, mark):
         out.append(f'include <{Path(header).name}>\n')
     out.append('\n// Types: each kind of handle a type of its own, 0 for none; the math values and enums C\'s.\n')
     for name, (target, header) in api.typedefs.items():
-        if '(' in target:  # a function pointer (wgf_app_callback_t): C's own, named for zc
-            out.append(f'extern {name};\n')
+        if '(' in target:  # a function pointer (wgf_app_callback_t): checked by zc
+            out.append(f'alias {name} = {fn_pointer(target, api, name)};\n')
         elif target == 'wgf_handle_t':  # a kind of handle: its own type to zc, 0 for none
             out.append(f'opaque alias {name} = u32;\n')
         else:

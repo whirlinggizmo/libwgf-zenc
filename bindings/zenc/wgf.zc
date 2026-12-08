@@ -123,7 +123,7 @@ opaque alias wgf_prefab_t = u32;
 opaque alias wgf_tween_t = u32;
 opaque alias wgf_document_t = u32;
 opaque alias wgf_element_t = u32;
-extern wgf_app_callback_t;
+alias wgf_app_callback_t = fn*(void*);
 extern struct wgf_vec2_t;
 extern struct wgf_vec3_t;
 extern struct wgf_quat_t;
