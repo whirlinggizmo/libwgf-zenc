@@ -4,7 +4,7 @@
 #   wgf_zenc_app(<name> SOURCES <main.zc> [DEPENDS <.zc>...] [ASSETS <dir>] [ZC_FLAGS <flag>...]
 #                [ANDROID_ID <id>] [ANDROID_LABEL <text>] [ANDROID_ORIENTATION any|landscape|portrait]
 #                [ANDROID_VERSION_CODE <n>] [ANDROID_VERSION_NAME <text>]
-#                [ANDROID_KEYSTORE <path> ANDROID_KEY_ALIAS <alias>])
+#                [ANDROID_KEYSTORE <path> ANDROID_KEY_ALIAS <alias>] [ANDROID_HTTP allow|refuse])
 #   wgf_zenc_reload_host(<name> HOST <host.zc> MODULE <module.zc> [ZC_FLAGS <flag>...])
 #
 # - wgf_zenc_app: each .zc source is transpiled to C by zc, with this repo's binding on its
@@ -78,7 +78,7 @@ endfunction()
 
 function(wgf_zenc_app name)
     set(wgf_app_options ASSETS ANDROID_ID ANDROID_LABEL ANDROID_ORIENTATION ANDROID_VERSION_CODE
-        ANDROID_VERSION_NAME ANDROID_KEYSTORE ANDROID_KEY_ALIAS)
+        ANDROID_VERSION_NAME ANDROID_KEYSTORE ANDROID_KEY_ALIAS ANDROID_HTTP)
     cmake_parse_arguments(PARSE_ARGV 1 arg "" "${wgf_app_options}"
                           "SOURCES;DEPENDS;ZC_FLAGS")
     if(NOT arg_SOURCES)
