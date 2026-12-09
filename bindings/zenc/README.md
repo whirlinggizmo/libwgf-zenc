@@ -45,7 +45,7 @@ A headless variant (`lib/linux-x64/debug-headless`) requires only `-lstdc++ -lpt
 
 ## What zc checks, and what the C compiler does
 
-The binding requires the zc of [zenc-hotreload](https://github.com/robknopf/zenc-hotreload) at tag `hotreload-v0.5.2-rc3-5` or later: a zc older than `-rc3-2` refuses `0` as a handle. Every libwgf call, type, and constant is declared to zc by the binding, so one kind of handle for another, a wrong number of arguments, another enum's value, and a string or a struct where a number goes are refused by `zc check` at their `.zc` line (`tools/check.py` runs it):
+The binding requires the zc of [zenc-hotreload](https://github.com/robknopf/zenc-hotreload) at tag `hotreload-v0.5.2-1` or later: an earlier zc refuses `0` as a handle, or lacks `zc transpile --depfile`, which the CMake uses. Every libwgf call, type, and constant is declared to zc by the binding, so one kind of handle for another, a wrong number of arguments, another enum's value, and a string or a struct where a number goes are refused by `zc check` at their `.zc` line (`tools/check.py` runs it):
 
 ```
 error: Type validation failed. Expected 'wgf_actor_t', but got 'wgf_texture_t'

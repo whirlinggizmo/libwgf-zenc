@@ -8,7 +8,7 @@ include("${WGF_ZENC}/cmake/wgf_zenc.cmake")
 
 # main.zc imports app.zc, so main.zc is transpiled again when app.zc changes. On Android,
 # build-android/@NAME@.apk is built too, restricted to landscape, as the 800 by 600 design is.
-wgf_zenc_app(@NAME@ SOURCES src/main.zc DEPENDS src/app.zc ASSETS assets ANDROID_ORIENTATION landscape)
+wgf_zenc_app(@NAME@ SOURCES src/main.zc ASSETS assets ANDROID_ORIENTATION landscape)
 
 # @NAME@-hotreload: src/app.zc hot reloaded by src/main-hotreload.zc, with zc's std/reload.zc
 # (its HOT_RELOAD.md). Desktop x86-64 Linux.

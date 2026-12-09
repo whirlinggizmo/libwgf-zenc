@@ -1,7 +1,7 @@
 # wgf_zenc.cmake: Zen C applications on libwgf, built with CMake against a libwgf (WGF_HOME).
 #
 #   include("<libwgf-zenc>/cmake/wgf_zenc.cmake")
-#   wgf_zenc_app(<name> SOURCES <main.zc> [DEPENDS <.zc>...] [ASSETS <dir>] [ZC_FLAGS <flag>...]
+#   wgf_zenc_app(<name> SOURCES <main.zc> [ASSETS <dir>] [ZC_FLAGS <flag>...]
 #                [ANDROID_ID <id>] [ANDROID_LABEL <text>] [ANDROID_ORIENTATION any|landscape|portrait]
 #                [ANDROID_VERSION_CODE <n>] [ANDROID_VERSION_NAME <text>]
 #                [ANDROID_KEYSTORE <path> ANDROID_KEY_ALIAS <alias>] [ANDROID_HTTP allow|refuse])
@@ -12,13 +12,12 @@
 #   The C is built by libwgf's wgf_app() (WGF_HOME/cmake/wgf_app.cmake), which provides its system
 #   libraries, the web's flags and page, and the assets copied beside the application. On Android
 #   it also provides the APK, <build>/<name>.apk, with a <name>_start target that installs and
-#   starts it (the ANDROID_ options are wgf_app's). DEPENDS: the .zc files a source imports, so
-#   the source is transpiled again when one of them changes.
+#   starts it (the ANDROID_ options are wgf_app's). A source is transpiled again when it, a file
+#   it imports (wgf.zc among them), or zc changes: zc lists the files it read (--depfile).
 # - wgf_zenc_reload_host: a desktop application whose MODULE is hot reloaded by its HOST while it
 #   runs (zc's std/reload.zc). It is built by zc_reload_host, from the ZcReload.cmake installed
 #   with zc, with all of libwgf linked in and exported for the module to call. The host is
-#   transpiled by zc at every build, so an edit to what it imports (wgf.zc) is built (zc of
-#   zenc-hotreload -rc3-5 or later). x86-64 Linux (and Windows with an msvcrt MinGW-w64 gcc,
+#   transpiled again when a file it imports (wgf.zc among them) changes, as a source is. x86-64 Linux (and Windows with an msvcrt MinGW-w64 gcc,
 #   MSYS2's MINGW64, which isn't tested here yet).
 #
 # Settings:
@@ -58,31 +57,32 @@ set(WGF_ZENC_BINDING "${WGF_ZENC_ROOT}/bindings/zenc")
 set(WGF_ZENC_C_WARNINGS -Wno-parentheses -Wno-unused-value -Wno-unused-variable -Wno-unused-parameter
     -Wno-unused-function -Wno-unused-but-set-variable -Wno-sign-compare -Wno-missing-field-initializers)
 
-# Transpiles one .zc source to C at build time, into <out>.
+# Transpiles one .zc source to C at build time, into <out>: again when the source, a file it
+# imports, or zc changes, as zc lists the files it read (--depfile, <out>.d). CMP0116: the list's
+# paths are read as zc wrote them.
 function(wgf_zenc_transpile source out)
-    cmake_parse_arguments(PARSE_ARGV 2 arg "" "" "DEPENDS;ZC_FLAGS")
+    cmake_parse_arguments(PARSE_ARGV 2 arg "" "" "ZC_FLAGS")
     get_filename_component(path "${source}" ABSOLUTE)
-    set(deps)
-    foreach(d IN LISTS arg_DEPENDS)
-        get_filename_component(d "${d}" ABSOLUTE)
-        list(APPEND deps "${d}")
-    endforeach()
     get_filename_component(dir "${out}" DIRECTORY)
+    cmake_policy(PUSH)
+    cmake_policy(SET CMP0116 NEW)
     add_custom_command(OUTPUT "${out}"
                        COMMAND "${CMAKE_COMMAND}" -E make_directory "${dir}"
                        COMMAND "${wgf_zenc_zc}" transpile -q -I "${WGF_INCLUDE}" -I "${WGF_ZENC_BINDING}"
-                               ${arg_ZC_FLAGS} "${path}" -o "${out}"
-                       DEPENDS "${path}" ${deps} "${WGF_ZENC_BINDING}/wgf.zc"
+                               ${arg_ZC_FLAGS} "${path}" -o "${out}" --depfile "${out}.d"
+                       DEPENDS "${path}" "${wgf_zenc_zc}"
+                       DEPFILE "${out}.d"
                        WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}"
                        COMMENT "zc: ${source}"
                        VERBATIM)
+    cmake_policy(POP)
 endfunction()
 
 function(wgf_zenc_app name)
     set(wgf_app_options ASSETS ANDROID_ID ANDROID_LABEL ANDROID_ORIENTATION ANDROID_VERSION_CODE
         ANDROID_VERSION_NAME ANDROID_KEYSTORE ANDROID_KEY_ALIAS ANDROID_HTTP)
     cmake_parse_arguments(PARSE_ARGV 1 arg "" "${wgf_app_options}"
-                          "SOURCES;DEPENDS;ZC_FLAGS")
+                          "SOURCES;ZC_FLAGS")
     if(NOT arg_SOURCES)
         message(FATAL_ERROR "wgf_zenc_app(${name}): SOURCES is required")
     endif()
@@ -91,7 +91,7 @@ function(wgf_zenc_app name)
         if(source MATCHES "\\.zc$")
             get_filename_component(stem "${source}" NAME_WE)
             set(c "${CMAKE_CURRENT_BINARY_DIR}/zc/${name}/${stem}.c")
-            wgf_zenc_transpile("${source}" "${c}" DEPENDS ${arg_DEPENDS} ZC_FLAGS ${arg_ZC_FLAGS})
+            wgf_zenc_transpile("${source}" "${c}" ZC_FLAGS ${arg_ZC_FLAGS})
             if(NOT MSVC)
                 set_source_files_properties("${c}" PROPERTIES COMPILE_OPTIONS "${WGF_ZENC_C_WARNINGS}")
             endif()

@@ -24,10 +24,9 @@ cmake_minimum_required(VERSION 3.21)
 project(asteroids LANGUAGES C)
 include("${CMAKE_CURRENT_SOURCE_DIR}/../../cmake/wgf_zenc.cmake")
 
-file(GLOB game_sources CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/src/game/*.zc")
 # `--cc tcc` only keeps the C clear of what tcc doesn't support (__auto_type). That C is accepted
 # by every compiler.
-wgf_zenc_app(asteroids SOURCES src/main_release.zc DEPENDS ${game_sources} ASSETS assets ZC_FLAGS --cc tcc
+wgf_zenc_app(asteroids SOURCES src/main_release.zc ASSETS assets ZC_FLAGS --cc tcc
               ANDROID_ID org.libwgf.zenc.asteroids ANDROID_LABEL "Asteroids (Zen C)" ANDROID_ORIENTATION landscape)
 if(EMSCRIPTEN)
     target_link_options(asteroids PRIVATE -sSTACK_SIZE=524288)
