@@ -40,7 +40,7 @@ ZC_CHECKED = ('bindings/zenc/test/main.zc', 'templates/zen-c/src/main.zc',
               'templates/zen-c/src/main-hotreload.zc', 'examples/asteroids/src/main_release.zc',
               'examples/asteroids/src/main_dev.zc', 'examples/ui-pinned/src/main.zc',
               'examples/gfx-model/src/main.zc', 'examples/ecs-scene-from-file/src/main.zc',
-              'examples/ecs-scenes/src/main.zc')
+              'examples/ecs-scenes/src/main.zc', 'examples/ui-pause/src/main.zc')
 
 
 def report(what, ok, output=''):

@@ -25,6 +25,7 @@ ROOT_ZENC = Path(__file__).resolve().parents[1] / 'bindings' / 'zenc'  # where l
 # same, relative to bindings/zenc/. A worked line without one here shows no example.
 EXAMPLES = {name: f'../../examples/{name}/src/main.zc'
             for name in ('ui-pinned', 'gfx-model', 'ecs-scene-from-file', 'ecs-scenes')}
+EXAMPLES['ui-widgets'] = '../../examples/ui-pause/src/main.zc'  # the pause menu: ours, not a port of the gallery
 
 PREAMBLE = """\
 # libwgf, in Zen C
@@ -85,7 +86,8 @@ line ([the binding's README](README.md)).
 - **An autopilot** (a run checked without watching it): `wgf_app_enable_autopilot()` before \
 `wgf_app_run` links libwgf's runner, and `LIBWGF_AUTOPILOT=<file> ./build/<name>` flies the file (a \
 headless build: `-DWGF_HEADLESS=ON`), expecting on what the application publishes with `wgf_probe_set_value`. \
-Asteroids' [playthrough](../../examples/asteroids/autopilot/playthrough.autopilot) is one.
+The template's `src/main.zc` enables it natively, and its `autopilot/smoke.autopilot` is one; \
+[ui-pause's](../../examples/ui-pause/autopilot/pause.autopilot) another.
 - **Hot reload:** `cmake -B build -DHOT_RELOAD=ON`; `src/app.zc` is reloaded when saved, its globals \
 retained (the template's README, "Hot reload").
 - **Examples in Zen C:** [Asteroids](../../examples/asteroids) (a whole game: 2D, scene files, sounds, \
@@ -93,7 +95,8 @@ touch controls, hot reload), [the template's app.zc](../../templates/zen-c/src/a
 examples for its worked lines, ported: [ui-pinned](../../examples/ui-pinned/src/main.zc) (UI over actors, \
 skinned), [gfx-model](../../examples/gfx-model/src/main.zc) (a glTF model's parts), \
 [ecs-scene-from-file](../../examples/ecs-scene-from-file/src/main.zc) (scenes as files), and \
-[ecs-scenes](../../examples/ecs-scenes/src/main.zc) (the stage and its transitions).
+[ecs-scenes](../../examples/ecs-scenes/src/main.zc) (the stage and its transitions); and one of its \
+own, [ui-pause](../../examples/ui-pause/src/main.zc) (a pause menu, a health bar over a 2D actor, an autopilot).
 """
 
 
@@ -161,7 +164,7 @@ def write(api_json, wgf_zc, guides=None):
         ours = EXAMPLES.get(entry['example'])
         if ours and not (ROOT_ZENC / ours).resolve().is_file():
             raise LlmsError(f'EXAMPLES names {ours}, which isn\'t there')
-        shown = f' Example: [{entry["example"]}]({ours}).' if ours else ''
+        shown = f' Example: [{ours.split("/")[3]}]({ours}).' if ours else ''
         out.append(f'- **{entry["task"]}**: {how}.{shown}')
     headers = api_json['headers']
     for group in index['groups']:

@@ -1,0 +1,104 @@
+// A pause menu, and a health bar over a 2D actor. A ship bounces around the screen, moved by
+// the ecs (its motion, inside its bounds), with a health bar kept over it: its point on the
+// screen is wgf_layer2d_world_to_screen's, where the UI is placed (wgf_ui_set_position), and a
+// bar's size is the style's (WGF_UI_VALUE_BAR_WIDTH and BAR_HEIGHT), not its box's. Escape
+// pauses it: the loop is suspended (wgf_loop_set_suspended: the ticks stop, so the ecs does,
+// while the frames still draw), and a modal shows Resume and Quit over the screen, dimmed
+// (wgf_ui_begin_modal). Escape again, or Resume, resumes it (wgf_ui_is_modal_cancelled). Keys
+// reach the game whatever the UI has (its capture is advisory), so the game's own Escape is read
+// only while it plays, and not while the UI has the keyboard (wgf_input_is_keyboard_captured: a
+// button with the focus): one press isn't taken twice. Quit is
+// offered only where quitting means anything (wgf_app_can_quit). The probe "paused" is what
+// its autopilot (autopilot/pause.autopilot) expects on.
+//
+// For libwgf's worked line "A pause menu", in Zen C.
+
+include <stdlib.h>
+import "wgf.zc";
+
+def W = 800;
+def H = 600;
+
+let world: wgf_actor_t = 0;
+let ship: wgf_actor_t = 0;
+let paused: bool = false;
+let health: f32 = 0.75;
+
+fn set_paused(p: bool) {
+    paused = p;
+    wgf_loop_set_suspended(p); // the ticks stop, and with them the ecs; the frames go on
+    wgf_probe_set_value("paused", p ? 1.0 : 0.0);
+}
+
+fn init(_user: void*) {
+    let outline: float[8] = [18.0, 0.0, -12.0, -10.0, -6.0, 0.0, -12.0, 10.0];
+    wgf_render_set_clear_color(wgf_color_make(12, 14, 22, 255));
+    world = wgf_layer2d_create();
+    ship = wgf_shape2d_create();
+    wgf_shape2d_set_polygon(ship, outline, 8);
+    wgf_shape2d_set_outline(ship, 2.0);
+    wgf_shape2d_set_color(ship, WGF_COLOR_SKYBLUE);
+    wgf_actor_set_parent(ship, world);
+    wgf_actor_set_position(ship, 400.0, 300.0, 0.0);
+    wgf_actor_add_component(ship, WGF_COMPONENT_MOTION); // moved and turned each tick
+    wgf_motion_set_velocity(ship, 140.0, 90.0, 0.0);
+    wgf_motion_set_spin(ship, 0.0, 0.0, 1.2);
+    wgf_actor_add_component(ship, WGF_COMPONENT_BOUNDS); // kept on the screen, bouncing
+    wgf_bounds_set_rect(ship, 40.0, 60.0, (f32)W - 80.0, (f32)H - 100.0);
+    wgf_bounds_set_mode(ship, WGF_BOUNDS_MODE_BOUNCE);
+
+    wgf_ui_set_style_value(WGF_UI_VALUE_BAR_WIDTH, 48.0); // every bar's size, until changed
+    wgf_ui_set_style_value(WGF_UI_VALUE_BAR_HEIGHT, 6.0);
+    set_paused(false);
+}
+
+// The health bar, its bottom middle 24 units over the ship, wherever the layer shows it.
+fn health_bar() {
+    let at: wgf_vec3_t = wgf_actor_get_world_position(ship);
+    let screen: wgf_vec2_t = wgf_layer2d_world_to_screen(world, at.x, at.y - 24.0);
+    wgf_ui_begin_box("health", WGF_UI_DIRECTION_COLUMN);
+    wgf_ui_set_position(screen.x, screen.y, WGF_UI_ALIGN_CENTER, WGF_UI_ALIGN_END);
+    wgf_ui_progress(health);
+    wgf_ui_end_box();
+}
+
+// The pause menu: a modal over the screen, given while paused.
+fn pause_menu() {
+    if !wgf_ui_begin_modal("pause") { return; }
+    wgf_ui_set_align(WGF_UI_ALIGN_CENTER, WGF_UI_ALIGN_CENTER);
+    wgf_ui_label("Paused", 32.0);
+    let resume: bool = wgf_ui_button("resume", "Resume");
+    let quit: bool = wgf_app_can_quit() && wgf_ui_button("quit", "Quit");
+    let cancelled: bool = wgf_ui_is_modal_cancelled(); // Escape again, or a pad's east button
+    wgf_ui_end_modal();
+    if resume || cancelled { set_paused(false); }
+    if quit { wgf_app_quit(); }
+}
+
+fn frame(_user: void*) {
+    // the game's own key: not while paused (the modal's), nor while the UI has the keyboard
+    if !paused && !wgf_input_is_keyboard_captured() && wgf_keyboard_is_pressed(WGF_KEY_ESCAPE) {
+        set_paused(true);
+    }
+    wgf_layer2d_draw(world);
+    if wgf_ui_begin() {
+        health_bar();
+        if paused { pause_menu(); }
+        wgf_ui_end();
+    }
+    wgf_draw_text(0, "Escape: the pause menu", 12.0, 12.0, 20.0, WGF_COLOR_WHITE);
+}
+
+fn main() -> i32 {
+    wgf_window_set_title("libwgf: ui-pause");
+    wgf_presentation_set(WGF_PRESENTATION_MODE_FIT, W, H); // the design, fitted to the window
+    // a native build is flown by the autopilot file LIBWGF_AUTOPILOT names; a web or Android
+    // build doesn't call it, so it doesn't carry the runner
+    raw {
+#if !defined(__EMSCRIPTEN__) && !defined(__ANDROID__)
+        if (getenv("LIBWGF_AUTOPILOT") != NULL) wgf_app_enable_autopilot();
+#endif
+    }
+    wgf_app_run(init, NULL, frame, NULL, NULL);
+    return 0;
+}

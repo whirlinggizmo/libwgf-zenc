@@ -16,7 +16,8 @@ from Zen C, in a repo of its own (libwgf doesn't know of it).
   (from Rob's Zen C notes, with its history); and libwgf's examples for the index's worked
   lines, ported to Zen C: `ui-pinned` (UI over actors, skinned), `gfx-model` (a glTF model's
   parts), `ecs-scene-from-file` (scenes as files), `ecs-scenes` (the stage and its
-  transitions). Each is built as the template is: `cmake -B build && cmake --build build` in
+  transitions); and `ui-pause` (a pause menu and a health bar over a 2D actor, with an
+  autopilot). Each is built as the template is: `cmake -B build && cmake --build build` in
   its folder.
 - **The generator** (`tools/gen_binding.py`, with `tools/zencbinding.py` and
   `tools/zencllms.py`): writes `wgf.zc`, and `llms.txt` from it, from `bindings/zenc/libwgf-api.json`, a copy of the `libwgf-api.json` at the top of the

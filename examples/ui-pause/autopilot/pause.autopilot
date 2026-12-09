@@ -1,0 +1,11 @@
+wgf-autopilot 1
+# ui-pause, flown: Escape pauses it, Escape again resumes it, and Escape pauses it again.
+#   LIBWGF_AUTOPILOT=autopilot/pause.autopilot ./build/ui-pause
+at 10 expect paused == 0
+at 20 key tap escape
+at 21 expect paused == 1
+at 40 key tap escape
+at 41 expect paused == 0
+at 60 key tap escape
+at 61 expect paused == 1
+at 80 end

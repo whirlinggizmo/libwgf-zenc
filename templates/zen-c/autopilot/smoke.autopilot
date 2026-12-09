@@ -1,0 +1,7 @@
+wgf-autopilot 1
+# @NAME@'s smoke run: frames are drawn, and Space reverses the ship's spin (the probes src/app.zc
+# publishes). Flown headless: LIBWGF_AUTOPILOT=autopilot/smoke.autopilot ./build-headless/@NAME@
+at 10 expect frames > 5
+at 20 key tap space
+at 21 expect flips == 1
+at 60 end

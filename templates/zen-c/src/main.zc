@@ -1,6 +1,7 @@
 // @NAME@, an application on libwgf in Zen C: its app is src/app.zc (hot reloaded by
 // src/main-hotreload.zc).
 
+include <stdlib.h>
 import "wgf.zc";
 import "app.zc";
 
@@ -15,6 +16,13 @@ fn frame(_user: void*) {
 fn main() -> i32 {
     wgf_window_set_title("@NAME@");
     wgf_presentation_set(WGF_PRESENTATION_MODE_FIT, 800, 600); // the design, fitted to the window or the page
+    // a native build is flown by the autopilot file LIBWGF_AUTOPILOT names (autopilot/); a web or
+    // Android build doesn't call it, so it doesn't carry the runner
+    raw {
+#if !defined(__EMSCRIPTEN__) && !defined(__ANDROID__)
+        if (getenv("LIBWGF_AUTOPILOT") != NULL) wgf_app_enable_autopilot();
+#endif
+    }
     wgf_app_run(init, NULL, frame, NULL, NULL);
     return 0;
 }
