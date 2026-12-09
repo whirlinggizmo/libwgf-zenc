@@ -64,15 +64,16 @@ literal `0` to a C handle, on which the binding relies.
 [robknopf/zenc-hotreload](https://github.com/robknopf/zenc-hotreload), the community edition
 with both, is required instead:
 
-- **Tag `hotreload-v0.5.2-rc3-4` or later**, for the binding and the template alike (a zc older
-  than `-rc3-2` refuses `0` as a handle). Its `main` is the latest, and the community edition
+- **Tag `hotreload-v0.5.2-rc3-5` or later**, for the binding and the template alike (a zc older
+  than `-rc3-2` refuses `0` as a handle; before `-rc3-5`, a hot reload host isn't transpiled
+  again when what it imports changes). Its `main` is the latest, and the community edition
   is merged into it as it moves.
 
 It is built and installed with the same `PREFIX` on both steps, so that zc's share directory
 (`std/`, and `ZcReload.cmake` in `$PREFIX/share/zenc/cmake`) is found:
 
 ```
-git clone -b hotreload-v0.5.2-rc3-4 https://github.com/robknopf/zenc-hotreload.git && cd zenc-hotreload
+git clone -b hotreload-v0.5.2-rc3-5 https://github.com/robknopf/zenc-hotreload.git && cd zenc-hotreload
 make -j8 PREFIX=$HOME/.local
 make install PREFIX=$HOME/.local
 ```

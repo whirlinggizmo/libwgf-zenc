@@ -5,7 +5,7 @@
 #                [ANDROID_ID <id>] [ANDROID_LABEL <text>] [ANDROID_ORIENTATION any|landscape|portrait]
 #                [ANDROID_VERSION_CODE <n>] [ANDROID_VERSION_NAME <text>]
 #                [ANDROID_KEYSTORE <path> ANDROID_KEY_ALIAS <alias>] [ANDROID_HTTP allow|refuse])
-#   wgf_zenc_reload_host(<name> HOST <host.zc> MODULE <module.zc> [DEPENDS <.zc>...] [ZC_FLAGS <flag>...])
+#   wgf_zenc_reload_host(<name> HOST <host.zc> MODULE <module.zc> [ZC_FLAGS <flag>...])
 #
 # - wgf_zenc_app: each .zc source is transpiled to C by zc, with this repo's binding on its
 #   import path (`import "wgf.zc";`) and libwgf's headers (WGF_HOME/include) on its include path.
@@ -17,9 +17,9 @@
 # - wgf_zenc_reload_host: a desktop application whose MODULE is hot reloaded by its HOST while it
 #   runs (zc's std/reload.zc). It is built by zc_reload_host, from the ZcReload.cmake installed
 #   with zc, with all of libwgf linked in and exported for the module to call. The host is
-#   transpiled again when the binding (wgf.zc) or one of DEPENDS changes, which zc_reload_host
-#   doesn't track (it tracks the host alone). x86-64 Linux (and
-#   Windows with an msvcrt MinGW-w64 gcc, MSYS2's MINGW64, which isn't tested here yet).
+#   transpiled by zc at every build, so an edit to what it imports (wgf.zc) is built (zc of
+#   zenc-hotreload -rc3-5 or later). x86-64 Linux (and Windows with an msvcrt MinGW-w64 gcc,
+#   MSYS2's MINGW64, which isn't tested here yet).
 #
 # Settings:
 #   WGF_HOME      (an environment variable) the libwgf to build against: an unpacked release of
@@ -110,7 +110,7 @@ function(wgf_zenc_app name)
 endfunction()
 
 function(wgf_zenc_reload_host name)
-    cmake_parse_arguments(PARSE_ARGV 1 arg "" "HOST;MODULE" "DEPENDS;ZC_FLAGS")
+    cmake_parse_arguments(PARSE_ARGV 1 arg "" "HOST;MODULE" "ZC_FLAGS")
     if(EMSCRIPTEN OR ANDROID)
         message(FATAL_ERROR "wgf_zenc_reload_host(${name}): hot reload is for the desktop, not the web or Android")
     endif()
@@ -123,15 +123,6 @@ function(wgf_zenc_reload_host name)
     include("${ZENC_CMAKE_DIR}/ZcReload.cmake")
     zc_reload_host(${name} HOST "${arg_HOST}" MODULE "${arg_MODULE}" ZC "${wgf_zenc_zc}"
                    ZC_FLAGS -I "${WGF_INCLUDE}" -I "${WGF_ZENC_BINDING}" ${arg_ZC_FLAGS})
-    # the host's C is transpiled again when what it imports changes: the binding, and DEPENDS
-    # (zc_reload_host's own rule depends on the host and its paths header alone)
-    get_filename_component(host_stem "${arg_HOST}" NAME_WE)
-    set(deps "${WGF_ZENC_BINDING}/wgf.zc")
-    foreach(d IN LISTS arg_DEPENDS)
-        get_filename_component(d "${d}" ABSOLUTE)
-        list(APPEND deps "${d}")
-    endforeach()
-    add_custom_command(OUTPUT "${CMAKE_CURRENT_BINARY_DIR}/zc_reload/${name}/${host_stem}.c" APPEND DEPENDS ${deps})
     wgf_link_libwgf(${name})
     # All of libwgf is linked into the host, for the module to call (the module doesn't link any
     # of it). It is a link option, so it precedes the objects: the archive added after them by
