@@ -7,6 +7,7 @@ import "std/io.zc";
 import "../wgf.zc";
 
 let failures: i32 = 0;
+let flags_set: bool = false;
 
 fn expect(ok: bool, what: const char*) {
     if !ok {
@@ -29,6 +30,9 @@ fn frame(_user: void*) {
     expect(wgf_sprite_get_alpha_mode(sprite) == WGF_ALPHA_MODE_ADD, "get_alpha_mode");
     expect(wgf_sprite_set_tint(sprite, WGF_COLOR_RED), "set_tint: a color constant");
     expect(wgf_sprite_get_tint(sprite) == WGF_COLOR_RED, "get_tint");
+    expect(flags_set, "set_flags: flags combined with |, before the window opens");
+    expect((WGF_WINDOW_FLAG_MSAA | WGF_WINDOW_FLAG_LOW_DPI) == 10 && WGF_ASSET_ENSURE_FORCE_FETCH == 1,
+           "flags: u32s, combined with |");
     wgf_log_info("zenc binding: a log macro, %d", 1);
     wgf_actor_destroy(layer, WGF_ACTOR_DESTROY_CHILDREN);
     expect(wgf_actor_get_kind(sprite) == WGF_ACTOR_KIND_NONE, "destroyed with its layer");
@@ -41,6 +45,7 @@ fn frame(_user: void*) {
 }
 
 fn main() -> i32 {
+    flags_set = wgf_window_set_flags(WGF_WINDOW_FLAG_NONE | WGF_WINDOW_FLAG_VSYNC_OFF);
     wgf_app_run(NULL, NULL, frame, NULL, NULL);
     return 0;
 }

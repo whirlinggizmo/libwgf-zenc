@@ -59,7 +59,8 @@ def load(path):
             returns=f['returns']['type'], params=[ns(name=p['name'], type=p['type']) for p in f['params']])
     for e in j['enums']:
         api.enums[e['name']] = ns(name=e['name'], header=e['header'], place=place[e['name']],
-                                  doc=e.get('doc', ''), values=[v['name'] for v in e['values']])
+                                  doc=e.get('doc', ''), values=[v['name'] for v in e['values']],
+                                  flags=e.get('flags', False))
     for s in j['structs']:
         api.structs[s['name']] = s
     for t in j['typedefs']:

@@ -2259,11 +2259,11 @@ extern fn wgf_window_set_icon(rgba: const u8*, size: i32, width: i32, height: i3
 
 /// The options fixed when the window opens. Add them together with |.
 extern wgf_window_flag_t;
-extern let WGF_WINDOW_FLAG_NONE: wgf_window_flag_t;
-extern let WGF_WINDOW_FLAG_TRANSPARENT: wgf_window_flag_t;
-extern let WGF_WINDOW_FLAG_MSAA: wgf_window_flag_t;
-extern let WGF_WINDOW_FLAG_VSYNC_OFF: wgf_window_flag_t;
-extern let WGF_WINDOW_FLAG_LOW_DPI: wgf_window_flag_t;
+extern let WGF_WINDOW_FLAG_NONE: u32;
+extern let WGF_WINDOW_FLAG_TRANSPARENT: u32;
+extern let WGF_WINDOW_FLAG_MSAA: u32;
+extern let WGF_WINDOW_FLAG_VSYNC_OFF: u32;
+extern let WGF_WINDOW_FLAG_LOW_DPI: u32;
 
 /// Sets or gets the options fixed when the window opens (default: WGF_WINDOW_FLAG_NONE).
 ///
@@ -2280,9 +2280,9 @@ extern let WGF_WINDOW_FLAG_LOW_DPI: wgf_window_flag_t;
 ///
 /// Returns false, without changing anything, once the window has opened (logged), or for a bit that
 /// isn't a flag.
-extern fn wgf_window_set_flags(flags: i32) -> bool;
+extern fn wgf_window_set_flags(flags: u32) -> bool;
 
-extern fn wgf_window_get_flags() -> i32;
+extern fn wgf_window_get_flags() -> u32;
 
 /// Returns each open flag's answer: transparent, drawing at full density, in step with the
 /// display, and MSAA requested.
@@ -2458,6 +2458,11 @@ extern let WGF_ASSET_TASK_STATUS_NONE: wgf_asset_task_status_t;
 extern let WGF_ASSET_TASK_STATUS_PENDING: wgf_asset_task_status_t;
 extern let WGF_ASSET_TASK_STATUS_DONE: wgf_asset_task_status_t;
 extern let WGF_ASSET_TASK_STATUS_FAILED: wgf_asset_task_status_t;
+
+/// The flags for wgf_asset_ensure. Add them together with |.
+extern wgf_asset_ensure_flag_t;
+extern let WGF_ASSET_ENSURE_NONE: u32;
+extern let WGF_ASSET_ENSURE_FORCE_FETCH: u32;
 
 /// Sets the asset host that relative paths resolve against.
 ///

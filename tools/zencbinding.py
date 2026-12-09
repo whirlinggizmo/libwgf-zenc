@@ -18,7 +18,9 @@ anything that could clash:
     checks what is passed for it, and the typedef emitted is the header's, which C accepts
     again;
   - an enum's type as a bare `extern`, and each enum value, and each #define of a number or
-    a color, as a typed `extern let`, which don't emit anything;
+    a color, as a typed `extern let`, which don't emit anything. A flags enum's values
+    (libwgf-api.json's "flags": a *_flag_t, combined with or) are u32s, as the calls accepting
+    and returning them take an unsigned int: `wgf_window_set_flags(WGF_WINDOW_FLAG_MSAA | WGF_WINDOW_FLAG_VSYNC_OFF)`;
   - each exported call as `extern fn`, its doc comment above it, its types as the header
     spells them. The prototype zc emits is checked by the C compiler against the header's,
     so a type mapped wrong by the generator fails the build;
@@ -146,8 +148,8 @@ def write(api, mark):
                 enum = api.enums[name]
                 out.append('\n' + doc_lines(api.type_docs.get(name, '') or enum.doc))
                 out.append(f'extern {name};\n')
-                for value in enum.values:
-                    out.append(f'extern let {value}: {name};\n')
+                for value in enum.values:  # a flag is a u32, combined with | and passed as one
+                    out.append(f'extern let {value}: {"u32" if enum.flags else name};\n')
             elif kind == 'macro':
                 out.append(f'\n/// C\'s macro {name}(...), as the header defines it.\nextern {name};\n')
             else:

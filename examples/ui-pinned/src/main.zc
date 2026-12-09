@@ -160,7 +160,7 @@ fn frame(_user: void*) {
 fn main() -> i32 {
     wgf_window_set_title("libwgf UI pinned");
     wgf_window_set_size(900, 700);
-    wgf_window_set_flags((i32)WGF_WINDOW_FLAG_MSAA); // flags are combined as an int
+    wgf_window_set_flags(WGF_WINDOW_FLAG_MSAA);
     wgf_app_run(init, NULL, frame, NULL, NULL);
     return 0;
 }
