@@ -6,14 +6,21 @@ from Zen C, in a repo of its own (libwgf doesn't know of it).
 - **The binding** ([`bindings/zenc/wgf.zc`](bindings/zenc/README.md)): libwgf's whole C API
   declared to `zc`. libwgf's C is called directly from a Zen C application, and names, handle
   kinds and enums are checked by zc at the `.zc` line.
+- **The index for agents** ([`bindings/zenc/llms.txt`](bindings/zenc/llms.txt)): what libwgf
+  has, a line a header by what a game does with it, each with its lines in `wgf.zc`, and what
+  is Zen C's alone. A new application's `AGENTS.md` names it.
 - **The template** ([`templates/zen-c`](templates/zen-c/README.md)): an application to start from,
   built with CMake for the desktop and the web. With its desktop host, its game code
   (`src/app.zc`) is hot reloaded on each save, and its globals are preserved.
-- **Examples** ([`examples/asteroids`](examples/asteroids)): Asteroids, its game code hot
-  reloaded as it plays (from Rob's Zen C notes, with its history).
-- **The generator** (`tools/gen_binding.py`, with `tools/zencbinding.py`): writes `wgf.zc`
-  from `bindings/zenc/libwgf-api.json`, a copy of the `libwgf-api.json` at the top of the
-  libwgf it's pinned to. The pin is moved with `--wgf <libwgf>`. Both are checked by
+- **Examples** ([`examples/`](examples)): Asteroids, its game code hot reloaded as it plays
+  (from Rob's Zen C notes, with its history); and libwgf's examples for the index's worked
+  lines, ported to Zen C: `ui-pinned` (UI over actors, skinned), `gfx-model` (a glTF model's
+  parts), `ecs-scene-from-file` (scenes as files), `ecs-scenes` (the stage and its
+  transitions). Each is built as the template is: `cmake -B build && cmake --build build` in
+  its folder.
+- **The generator** (`tools/gen_binding.py`, with `tools/zencbinding.py` and
+  `tools/zencllms.py`): writes `wgf.zc`, and `llms.txt` from it, from `bindings/zenc/libwgf-api.json`, a copy of the `libwgf-api.json` at the top of the
+  libwgf it's pinned to. The pin is moved with `--wgf <libwgf>`. All three are checked by
   `tools/check.py`: the binding's test is built and run, and every Zen C entry point here is
   checked by `zc check`, as zc 0.6 will check it.
 

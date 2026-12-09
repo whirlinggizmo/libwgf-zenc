@@ -1,0 +1,125 @@
+// Scenes and scene flow: a title, play (a shape turning by its motion), a pause menu laid over play
+// (not opaque: play shows through it, paused, frozen), and game over, changed through each
+// transition in turn: fade, slides, wipe, iris. Space goes on to the next scene, P pauses and
+// resumes; with no key it goes on by itself every second and a half. Escape quits where quitting
+// means anything. A pause without scenes is wgf_loop_set_suspended, with a modal panel
+// (wgf_ui_begin_modal); a pause scene is for a game whose scenes are already on the stage.
+//
+// libwgf's ecs-scenes example, in Zen C.
+
+import "wgf.zc";
+
+def W = 640;
+def H = 360;
+
+let title: wgf_actor_t = 0;
+let play: wgf_actor_t = 0;
+let paused_menu: wgf_actor_t = 0;
+let over: wgf_actor_t = 0;
+let since: f32 = 0.0;
+let next_transition: i32 = 0;
+let pauses: i32 = 0;
+
+let kinds: wgf_transition_t[7] = [WGF_TRANSITION_FADE, WGF_TRANSITION_SLIDE_LEFT, WGF_TRANSITION_IRIS,
+                                  WGF_TRANSITION_SLIDE_DOWN, WGF_TRANSITION_WIPE, WGF_TRANSITION_SLIDE_UP,
+                                  WGF_TRANSITION_SLIDE_RIGHT];
+
+// A scene with one 2D layer: a backdrop in `color` (none when see-through) and a line of text.
+fn scene(text: const char*, color: wgf_color_t, backdrop: bool) -> wgf_actor_t {
+    let s: wgf_actor_t = wgf_scene_create();
+    let layer: wgf_actor_t = wgf_layer2d_create();
+    let label: wgf_actor_t = wgf_text_create(0);
+    wgf_scene_add_layer(s, layer);
+    if backdrop {
+        let back: wgf_actor_t = wgf_shape2d_create();
+        wgf_shape2d_set_rectangle(back, (f32)W, (f32)H);
+        wgf_shape2d_set_pivot(back, 0.0, 0.0); // from the screen's top-left
+        wgf_shape2d_set_color(back, color);
+        wgf_actor_set_parent(back, layer);
+    } else {
+        let band: wgf_actor_t = wgf_shape2d_create();
+        wgf_shape2d_set_rectangle(band, (f32)W, 80.0);
+        wgf_shape2d_set_pivot(band, 0.0, 0.0);
+        wgf_shape2d_set_color(band, wgf_color_make(0, 0, 0, 160));
+        wgf_actor_set_position(band, 0.0, (f32)(H / 2 - 40), 0.0);
+        wgf_actor_set_parent(band, layer);
+    }
+    wgf_text_set_string(label, text);
+    wgf_text_set_font_size(label, 28.0);
+    wgf_text_set_color(label, WGF_COLOR_WHITE);
+    wgf_actor_set_position(label, 40.0, (f32)(H / 2 - 14), 0.0);
+    wgf_actor_set_parent(label, layer);
+    return s;
+}
+
+fn init(_user: void*) {
+    wgf_render_set_clear_color(wgf_color_make(0, 0, 0, 255));
+    title = scene("libwgf: ecs-scenes -- the title", wgf_color_make(40, 60, 120, 255), true);
+    play = scene("play", wgf_color_make(30, 90, 50, 255), true);
+    paused_menu = scene("paused (play frozen under it)", 0, false);
+    over = scene("game over", wgf_color_make(120, 30, 30, 255), true);
+    wgf_scene_set_opaque(paused_menu, false);
+
+    let spinner: wgf_actor_t = wgf_shape2d_create(); // on play's layer: it turns while play runs
+    wgf_shape2d_set_rectangle(spinner, 80.0, 80.0);
+    wgf_shape2d_set_color(spinner, WGF_COLOR_GOLD);
+    wgf_actor_set_position(spinner, (f32)(W - 120), (f32)(H / 2), 0.0);
+    wgf_actor_set_parent(spinner, wgf_scene_get_layer(play, 0));
+    wgf_actor_add_component(spinner, WGF_COMPONENT_MOTION);
+    wgf_motion_set_spin(spinner, 0.0, 0.0, 2.0);
+
+    wgf_stage_set_transition_color(wgf_color_make(10, 10, 16, 255));
+    wgf_stage_push_scene(title);
+}
+
+// The next transition of the kinds, in turn.
+fn next_kind() {
+    wgf_stage_set_transition(kinds[next_transition], 0.8);
+    next_transition = (next_transition + 1) % 7;
+}
+
+// On from the top: title to play, play to its pause menu, the menu back to play (the second time
+// to game over), game over to the title.
+fn go_on() {
+    let top: wgf_actor_t = wgf_stage_get_top_scene();
+    if wgf_stage_is_changing() { return; }
+    next_kind();
+    if top == title {
+        wgf_stage_replace_scene(play);
+    } else if top == play {
+        wgf_stage_set_transition(WGF_TRANSITION_NONE, 0.0); // a pause menu opens at once
+        wgf_stage_push_scene(paused_menu);
+    } else if top == paused_menu {
+        wgf_stage_set_transition(WGF_TRANSITION_NONE, 0.0);
+        wgf_stage_pop_scene();
+        pauses = pauses + 1;
+        if pauses % 2 == 0 {
+            next_kind();
+            wgf_stage_replace_scene(over);
+        }
+    } else {
+        wgf_stage_replace_scene(title);
+    }
+    since = 0.0;
+}
+
+fn frame(_user: void*) {
+    if wgf_app_can_quit() && wgf_keyboard_is_pressed(WGF_KEY_ESCAPE) { wgf_app_quit(); }
+    since = since + wgf_loop_get_frame_delta_time();
+    if wgf_keyboard_is_pressed(WGF_KEY_SPACE) || since > 1.5 { go_on(); }
+    if wgf_keyboard_is_pressed(WGF_KEY_P) && !wgf_stage_is_changing() {
+        if wgf_stage_get_top_scene() == play {
+            wgf_stage_push_scene(paused_menu);
+        } else if wgf_stage_get_top_scene() == paused_menu {
+            wgf_stage_pop_scene();
+        }
+    }
+    wgf_stage_draw();
+}
+
+fn main() -> i32 {
+    wgf_window_set_title("libwgf: ecs-scenes");
+    wgf_window_set_size(W, H);
+    wgf_app_run(init, NULL, frame, NULL, NULL);
+    return 0;
+}

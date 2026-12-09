@@ -1,0 +1,124 @@
+// A glTF file on a lit layer, under a circling camera: a model of it is created at once, and the
+// file's nodes appear under it once it has loaded (libwgf's toy car: a body, a see-through cabin,
+// four wheels, emissive headlights, and a spot light at each). Its parts are found by name, as any
+// actor is: the wheels by their paths (wgf_actor_find) turn, and H switches the headlights'
+// lights, found by their names alone (wgf_model_find_node). O stops the camera, and C flies it
+// instead (wgf_fly.h): free (the mouse looks, WASD or the arrows move, Space and Left Control rise
+// and fall), then first person (on the ground, at eye height), then circling again. Escape lands a
+// flying camera, and otherwise quits where quitting means anything.
+//
+// libwgf's gfx-model example, in Zen C.
+
+include <math.h>
+import "wgf.zc";
+
+def MODEL_PATH = "models/toy_car.glb";
+
+let wheel_names: const char*[4] = ["toy_car/body/wheel_fl", "toy_car/body/wheel_fr", "toy_car/body/wheel_rl",
+                                   "toy_car/body/wheel_rr"];
+
+let layer: wgf_actor_t = 0;
+let camera: wgf_actor_t = 0;
+let car: wgf_actor_t = 0;
+let orbit: bool = true;
+let lights: bool = true;
+let angle: f32 = 0.0;
+let roll: f32 = 0.0;
+let fly: wgf_fly_mode_t = WGF_FLY_MODE_NONE; // NONE: circling
+
+// The camera circling, flown free, or walked in first person, in that order.
+fn next_camera() {
+    if fly == WGF_FLY_MODE_NONE {
+        fly = WGF_FLY_MODE_FREE;
+    } else if fly == WGF_FLY_MODE_FREE {
+        fly = WGF_FLY_MODE_FIRST_PERSON;
+    } else {
+        fly = WGF_FLY_MODE_NONE;
+    }
+    if fly == WGF_FLY_MODE_FIRST_PERSON { // down to eye height, looking level
+        let at: wgf_vec3_t = wgf_actor_get_position(camera);
+        wgf_actor_set_position(camera, at.x, 1.2, at.z);
+        wgf_fly_set_look(camera, wgf_fly_get_look(camera).x, 0.0);
+    }
+    wgf_fly_set_mode(camera, fly);
+}
+
+fn init(_user: void*) {
+    wgf_asset_set_host("assets"); // the application's files, beside it everywhere
+    wgf_render_set_clear_color(wgf_color_make(20, 22, 28, 255));
+
+    camera = wgf_camera3d_create();
+    layer = wgf_layer3d_create();
+    wgf_layer3d_set_camera(layer, camera);
+    wgf_layer3d_set_ambient(layer, WGF_COLOR_WHITE, 0.2);
+    let sun: wgf_actor_t = wgf_light_create(WGF_LIGHT_TYPE_DIRECTIONAL);
+    wgf_actor_look_at(sun, -0.5, -1.0, -0.4, 0.0, 1.0, 0.0); // from the origin, shining that way
+    wgf_light_set_intensity(sun, 2.0);
+    wgf_actor_set_parent(sun, layer);
+
+    let plane: wgf_mesh_t = wgf_mesh_create_plane(14.0, 14.0, 0);
+    let floor: wgf_actor_t = wgf_model_create(plane);
+    wgf_resource_release((wgf_handle_t)plane); // the model retains its own reference
+    let ground: wgf_material_t = wgf_material_create(WGF_MATERIAL_SHADING_PBR);
+    wgf_material_set_vec4(ground, "base_color", 0.12, 0.12, 0.13, 1.0);
+    wgf_material_set_float(ground, "roughness", 0.9);
+    wgf_model_set_material(floor, -1, ground);
+    wgf_resource_release((wgf_handle_t)ground);
+    wgf_actor_set_parent(floor, layer);
+
+    let mesh: wgf_mesh_t = wgf_mesh_create(MODEL_PATH); // loading: its model draws nothing until it is READY
+    car = wgf_model_create(mesh);
+    wgf_resource_release((wgf_handle_t)mesh);
+    wgf_actor_set_parent(car, layer);
+}
+
+fn frame(_user: void*) {
+    let dt: f32 = wgf_loop_get_frame_delta_time();
+    // loaded: its mesh READY, and with that its nodes created and its animations there
+    let loaded: bool = wgf_resource_get_status((wgf_handle_t)wgf_model_get_mesh(car)) == WGF_RESOURCE_STATUS_READY;
+    if wgf_keyboard_is_pressed(WGF_KEY_ESCAPE) && fly != WGF_FLY_MODE_NONE {
+        fly = WGF_FLY_MODE_NONE; // landed: circling again
+        wgf_fly_set_mode(camera, fly);
+    } else if wgf_app_can_quit() && wgf_keyboard_is_pressed(WGF_KEY_ESCAPE) {
+        wgf_app_quit();
+    }
+    if wgf_keyboard_is_pressed(WGF_KEY_C) { next_camera(); }
+    if wgf_keyboard_is_pressed(WGF_KEY_O) { orbit = !orbit; }
+    if loaded && wgf_keyboard_is_pressed(WGF_KEY_H) {
+        lights = !lights;
+        // a node by its name alone, at any depth (a socket: a wheel, a hand, a turret)
+        wgf_actor_set_enabled(wgf_model_find_node(car, "headlight_l_beam"), lights);
+        wgf_actor_set_enabled(wgf_model_find_node(car, "headlight_r_beam"), lights);
+    }
+    if fly == WGF_FLY_MODE_NONE { // flying, wgf_fly moves it before the frame
+        if orbit { angle = angle + dt * 0.25; }
+        wgf_actor_set_position(camera, 7.0 * sinf(angle), 3.0, 7.0 * cosf(angle));
+        wgf_actor_look_at(camera, 0.0, 0.5, 0.0, 0.0, 1.0, 0.0);
+    }
+    roll = roll + dt * 3.0; // the wheels, found by their paths from the model
+    if loaded {
+        for i in 0..4 { wgf_actor_set_rotation(wgf_actor_find(car, wheel_names[i]), roll, 0.0, 0.0); }
+    }
+
+    wgf_layer3d_draw(layer);
+    wgf_draw_text(0, loaded ? "libwgf glTF model: models/toy_car.glb" : "libwgf glTF model: loading models/toy_car.glb",
+                  12.0, 36.0, 20.0, WGF_COLOR_RAYWHITE);
+    wgf_draw_text(0, wgf_app_can_quit() ? "O: the camera   C: fly it   H: the headlights   ESC: quit"
+                                        : "O: the camera   C: fly it   H: the headlights",
+                  12.0, 64.0, 16.0, WGF_COLOR_LIGHTGRAY);
+    if fly != WGF_FLY_MODE_NONE {
+        wgf_draw_text(0, fly == WGF_FLY_MODE_FREE ? "free: mouse looks, WASD moves, Space / Ctrl up and down, ESC lands"
+                                                  : "first person: mouse looks, WASD walks, ESC lands",
+                      12.0, 86.0, 16.0, WGF_COLOR_GRAY);
+    }
+}
+
+fn main() -> i32 {
+    wgf_window_set_title("libwgf model");
+    wgf_window_set_size(1000, 600);
+    wgf_window_set_flags((i32)WGF_WINDOW_FLAG_MSAA); // flags are combined as an int
+    wgf_window_set_resizable(true);
+    wgf_debug_show_fps(0, 12.0, 10.0, 16.0, wgf_color_make(0, 255, 0, 255));
+    wgf_app_run(init, NULL, frame, NULL, NULL);
+    return 0;
+}

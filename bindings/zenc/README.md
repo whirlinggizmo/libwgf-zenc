@@ -12,6 +12,8 @@ Zen C compiles to C, so libwgf's C is called directly through the binding: no bo
 - **Every enum and its values,** and the `#define`s of numbers and colors (`WGF_COLOR_RED`), each typed.
 - **The math helpers** (`wgf_vec3_add`, `wgf_mat4_mul`, ...), defined `static inline` in the headers, and the log macros (`wgf_log_info`), declared by name: callable as they are defined in C.
 
+An index of it for agents, [`llms.txt`](llms.txt), is generated with it: what libwgf has, a line a header by what a game does with it, each header's lines in `wgf.zc`, libwgf's worked lines ("How do I..."), and what is Zen C's alone. A new application's `AGENTS.md` names it. libwgf's guides to its file formats, scene files and autopilot files, are copied to `docs/` at each re-pin, from the `docs/` of the libwgf pinned, so the binding's docs are all a user reads.
+
 Its declarations aren't emitted twice. libwgf's headers are included in the file for the C compiler, and declarations to `zc` are made only in forms that don't emit C of their own.
 
 ## Use

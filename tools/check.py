@@ -1,15 +1,15 @@
 #!/usr/bin/env python3
 """Runs libwgf-zenc's checks against a libwgf (a WGF_HOME, with a headless variant staged):
 
-  generated  bindings/zenc/libwgf-api.json is the libwgf's libwgf-api.json, and wgf.zc is as
-             generated from it by tools/gen_binding.py.
+  generated  bindings/zenc/libwgf-api.json is the libwgf's libwgf-api.json, and wgf.zc and
+             llms.txt (the index for agents) are as generated from it by tools/gen_binding.py.
   binding    the binding's test (bindings/zenc/test/main.zc) is built with CMake, as any Zen C
              application on libwgf is (its CMakeLists.txt), against the debug-headless variant,
              and run. It is also transpiled for tcc (zc --cc tcc) and compiled by zc's own tcc,
              the one a module is compiled with for hot reload. Every prototype zc emits is
              checked by the C compiler against the header's.
   zc-check   `zc check` of every Zen C entry point here that imports the binding (the
-             binding's test, the template, Asteroids): a type zc refuses (one kind of handle for
+             binding's test, the template, the examples): a type zc refuses (one kind of handle for
              another, a function for a callback), what zc 0.6 refuses to build, at its .zc line.
              zc 0.5 builds these with a warning; zc check refuses them. An undefined name isn't
              reported by zc check in a file that includes a C header (it may be C's), so it is
@@ -38,7 +38,9 @@ STEPS = ('generated', 'binding', 'zc-check')
 # Zen C entry points checked by zc-check, each from its own directory, as it is built
 ZC_CHECKED = ('bindings/zenc/test/main.zc', 'templates/zen-c/src/main.zc',
               'templates/zen-c/src/main-hotreload.zc', 'examples/asteroids/src/main_release.zc',
-              'examples/asteroids/src/main_dev.zc')
+              'examples/asteroids/src/main_dev.zc', 'examples/ui-pinned/src/main.zc',
+              'examples/gfx-model/src/main.zc', 'examples/ecs-scene-from-file/src/main.zc',
+              'examples/ecs-scenes/src/main.zc')
 
 
 def report(what, ok, output=''):
