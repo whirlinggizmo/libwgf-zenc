@@ -204,6 +204,7 @@ fn game_config() {
     // the design the game is written in, fitted to any window or screen, bars around it
     wgf_presentation_set(WGF_PRESENTATION_MODE_FIT, WIDTH, HEIGHT);
     wgf_presentation_set_bar_color(wgf_color_make(2, 3, 6, 255));
+    wgf_app_enable_emitters(); // the scene file's emitter2d lines: the ship's flame, a rock's sparks
 }
 
 @link_name("game_init")

@@ -88,6 +88,9 @@ line ([the binding's README](README.md)).
 headless build: `-DWGF_HEADLESS=ON`), expecting on what the application publishes with `wgf_probe_set_value`. \
 The template's `src/main.zc` enables it natively, and its `autopilot/smoke.autopilot` is one; \
 [ui-pause's](../../examples/ui-pause/autopilot/pause.autopilot) another.
+- **Optional parts** ({parts}) are off until enabled, before `wgf_app_run` or first in `init`: \
+`wgf_app_enable_gltf()` for a glTF model, `wgf_app_enable_emitters()` for particles (wgf.zc line {enables}). \
+Without it, the part's calls and scene-file lines are refused, with an error naming the call.
 - **Hot reload:** `cmake -B build -DHOT_RELOAD=ON`; `src/app.zc` is reloaded when saved, its globals \
 retained (the template's README, "Hot reload").
 - **Examples in Zen C:** [Asteroids](../../examples/asteroids) (a whole game: 2D, scene files, sounds, \
@@ -147,7 +150,11 @@ def write(api_json, wgf_zc, guides=None):
         raise LlmsError('libwgf-api.json has no index (a libwgf before 690517c7): llms.txt requires it')
     spans, at = sections(wgf_zc), declared_at(wgf_zc)
     first, last = types_lines(wgf_zc)
-    out = [PREAMBLE.format(types=f'{first}–{last}')]
+    if 'wgf_app_enable_gltf' not in at:
+        raise LlmsError("wgf.zc doesn't declare wgf_app_enable_gltf, which llms.txt names")
+    parts = {call[len('wgf_app_enable_'):]: n for call, n in at.items()
+             if call.startswith('wgf_app_enable_') and call != 'wgf_app_enable_autopilot'}
+    out = [PREAMBLE.format(types=f'{first}–{last}', parts=', '.join(sorted(parts)), enables=min(parts.values()))]
     if guides:
         links = []
         for name, text in sorted(guides.items()):
