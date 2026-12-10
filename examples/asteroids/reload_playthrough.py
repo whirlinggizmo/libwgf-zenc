@@ -26,8 +26,8 @@ HOST = os.path.abspath(sys.argv[1]) if len(sys.argv) > 1 else os.path.join(HERE,
 
 # (the frame to hold at, the edit: file, old, new)
 EDITS = [
-    (200, ("src/game/rock.zc", "let corners: int = 9 + wgf_random_get_int(0, 3);",
-           "let corners: int = 8 + wgf_random_get_int(0, 3);")),
+    (200, ("src/game/rock.zc", "let corners: int = 9 + wgf_rng_next_int(WGF_RNG_GLOBAL, 0, 3);",
+           "let corners: int = 8 + wgf_rng_next_int(WGF_RNG_GLOBAL, 0, 3);")),
     (800, ("src/game/state.zc", "struct GameState {\n", "struct GameState {\n    edits: int;\n")),
     (2405, ("src/game/rock.zc", "let count = 14;", "let count = 16;")),
 ]

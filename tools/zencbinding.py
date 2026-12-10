@@ -17,8 +17,9 @@ anything that could clash:
   - a callback's type (wgf_app_callback_t) as an alias of a function pointer, `fn*(...)`: zc
     checks what is passed for it, and the typedef emitted is the header's, which C accepts
     again;
-  - an enum's type as a bare `extern`, and each enum value, and each #define of a number or
-    a color, as a typed `extern let`, which don't emit anything. A flags enum's values
+  - an enum's type as a bare `extern`, and each enum value, and each constant (a number, or a
+    macro over a call: WGF_COLOR_RED, WGF_RNG_GLOBAL), as a typed `extern let`, which don't
+    emit anything: C has the macro. A flags enum's values
     (libwgf-api.json's "flags": a *_flag_t, combined with or) are u32s, as the calls accepting
     and returning them take an unsigned int: `wgf_window_set_flags(WGF_WINDOW_FLAG_MSAA | WGF_WINDOW_FLAG_VSYNC_OFF)`;
   - each exported call as `extern fn`, its doc comment above it, its types as the header
@@ -130,12 +131,8 @@ def write(api, mark):
     for name, header in api.macros.items():
         by_header.setdefault(header, []).append(('macro', 1 << 40, name))
     defines = {}
-    for name, (value, header) in api.defines.items():
-        value = value.strip()
-        if value.isdigit():
-            defines.setdefault(header, []).append((name, 'i32'))
-        elif value.startswith('wgf_color_get('):
-            defines.setdefault(header, []).append((name, 'wgf_color_t'))
+    for name, (ctype, header) in api.constants.items():
+        defines.setdefault(header, []).append((name, NUMBERS.get(ctype, ctype)))
     for header in api.headers:
         items = sorted(by_header.get(header, []), key=lambda item: item[1])
         if not items and header not in defines:

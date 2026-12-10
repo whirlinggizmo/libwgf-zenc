@@ -21,7 +21,7 @@ fn ship_on_create(ship: wgf_actor_t) {
     game.ship.cooldown = 0.0f;
     game.ship.safe = SAFE_FOR;
     game.ship.thrusting = false;
-    wgf_collider_set_enabled(ship, false); // safe while it blinks
+    wgf_actor_set_collidable(ship, false); // safe while it blinks
     game.ship.flame = wgf_actor_find(ship, "emitter2d"); // its part, found once
 }
 
@@ -45,7 +45,7 @@ fn ship_tick(dt: float) {
         let blink_on: bool = (int)(game.ship.safe * 8.0f) % 2 == 0;
         wgf_actor_set_visible(ship, game.ship.safe <= 0.0f || blink_on);
         if game.ship.safe <= 0.0f {
-            wgf_collider_set_enabled(ship, true); // rocks again
+            wgf_actor_set_collidable(ship, true); // rocks again
         }
     }
 

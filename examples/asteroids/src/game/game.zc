@@ -29,13 +29,13 @@ fn next_wave() {
     for _i in 0..count {
         // at an edge, away from the ship in the middle
         // the random numbers are drawn in the Haxe game's order, so a seeded run matches it
-        let side: int = wgf_random_get_int(0, 3);
+        let side: int = wgf_rng_next_int(WGF_RNG_GLOBAL, 0, 3);
         let x: float = 0.0f;
         let y: float = 0.0f;
         if side == 1 { x = (float)WIDTH; }
-        if side > 1 { x = wgf_random_get_range(0.0f, (float)WIDTH); }
+        if side > 1 { x = wgf_rng_next_range(WGF_RNG_GLOBAL, 0.0f, (float)WIDTH); }
         if side == 3 { y = (float)HEIGHT; }
-        if side < 2 { y = wgf_random_get_range(0.0f, (float)HEIGHT); }
+        if side < 2 { y = wgf_rng_next_range(WGF_RNG_GLOBAL, 0.0f, (float)HEIGHT); }
         rock_spawn(ROCK_LARGE, x, y);
     }
 }
@@ -74,8 +74,8 @@ fn title_field() {
     ship_on_destroy();
     for _i in 0..6 {
         // one at a time: C doesn't specify which argument of a call is evaluated first
-        let x: float = wgf_random_get_range(0.0f, (float)WIDTH);
-        let y: float = wgf_random_get_range(0.0f, (float)HEIGHT);
+        let x: float = wgf_rng_next_range(WGF_RNG_GLOBAL, 0.0f, (float)WIDTH);
+        let y: float = wgf_rng_next_range(WGF_RNG_GLOBAL, 0.0f, (float)HEIGHT);
         rock_spawn(ROCK_LARGE, x, y);
     }
 }
@@ -107,7 +107,7 @@ fn take_events() {
 
             if kind == WGF_WORLD_EVENT_CREATED {
                 if !wgf_handle_is_alive((wgf_handle_t)actor) { continue; }
-                let name: const char* = wgf_behavior_get_name(actor, second);
+                let name: const char* = wgf_actor_get_behavior_name(actor, second);
                 if name == 0 { continue; }
                 if strcmp(name, "Ship") == 0 { ship_on_create(actor); }
                 if strcmp(name, "Rock") == 0 { rock_on_create(actor); }

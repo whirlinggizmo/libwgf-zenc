@@ -29,9 +29,9 @@ fn rock_points(size: int) -> int {
 
 fn rock_spawn_toward(size: int, x: float, y: float, angle: float) -> wgf_actor_t {
     let rock: wgf_actor_t = wgf_prefab_spawn_at(game.rock_prefabs[size], game.world, x, y, 0.0f, 0.0f);
-    let speed: float = rock_speed(size) * wgf_random_get_range(0.7f, 1.3f);
+    let speed: float = rock_speed(size) * wgf_rng_next_range(WGF_RNG_GLOBAL, 0.7f, 1.3f);
     wgf_motion_set_velocity(rock, cosf(angle) * speed, sinf(angle) * speed, 0.0f);
-    wgf_motion_set_spin(rock, 0.0f, 0.0f, wgf_random_get_range(-1.5f, 1.5f));
+    wgf_motion_set_spin(rock, 0.0f, 0.0f, wgf_rng_next_range(WGF_RNG_GLOBAL, -1.5f, 1.5f));
     let text: char[16];
     snprintf(text, 16, "%d", size);
     wgf_behavior_set_param(rock, wgf_actor_find_behavior(rock, "Rock"), "size", text);
@@ -39,7 +39,7 @@ fn rock_spawn_toward(size: int, x: float, y: float, angle: float) -> wgf_actor_t
 }
 
 fn rock_spawn(size: int, x: float, y: float) -> wgf_actor_t {
-    return rock_spawn_toward(size, x, y, wgf_random_get_range(0.0f, PI * 2.0f));
+    return rock_spawn_toward(size, x, y, wgf_rng_next_range(WGF_RNG_GLOBAL, 0.0f, PI * 2.0f));
 }
 
 fn rock_size(rock: wgf_actor_t) -> int {
@@ -49,11 +49,11 @@ fn rock_size(rock: wgf_actor_t) -> int {
 // The world's CREATED event for a Rock behavior.
 fn rock_on_create(rock: wgf_actor_t) {
     let radius: float = rock_radius(rock_size(rock));
-    let corners: int = 9 + wgf_random_get_int(0, 3);
+    let corners: int = 9 + wgf_rng_next_int(WGF_RNG_GLOBAL, 0, 3);
     let points: float[24];
     for i in 0..corners {
         let a: float = (float)i / (float)corners * PI * 2.0f;
-        let r: float = radius * wgf_random_get_range(0.72f, 1.08f);
+        let r: float = radius * wgf_rng_next_range(WGF_RNG_GLOBAL, 0.72f, 1.08f);
         points[i * 2] = cosf(a) * r;
         points[i * 2 + 1] = sinf(a) * r;
     }
@@ -78,9 +78,9 @@ fn rock_split(rock: wgf_actor_t) {
     sounds_play(sounds_bang(size));
     wgf_actor_destroy(rock, WGF_ACTOR_DESTROY_CHILDREN);
     if size != ROCK_SMALL {
-        let heading: float = wgf_random_get_range(0.0f, PI * 2.0f);
+        let heading: float = wgf_rng_next_range(WGF_RNG_GLOBAL, 0.0f, PI * 2.0f);
         rock_spawn_toward(size + 1, at.x, at.y, heading);
-        rock_spawn_toward(size + 1, at.x, at.y, heading + PI * wgf_random_get_range(0.6f, 1.4f));
+        rock_spawn_toward(size + 1, at.x, at.y, heading + PI * wgf_rng_next_range(WGF_RNG_GLOBAL, 0.6f, 1.4f));
     }
 }
 
