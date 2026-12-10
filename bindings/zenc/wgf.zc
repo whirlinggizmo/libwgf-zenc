@@ -1380,8 +1380,7 @@ extern fn wgf_rng_create(seed: i32) -> wgf_rng_t;
 /// and for a handle that isn't a generator.
 extern fn wgf_rng_destroy(rng: wgf_rng_t) -> bool;
 
-/// Returns the global generator, the application's sequence. Returns 0 before the library
-/// starts.
+/// Returns the global generator, the application's sequence.
 extern fn wgf_rng_get_global() -> wgf_rng_t;
 
 /// Sets or gets a generator's seed. The setter starts its sequence again from `seed`. The
