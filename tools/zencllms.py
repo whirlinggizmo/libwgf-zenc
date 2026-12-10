@@ -85,7 +85,8 @@ another enum's value, at the `.zc` line. A misspelled name is reported by the C 
 line ([the binding's README](README.md)).
 - **An autopilot** (a run checked without watching it): `wgf_app_enable_autopilot()` before \
 `wgf_app_run` links libwgf's runner, and `LIBWGF_AUTOPILOT=<file> ./build/<name>` flies the file (a \
-headless build: `-DWGF_HEADLESS=ON`), expecting on what the application publishes with `wgf_probe_set_value`. \
+headless build: `-DWGF_HEADLESS=ON`), expecting on what the application publishes with `wgf_probe_set_value`: it logs `wgf_autopilot: PASS` or \
+`FAIL`, and a FAIL exits with status 1. \
 The template's `src/main.zc` enables it natively, and its `autopilot/smoke.autopilot` is one; \
 [ui-pause's](../../examples/ui-pause/autopilot/pause.autopilot) another.
 - **Optional parts** ({parts}) are off until enabled, before `wgf_app_run` or first in `init`: \

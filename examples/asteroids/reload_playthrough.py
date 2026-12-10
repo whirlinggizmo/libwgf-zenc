@@ -82,7 +82,8 @@ def main():
     for l in text.splitlines():
         if "wgf_autopilot: FAIL" in l or "wgf_autopilot: PASS" in l or l.startswith(("reload:", "host:")):
             print("  " + (l.split("] ")[-1] if "] " in l else l))
-    passed = ok and "wgf_autopilot: PASS" in text and "wgf_autopilot: FAIL" not in text
+    passed = (ok and host.returncode == 0 and "wgf_autopilot: PASS" in text
+              and "wgf_autopilot: FAIL" not in text)
     print("PASS" if passed else f"FAIL (the log: {log_path})")
     if passed:
         shutil.rmtree(work, ignore_errors=True)
