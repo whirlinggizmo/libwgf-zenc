@@ -32,6 +32,9 @@ display's socket (helix's private_display, Xvfb drawn by Mesa on the CPU), witho
 JSON result (usage, cost, turns, duration) goes to result.json, stderr to stderr.log, the start
 and end to run.log.
 
+The runs go in ~/projects/local/trials/libwgf-zenc/<date>-wardens/ on coinspinner (each binding's
+trials in ~/projects/local/trials/<binding>/), the inputs in its inputs/.
+
 --command runs a shell command in the entrant's environment in place of claude, to check the
 harness. Linux only (bubblewrap, Xvfb). Python, standard library only.
 """
