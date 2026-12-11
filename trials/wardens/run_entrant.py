@@ -6,7 +6,7 @@ entrants (libwgf's tools/run_entrant.py, whose zenc engine, removed at libwgf a2
 replaces), so its cost and grade read beside theirs.
 
     python3 trials/wardens/run_entrant.py <entrant> --inputs <dir> [--helix <checkout>]
-        [--model sonnet] [--hours 3] [--command CMD]
+        [--model sonnet] [--hours 3] [--command CMD] [--who NAME]
 
 --inputs names what the trial's entrants share, read-only, made at the first run if it isn't
 there yet:
@@ -35,8 +35,13 @@ and end to run.log.
 The runs go in ~/projects/local/trials/libwgf-zenc/<date>-wardens/ on coinspinner (each binding's
 trials in ~/projects/local/trials/<binding>/), the inputs in its inputs/.
 
+A run waits for this machine's quiet turn, one queue shared with the other sessions (`quiet-turn
+run`, ~/.local/bin; --who names the run's session, libwgf-zenc by default), and holds it to its end;
+where quiet-turn isn't installed, or the caller holds the turn already (QUIET_TURN_HELD), it runs at
+once. One run is one turn.
+
 --command runs a shell command in the entrant's environment in place of claude, to check the
-harness. Linux only (bubblewrap, Xvfb). Python, standard library only.
+harness, without waiting for a turn. Linux only (bubblewrap, Xvfb). Python, standard library only.
 """
 import argparse
 import json
@@ -145,7 +150,12 @@ def main():
     parser.add_argument('--model', default='sonnet')
     parser.add_argument('--hours', type=float, default=3)
     parser.add_argument('--command')
+    parser.add_argument('--who', default='libwgf-zenc', help="the session the run is quiet-turn's")
     args = parser.parse_args()
+    queue = shutil.which('quiet-turn')
+    if queue and not args.command and 'machine' not in os.environ.get('QUIET_TURN_HELD', '').split(','):
+        os.execv(queue, [queue, 'run', '--who', args.who, '--note', f'Wardens entrant {args.entrant.name}', '--',
+                         sys.executable, os.path.abspath(sys.argv[0]), *sys.argv[1:]])
     entrant, inputs, helix = args.entrant.resolve(), args.inputs.resolve(), args.helix.resolve()
     if not (helix / 'docs/trials/templates/wardens/spec.md').exists():
         sys.exit(f"run_entrant: {helix} doesn't have docs/trials/templates/wardens/spec.md (helix's checkout: --helix)")
