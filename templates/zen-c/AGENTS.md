@@ -1,6 +1,6 @@
 # Agent instructions
 
-@NAME@ is a game on [libwgf](https://github.com/whirlinggizmo/libwgf), in Zen C. The README states how it is built, run, and hot reloaded.
+@NAME@ is a game on libwgf, in Zen C. The README states how it is built, run, and hot reloaded.
 
 ## Before writing Zen C
 
