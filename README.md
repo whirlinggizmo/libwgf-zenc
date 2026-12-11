@@ -65,16 +65,16 @@ literal `0` to a C handle, on which the binding relies.
 [robknopf/zenc-hotreload](https://github.com/robknopf/zenc-hotreload), the community edition
 with both, is required instead:
 
-- **Tag `hotreload-v0.5.2-1` or later**, for the binding and the template alike: an earlier zc
-  doesn't have `zc transpile --depfile`, by which a source is transpiled again when a file it
-  imports changes (CMake 3.20 or later reads the list). Its `main` is the latest, and the community edition
-  is merged into it as it moves.
+- **Tag `hotreload-v0.5.2-5` or later**, for the binding and the template alike: the tag they are
+  checked with. `zc transpile --depfile` is required (by it, a source is transpiled again when a
+  file it imports changes), as is zc's `llms.txt`, what differs from C in Zen C. The
+  repository's `main` is the latest, and the community edition is merged into it as it moves.
 
 It is built and installed with the same `PREFIX` on both steps, so that zc's share directory
 (`std/`, and `ZcReload.cmake` in `$PREFIX/share/zenc/cmake`) is found:
 
 ```
-git clone -b hotreload-v0.5.2-1 https://github.com/robknopf/zenc-hotreload.git && cd zenc-hotreload
+git clone -b hotreload-v0.5.2-5 https://github.com/robknopf/zenc-hotreload.git && cd zenc-hotreload
 make -j8 PREFIX=$HOME/.local
 make install PREFIX=$HOME/.local
 ```

@@ -31,7 +31,7 @@ This is the index: what libwgf has, by what a game does with it. Look here befor
 
 ## Zen C
 
-- **The language:** what differs from C is in zc's own `llms.txt`, 8 KB: read it whole, before writing Zen C. It is in zc's share directory (the last line `zc --paths` prints), or, where the installed zc doesn't have it, [online](https://raw.githubusercontent.com/robknopf/zenc-hotreload/hotreload-v0.5.2-4/llms.txt). For what both it and libwgf have, use libwgf's: `wgf_rng_next_range` rather than `std/random.zc`, `wgf_loop_get_frame_delta_time` rather than `std/time.zc`.
+- **The language:** what differs from C is in zc's own `llms.txt`, 8 KB: read it whole, before writing Zen C. It is in zc's share directory (the last line `zc --paths` prints), or, where the installed zc doesn't have it, [online](https://raw.githubusercontent.com/robknopf/zenc-hotreload/hotreload-v0.5.2-5/llms.txt). For what both it and libwgf have, use libwgf's: `wgf_rng_next_range` rather than `std/random.zc`, `wgf_loop_get_frame_delta_time` rather than `std/time.zc`.
 - **A new application:** `python3 tools/new.py <dir>` in libwgf-zenc (CMake for the desktop, the web, and Android; [its README](../../templates/zen-c/README.md)). Its game code is `src/app.zc`.
 - **Running:** `wgf_app_run(init, tick, frame, shutdown, user)`, each callback a `fn name(user: void*)` or `NULL`. `tick` runs at a fixed rate, for the simulation; `frame` once a frame, for drawing.
 - **Handles:** each kind is a type of its own (`wgf_actor_t`, `wgf_texture_t`), and `0` is none (`if a != 0`). One kind isn't accepted where another goes. A call accepting any handle (`wgf_resource_release`, `wgf_resource_get_status`, `wgf_resource_get_path`, `wgf_handle_is_alive`, `wgf_handle_get_kind_name`) is passed a cast: `wgf_resource_release((wgf_handle_t)sound)`. A number is made a handle the same way: `(wgf_actor_t)events[i + 1]` (`wgf_world_pop_events`).
@@ -39,31 +39,31 @@ This is the index: what libwgf has, by what a game does with it. Look here befor
 - **Types:** every handle type and math struct, [wgf.zc lines 99–136](wgf.zc).
 - **Checks:** `zc check -I $WGF_HOME/include -I <this directory> main.zc`, run in `src/`, refuses a wrong kind of handle, a wrong number of arguments, and another enum's value, at the `.zc` line. A misspelled name is reported by the C compiler, at the `.zc` line ([the binding's README](README.md)).
 - **An autopilot** (a run checked without watching it): `wgf_app_enable_autopilot()` before `wgf_app_run` links libwgf's runner, and `LIBWGF_AUTOPILOT=<file> ./build/<name>` flies the file (a headless build: `-DWGF_HEADLESS=ON`), expecting on what the application publishes with `wgf_probe_set_value`: it logs `wgf_autopilot: PASS` or `FAIL`, and a FAIL exits with status 1. The template's `src/main.zc` enables it natively, and its `autopilot/smoke.autopilot` is one; [ui-pause's](../../examples/ui-pause/autopilot/pause.autopilot) another.
-- **Optional parts** (arcade2d, arcade3d, bitmap_fonts, characters, emitters, environments, gltf, physics2d, physics3d, shadows, vehicles) are off until enabled, before `wgf_app_run` or first in `init`: `wgf_app_enable_gltf()` for a glTF model, `wgf_app_enable_emitters()` for particles (wgf.zc line 11318). Without it, the part's calls and scene-file lines are refused, with an error naming the call.
+- **Optional parts** (arcade2d, arcade3d, bitmap_fonts, characters, emitters, environments, gltf, physics2d, physics3d, shadows, vehicles) are off until enabled, before `wgf_app_run` or first in `init`: `wgf_app_enable_gltf()` for a glTF model, `wgf_app_enable_emitters()` for particles (wgf.zc line 11358). Without it, the part's calls and scene-file lines are refused, with an error naming the call.
 - **Hot reload:** `cmake -B build -DHOT_RELOAD=ON`; `src/app.zc` is reloaded when saved, its globals retained (the template's README, "Hot reload").
 - **Examples in Zen C:** [Asteroids](../../examples/asteroids) (a whole game: 2D, scene files, sounds, touch controls, hot reload), [the template's app.zc](../../templates/zen-c/src/app.zc), and libwgf's examples for its worked lines, ported: [ui-pinned](../../examples/ui-pinned/src/main.zc) (UI over actors, skinned), [gfx-model](../../examples/gfx-model/src/main.zc) (a glTF model's parts), [ecs-scene-from-file](../../examples/ecs-scene-from-file/src/main.zc) (scenes as files), and [ecs-scenes](../../examples/ecs-scenes/src/main.zc) (the stage and its transitions); and one of its own, [ui-pause](../../examples/ui-pause/src/main.zc) (a pause menu, a health bar over a 2D actor, an autopilot).
 - **Guides to libwgf's file formats:** [Autopilot files: the `wgf-autopilot` format](docs/autopilot-files.md); [Scene files: the `wgf-scene` format](docs/scene-files.md).
 
 ## How do I...
 
-- **A health bar or a name tag over a character**: the UI placed each frame where the actor shows: `wgf_layer2d_world_to_screen` (line 4924) in 2D or `wgf_camera3d_world_to_screen` (line 3187) in 3D, then `wgf_ui_set_position` (line 10577) and `wgf_ui_progress` (line 10904), the bar's size the style's (`wgf_ui_set_style_value` (line 10963)). Example: [ui-pinned](../../examples/ui-pinned/src/main.zc).
-- **Buttons, panels, and bars drawn from the game's own art (nine-slice)**: a skin a widget: `wgf_ui_set_skin` (line 11083), `wgf_ui_set_skin_borders` (line 11102), `wgf_ui_set_skin_patch` (line 11125). Example: [ui-pinned](../../examples/ui-pinned/src/main.zc).
+- **A health bar or a name tag over a character**: the UI placed each frame where the actor shows: `wgf_layer2d_world_to_screen` (line 4924) in 2D or `wgf_camera3d_world_to_screen` (line 3187) in 3D, then `wgf_ui_set_position` (line 10617) and `wgf_ui_progress` (line 10944), the bar's size the style's (`wgf_ui_set_style_value` (line 11003)). Example: [ui-pinned](../../examples/ui-pinned/src/main.zc).
+- **Buttons, panels, and bars drawn from the game's own art (nine-slice)**: a skin a widget: `wgf_ui_set_skin` (line 11123), `wgf_ui_set_skin_borders` (line 11142), `wgf_ui_set_skin_patch` (line 11165). Example: [ui-pinned](../../examples/ui-pinned/src/main.zc).
 - **A part of a loaded model: a wheel, a hand, a turret**: `wgf_model_find_node` (line 5931) returns the glTF node's actor by its name, moved and parented to as any actor; a scene file addresses it by path (`actor car/wheel_fl`). Example: [gfx-model](../../examples/gfx-model/src/main.zc).
-- **Find an actor, or walk the tree**: `wgf_actor_find` (line 3053) by a path from a parent, `wgf_layer2d_find_actor` (line 4965) and `wgf_layer3d_find_actor` (line 5025) by a name anywhere on a layer, `wgf_actor_find_with_behavior` (line 8387), and `wgf_actor_get_child_count` (line 2927) with `wgf_actor_get_child` (line 2930).
-- **A level, a menu, or a whole scene as a file, not code**: a scene file: `wgf_scene_create_from_file` (line 8767) for a whole scene, `wgf_scene_file_spawn` (line 8845) for content, `wgf_prefab_spawn` (line 8875) for what is created during play. Example: [ecs-scene-from-file](../../examples/ecs-scene-from-file/src/main.zc).
-- **A pause menu**: the game suspended and a modal over it: `wgf_loop_set_suspended` (line 11550), then `wgf_ui_begin_modal` (line 10865), its buttons, and `wgf_ui_end_modal` (line 10867), closed where `wgf_ui_is_modal_cancelled` (line 10869); or a scene of its own pushed over play (`wgf_stage_push_scene` (line 8978)), not opaque (`wgf_scene_set_opaque` (line 8796)). Example: [ui-pause](../../examples/ui-pause/src/main.zc).
-- **A title screen, game over, the next level**: scenes on the stage: `wgf_stage_push_scene` (line 8978), `wgf_stage_pop_scene` (line 8980), `wgf_stage_replace_scene` (line 8982), with a transition (`wgf_stage_set_transition` (line 9007)) and a loading scene (`wgf_stage_set_loading_scene` (line 9038)). Example: [ecs-scenes](../../examples/ecs-scenes/src/main.zc).
+- **Find an actor, or walk the tree**: `wgf_actor_find` (line 3053) by a path from a parent, `wgf_layer2d_find_actor` (line 4965) and `wgf_layer3d_find_actor` (line 5025) by a name anywhere on a layer, `wgf_actor_find_with_behavior` (line 8427), and `wgf_actor_get_child_count` (line 2927) with `wgf_actor_get_child` (line 2930).
+- **A level, a menu, or a whole scene as a file, not code**: a scene file: `wgf_scene_create_from_file` (line 8807) for a whole scene, `wgf_scene_file_spawn` (line 8885) for content, `wgf_prefab_spawn` (line 8915) for what is created during play. Example: [ecs-scene-from-file](../../examples/ecs-scene-from-file/src/main.zc).
+- **A pause menu**: the game suspended and a modal over it: `wgf_loop_set_suspended` (line 11590), then `wgf_ui_begin_modal` (line 10905), its buttons, and `wgf_ui_end_modal` (line 10907), closed where `wgf_ui_is_modal_cancelled` (line 10909); or a scene of its own pushed over play (`wgf_stage_push_scene` (line 9018)), not opaque (`wgf_scene_set_opaque` (line 8836)). Example: [ui-pause](../../examples/ui-pause/src/main.zc).
+- **A title screen, game over, the next level**: scenes on the stage: `wgf_stage_push_scene` (line 9018), `wgf_stage_pop_scene` (line 9020), `wgf_stage_replace_scene` (line 9022), with a transition (`wgf_stage_set_transition` (line 9047)) and a loading scene (`wgf_stage_set_loading_scene` (line 9078)). Example: [ecs-scenes](../../examples/ecs-scenes/src/main.zc).
 - **One layout for a phone and a desktop**: `wgf_presentation_set` (line 6058): a design size fitted to any window, and the safe area for a HUD (`wgf_presentation_get_safe_visible` (line 6098)).
 - **Check the game without watching it**: an autopilot file plays it headless, expecting on what the game publishes with `wgf_probe_set_value` (line 1235) and `wgf_probe_set_text` (line 1255).
 
 ## Start, run, and fit the screen
 
 - **wgf.h**, wgf.zc lines 981–994: The version: libwgf's own, as text and as numbers.
-- **wgf_app.h**, wgf.zc lines 11225–11396: The runtime: app opens the window, starts and drives the layers below it, and runs the frame loop.
+- **wgf_app.h**, wgf.zc lines 11265–11436: The runtime: app opens the window, starts and drives the layers below it, and runs the frame loop.
 - **wgf_log.h**, wgf.zc lines 1133–1203: Logging to stderr, or to the browser console on the web.
-- **wgf_loop.h**, wgf.zc lines 11485–11609: The frame loop's timing, and the game suspended, which is how a game pauses (wgf_loop_set_suspended).
+- **wgf_loop.h**, wgf.zc lines 11525–11649: The frame loop's timing, and the game suspended, which is how a game pauses (wgf_loop_set_suspended).
 - **wgf_presentation.h**, wgf.zc lines 6020–6142: The presentation: a design size fitted to any window or screen, a phone's too.
-- **wgf_render.h**, wgf.zc lines 6144–6312: The frame gfx draws into: the window.
+- **wgf_render.h**, wgf.zc lines 6144–6315: The frame gfx draws into: the window.
 - **wgf_time.h**, wgf.zc lines 1418–1424: Time: the seconds since the runtime started, on a clock that never goes back.
 - **wgf_window.h**, wgf.zc lines 2131–2408: The application's window: its size, fullscreen, and the insets a phone's notch covers.
 
@@ -75,7 +75,7 @@ This is the index: what libwgf has, by what a game does with it. Look here befor
 - **wgf_layer2d.h**, wgf.zc lines 4890–4965: A 2D layer: the root of a 2D tree, in logical pixels from the top-left, with y down.
 - **wgf_layer3d.h**, wgf.zc lines 4967–5159: A 3D layer: the root of a 3D tree, seen through a 3D camera (wgf_camera3d.h).
 - **wgf_play_state.h**, wgf.zc lines 1205–1227: The state of whatever plays over time: for now, an audio voice and a model's animation.
-- **wgf_world.h**, wgf.zc lines 9139–9235: The simulation as a whole: libwgf's systems over the actors' components (wgf_component.h), the events they raise, and the simulated actors written out as text.
+- **wgf_world.h**, wgf.zc lines 9179–9275: The simulation as a whole: libwgf's systems over the actors' components (wgf_component.h), the events they raise, and the simulated actors written out as text.
 
 ## Draw in 2D: sprites, shapes, text, tile maps, particles
 
@@ -85,13 +85,13 @@ This is the index: what libwgf has, by what a game does with it. Look here befor
 - **wgf_emitter2d.h**, wgf.zc lines 3783–4117: A 2D particle emitter: an actor that owns many particles, on a 2D layer.
 - **wgf_font.h**, wgf.zc lines 4659–4738: A font: a TrueType or OpenType typeface, or a bitmap font, loaded from a file.
 - **wgf_image.h**, wgf.zc lines 4740–4888: An image on the CPU: RGBA pixels in memory, never on the GPU.
-- **wgf_shape2d.h**, wgf.zc lines 6325–6441: A 2D shape: an actor that draws a rectangle, a circle, a line, or a polygon on a 2D layer.
-- **wgf_sheet.h**, wgf.zc lines 6530–6622: Sprite sheets and 2D animation: a texture cut into frames, and clips a sprite plays by name.
-- **wgf_sprite.h**, wgf.zc lines 6624–6850: A sprite: an actor that shows a texture, or a region of one, on a 2D layer, or on a 3D layer as a billboard facing the camera.
-- **wgf_sprite_batch.h**, wgf.zc lines 6852–6943: A sprite batch: one actor that draws many quads of one texture on a 2D layer, in one draw.
-- **wgf_text.h**, wgf.zc lines 6945–7058: A text actor: a string drawn in a font.
-- **wgf_tilemap.h**, wgf.zc lines 7239–7569: A Tiled map (mapeditor.org), loaded as a resource (wgf_resource.h).
-- **wgf_tilemap_layer.h**, wgf.zc lines 7571–7646: A placed map's layer (WGF_ACTOR_KIND_TILEMAP_LAYER), created by wgf_tilemap_spawn.
+- **wgf_shape2d.h**, wgf.zc lines 6328–6444: A 2D shape: an actor that draws a rectangle, a circle, a line, or a polygon on a 2D layer.
+- **wgf_sheet.h**, wgf.zc lines 6533–6625: Sprite sheets and 2D animation: a texture cut into frames, and clips a sprite plays by name.
+- **wgf_sprite.h**, wgf.zc lines 6627–6853: A sprite: an actor that shows a texture, or a region of one, on a 2D layer, or on a 3D layer as a billboard facing the camera.
+- **wgf_sprite_batch.h**, wgf.zc lines 6855–6946: A sprite batch: one actor that draws many quads of one texture on a 2D layer, in one draw.
+- **wgf_text.h**, wgf.zc lines 6948–7098: A text actor: a string drawn in a font.
+- **wgf_tilemap.h**, wgf.zc lines 7279–7609: A Tiled map (mapeditor.org), loaded as a resource (wgf_resource.h).
+- **wgf_tilemap_layer.h**, wgf.zc lines 7611–7686: A placed map's layer (WGF_ACTOR_KIND_TILEMAP_LAYER), created by wgf_tilemap_spawn.
 
 ## Draw in 3D: models, materials, lights, shadows
 
@@ -103,8 +103,8 @@ This is the index: what libwgf has, by what a game does with it. Look here befor
 - **wgf_material.h**, wgf.zc lines 5321–5454: A material: how a surface is shaded, its base color, metallic, roughness, and textures read and set by name.
 - **wgf_mesh.h**, wgf.zc lines 5456–5681: A mesh: a shape's triangles on the GPU, drawn by the models created from it (wgf_model.h).
 - **wgf_model.h**, wgf.zc lines 5683–5981: A model: an actor that shows a mesh on a layer (wgf_layer3d.h), lit by the layer's lights.
-- **wgf_shader.h**, wgf.zc lines 6314–6323: A custom shader: a shader of your own that draws a material.
-- **wgf_shape3d.h**, wgf.zc lines 6443–6528: A 3D shape: an actor that draws a simple shape on a 3D layer (wgf_layer3d.h), in one color, unlit.
+- **wgf_shader.h**, wgf.zc lines 6317–6326: A custom shader: a shader of your own that draws a material.
+- **wgf_shape3d.h**, wgf.zc lines 6446–6531: A 3D shape: an actor that draws a simple shape on a 3D layer (wgf_layer3d.h), in one color, unlit.
 
 ## Move things over time: cameras that follow, tweens, curves
 
@@ -112,7 +112,7 @@ This is the index: what libwgf has, by what a game does with it. Look here befor
 - **wgf_fly.h**, wgf.zc lines 4477–4567: Cameras flown by input: free-fly and first-person.
 - **wgf_follow.h**, wgf.zc lines 4569–4657: Cameras that follow a target actor: 2D follow, 3D follow, and 3D orbit.
 - **wgf_spline.h**, wgf.zc lines 784–813: A spline: a path through or near a list of points.
-- **wgf_tween.h**, wgf.zc lines 9044–9137: Tweens: move a number, or an actor's position, turn, or scale, to a value over seconds on an ease (wgf_easing.h).
+- **wgf_tween.h**, wgf.zc lines 9084–9177: Tweens: move a number, or an actor's position, turn, or scale, to a value over seconds on an ease (wgf_easing.h).
 
 ## Input: keys, mouse, touch, gamepads, actions
 
@@ -127,43 +127,43 @@ This is the index: what libwgf has, by what a game does with it. Look here befor
 
 ## Sound and music
 
-- **wgf_audio.h**, wgf.zc lines 7648–7694: Audio as a whole: what every voice (wgf_voice.h) is played through.
-- **wgf_bus.h**, wgf.zc lines 7696–7755: Buses: what voices (wgf_voice.h) and plays (wgf_sound_play) are heard through.
-- **wgf_sound.h**, wgf.zc lines 7757–7903: Sounds: audio data, loaded when created.
-- **wgf_voice.h**, wgf.zc lines 7905–8115: Voices: a voice is one playing of a sound (wgf_sound.h).
+- **wgf_audio.h**, wgf.zc lines 7688–7734: Audio as a whole: what every voice (wgf_voice.h) is played through.
+- **wgf_bus.h**, wgf.zc lines 7736–7795: Buses: what voices (wgf_voice.h) and plays (wgf_sound_play) are heard through.
+- **wgf_sound.h**, wgf.zc lines 7797–7943: Sounds: audio data, loaded when created.
+- **wgf_voice.h**, wgf.zc lines 7945–8155: Voices: a voice is one playing of a sound (wgf_sound.h).
 
 ## Game logic on actors: behaviors and components
 
-- **wgf_behavior.h**, wgf.zc lines 8322–8389: Behaviors: your game's own code on an actor, named here and written in your game's language.
-- **wgf_bounds.h**, wgf.zc lines 8391–8438: Bounds (WGF_COMPONENT_BOUNDS): a rectangle that an actor's position is maintained within.
-- **wgf_component.h**, wgf.zc lines 8631–8699: Components: the simulation's data on an actor, run each tick by libwgf's systems (wgf_world.h).
-- **wgf_lifetime.h**, wgf.zc lines 8701–8708: A lifetime (WGF_COMPONENT_LIFETIME): seconds left, counted down each tick.
-- **wgf_motion.h**, wgf.zc lines 8710–8735: Motion (WGF_COMPONENT_MOTION): moves the actor by its velocity and turns it by its spin, each tick.
+- **wgf_behavior.h**, wgf.zc lines 8362–8429: Behaviors: your game's own code on an actor, named here and written in your game's language.
+- **wgf_bounds.h**, wgf.zc lines 8431–8478: Bounds (WGF_COMPONENT_BOUNDS): a rectangle that an actor's position is maintained within.
+- **wgf_component.h**, wgf.zc lines 8671–8739: Components: the simulation's data on an actor, run each tick by libwgf's systems (wgf_world.h).
+- **wgf_lifetime.h**, wgf.zc lines 8741–8748: A lifetime (WGF_COMPONENT_LIFETIME): seconds left, counted down each tick.
+- **wgf_motion.h**, wgf.zc lines 8750–8775: Motion (WGF_COMPONENT_MOTION): moves the actor by its velocity and turns it by its spin, each tick.
 
 ## Collisions and physics
 
-- **wgf_arcade2d.h**, wgf.zc lines 8117–8216: The arcade body (WGF_COMPONENT_ARCADE2D): an arcade box that moves its actor each tick by its velocity and gravity.
-- **wgf_arcade3d.h**, wgf.zc lines 8218–8320: The 3D arcade body (WGF_COMPONENT_ARCADE3D): an arcade box that moves its actor each tick by its velocity and gravity, the 2D arcade body's (wgf_arcade2d.h) in 3D.
-- **wgf_body2d.h**, wgf.zc lines 9237–9470: A body (WGF_COMPONENT_BODY2D, wgf_component.h): an actor in the 2D physics world (wgf_physics2d.h), as a rigid shape, or a character (see wgf_body2d_is_grounded).
-- **wgf_body3d.h**, wgf.zc lines 9716–9902: A body (WGF_COMPONENT_BODY3D, wgf_component.h): an actor in the physics world (wgf_physics3d.h), as a rigid shape.
+- **wgf_arcade2d.h**, wgf.zc lines 8157–8256: The arcade body (WGF_COMPONENT_ARCADE2D): an arcade box that moves its actor each tick by its velocity and gravity.
+- **wgf_arcade3d.h**, wgf.zc lines 8258–8360: The 3D arcade body (WGF_COMPONENT_ARCADE3D): an arcade box that moves its actor each tick by its velocity and gravity, the 2D arcade body's (wgf_arcade2d.h) in 3D.
+- **wgf_body2d.h**, wgf.zc lines 9277–9510: A body (WGF_COMPONENT_BODY2D, wgf_component.h): an actor in the 2D physics world (wgf_physics2d.h), as a rigid shape, or a character (see wgf_body2d_is_grounded).
+- **wgf_body3d.h**, wgf.zc lines 9756–9942: A body (WGF_COMPONENT_BODY3D, wgf_component.h): an actor in the physics world (wgf_physics3d.h), as a rigid shape.
 - **wgf_collide2d.h**, wgf.zc lines 138–360: 2D collision as plain math, without an actor or collider.
 - **wgf_collide3d.h**, wgf.zc lines 362–576: 3D collision as plain math, without an actor or body.
-- **wgf_collider.h**, wgf.zc lines 8440–8629: A collider (WGF_COMPONENT_COLLIDER): a shape that overlaps other colliders as a trigger.
-- **wgf_joint2d.h**, wgf.zc lines 9472–9614: A joint (WGF_COMPONENT_JOINT2D, wgf_component.h): an actor's body (wgf_body2d.h) held to its target's body, or to the world, on Box2D.
-- **wgf_physics2d.h**, wgf.zc lines 9616–9714: Physics in 2D: rigid bodies on actors (wgf_body2d.h), on Box2D.
-- **wgf_physics3d.h**, wgf.zc lines 9904–9996: Physics in 3D: rigid bodies on actors (wgf_body3d.h), and wheeled vehicles (wgf_vehicle.h).
-- **wgf_vehicle.h**, wgf.zc lines 9998–10142: A wheeled vehicle (WGF_COMPONENT_VEHICLE, wgf_component.h), on an actor with a dynamic body (wgf_body3d.h).
+- **wgf_collider.h**, wgf.zc lines 8480–8669: A collider (WGF_COMPONENT_COLLIDER): a shape that overlaps other colliders as a trigger.
+- **wgf_joint2d.h**, wgf.zc lines 9512–9654: A joint (WGF_COMPONENT_JOINT2D, wgf_component.h): an actor's body (wgf_body2d.h) held to its target's body, or to the world, on Box2D.
+- **wgf_physics2d.h**, wgf.zc lines 9656–9754: Physics in 2D: rigid bodies on actors (wgf_body2d.h), on Box2D.
+- **wgf_physics3d.h**, wgf.zc lines 9944–10036: Physics in 3D: rigid bodies on actors (wgf_body3d.h), and wheeled vehicles (wgf_vehicle.h).
+- **wgf_vehicle.h**, wgf.zc lines 10038–10182: A wheeled vehicle (WGF_COMPONENT_VEHICLE, wgf_component.h), on an actor with a dynamic body (wgf_body3d.h).
 
 ## UI: menus, HUD, health bars, skinned widgets
 
-- **wgf_document.h**, wgf.zc lines 10144–10292: Documents: menus written as files, in RML (HTML-like markup) styled with RCSS (CSS-like style sheets), as RmlUi reads them.
-- **wgf_ui.h**, wgf.zc lines 10294–11223: Game UI in immediate mode, each frame described as it is now: menus, buttons, sliders, bars, modals (a pause menu, a question), and tiles (a level or an item to choose).
+- **wgf_document.h**, wgf.zc lines 10184–10332: Documents: menus written as files, in RML (HTML-like markup) styled with RCSS (CSS-like style sheets), as RmlUi reads them.
+- **wgf_ui.h**, wgf.zc lines 10334–11263: Game UI in immediate mode, each frame described as it is now: menus, buttons, sliders, bars, modals (a pause menu, a question), and tiles (a level or an item to choose).
 
 ## Scenes, levels, and prefabs: a game's structure, in files
 
-- **wgf_scene.h**, wgf.zc lines 8737–8816: A scene: one part of a game that is shown and run as a whole, such as a title, play, a pause menu, or game over.
-- **wgf_scene_file.h**, wgf.zc lines 8818–8913: A scene file: a text file of actor trees and prefabs, loaded as a resource.
-- **wgf_stage.h**, wgf.zc lines 8915–9042: The stage: the one stack of scenes (wgf_scene.h) a game is shown as, and the change from one to the next.
+- **wgf_scene.h**, wgf.zc lines 8777–8856: A scene: one part of a game that is shown and run as a whole, such as a title, play, a pause menu, or game over.
+- **wgf_scene_file.h**, wgf.zc lines 8858–8953: A scene file: a text file of actor trees and prefabs, loaded as a resource.
+- **wgf_stage.h**, wgf.zc lines 8955–9082: The stage: the one stack of scenes (wgf_scene.h) a game is shown as, and the change from one to the next.
 
 ## Loading, files, saves, and downloads
 
@@ -171,13 +171,13 @@ This is the index: what libwgf has, by what a game does with it. Look here befor
 - **wgf_fs.h**, wgf.zc lines 996–1076: Local file storage that works the same on every platform.
 - **wgf_resource.h**, wgf.zc lines 1267–1369: Resources: the shared, reference-counted data that objects use, such as a texture, mesh, material, font, environment, or shader.
 - **wgf_text_buffer.h**, wgf.zc lines 2831–2870: A text buffer: text in memory, UTF-8, which libwgf stores so it isn't passed in each time.
-- **wgf_texture.h**, wgf.zc lines 7060–7237: A texture: an image on the GPU, loaded from a file.
+- **wgf_texture.h**, wgf.zc lines 7100–7277: A texture: an image on the GPU, loaded from a file.
 
 ## Testing and debugging without watching
 
-- **wgf_debug.h**, wgf.zc lines 11398–11483: For an application under development: a frame-rate overlay, and each frame's stats, read as they are or recorded over a run.
+- **wgf_debug.h**, wgf.zc lines 11438–11523: For an application under development: a frame-rate overlay, and each frame's stats, read as they are or recorded over a run.
 - **wgf_probe.h**, wgf.zc lines 1229–1265: Probes: named numbers or text that an application publishes about itself, such as "score", "lives", or the screen it is on.
-- **wgf_replay.h**, wgf.zc lines 11611–11692: Input that the application records and plays back itself, as it runs: a demo, an attract mode, a ghost, or a bug report's steps.
+- **wgf_replay.h**, wgf.zc lines 11651–11732: Input that the application records and plays back itself, as it runs: a demo, an attract mode, a ghost, or a bug report's steps.
 
 ## Math and random numbers
 

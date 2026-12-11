@@ -1,6 +1,6 @@
 # @NAME@
 
-An application on [libwgf](https://github.com/whirlinggizmo/libwgf), in Zen C.
+An application on libwgf, in Zen C.
 
 ```sh
 cmake -B build && cmake --build build && ./build/@NAME@          # on the desktop
