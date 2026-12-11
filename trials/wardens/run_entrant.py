@@ -53,10 +53,10 @@ NAME = 'wardens'
 FREE_GB = 20  # the disk a run requires free: its builds
 ZC = Path(shutil.which('zc') or Path.home() / 'toolchains' / 'zenc' / 'bin' / 'zc')
 LIBWGF_PARTS = ('bin', 'cmake', 'include', 'shaders', 'lib/linux-x64')
-# Claude Code's own session variables, so the entrant starts as a session of its own (libwgf's and helix's list).
-CLAUDE_VARS = ('CLAUDECODE', 'CLAUDE_CODE_ENTRYPOINT', 'CLAUDE_CODE_CHILD_SESSION', 'CLAUDE_CODE_SESSION_ID', 'CLAUDE_PID',
-               'CLAUDE_CODE_MESSAGING_SOCKET', 'CLAUDE_CODE_MESSAGING_TOKEN', 'CLAUDE_CODE_BRIDGE_SESSION_ID',
-               'CLAUDE_CODE_SESSION_ATTENDED', 'CLAUDE_CODE_EXECPATH', 'CLAUDE_EFFORT')
+# Dropped from the entrant's environment, with every CLAUDE* variable: Claude Code's own session's, by
+# their prefix rather than a list, so the entrant starts as a session of its own (a list missed
+# CLAUDE_CODE_CHILD_NOTES_DIR).
+DROPPED = ('XAUTHORITY', 'WAYLAND_DISPLAY', 'DBUS_SESSION_BUS_ADDRESS', 'ZC_ROOT')
 
 
 def log(entrant, line):
@@ -124,8 +124,8 @@ def environment(entrant, inputs, display):
     copied libwgf, zc on the PATH, and saves and a cache of the entrant's own."""
     env = dict(os.environ, DISPLAY=display['DISPLAY'], LIBGL_ALWAYS_SOFTWARE='1', XDG_SESSION_TYPE='x11',
                WGF_HOME=str(inputs / 'libwgf'))
-    for k in ('XAUTHORITY', 'WAYLAND_DISPLAY', 'DBUS_SESSION_BUS_ADDRESS', 'ZC_ROOT') + CLAUDE_VARS:
-        env.pop(k, None)
+    for k in [k for k in env if k in DROPPED or k.startswith('CLAUDE')]:
+        env.pop(k)
     env['PATH'] = f'{ZC.parent}{os.pathsep}{env.get("PATH", "")}'
     home = entrant.parent / '.home' / entrant.name
     env.update(XDG_DATA_HOME=str(home / 'data'), XDG_CACHE_HOME=str(home / 'cache'))
