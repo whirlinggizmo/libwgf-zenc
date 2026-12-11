@@ -31,6 +31,7 @@ This is the index: what libwgf has, by what a game does with it. Look here befor
 
 ## Zen C
 
+- **The language:** what differs from C is in zc's own `llms.txt`, 8 KB: read it whole, before writing Zen C. It is in zc's share directory (the last line `zc --paths` prints), or, where the installed zc doesn't have it, [online](https://raw.githubusercontent.com/robknopf/zenc-hotreload/601fc4ea/llms.txt). For what both it and libwgf have, use libwgf's: `wgf_rng_next_range` rather than `std/random.zc`, `wgf_loop_get_frame_delta_time` rather than `std/time.zc`.
 - **A new application:** `python3 tools/new.py <dir>` in libwgf-zenc (CMake for the desktop, the web, and Android; [its README](../../templates/zen-c/README.md)). Its game code is `src/app.zc`.
 - **Running:** `wgf_app_run(init, tick, frame, shutdown, user)`, each callback a `fn name(user: void*)` or `NULL`. `tick` runs at a fixed rate, for the simulation; `frame` once a frame, for drawing.
 - **Handles:** each kind is a type of its own (`wgf_actor_t`, `wgf_texture_t`), and `0` is none (`if a != 0`). One kind isn't accepted where another goes. A call accepting any handle (`wgf_resource_release`, `wgf_resource_get_status`, `wgf_resource_get_path`, `wgf_handle_is_alive`, `wgf_handle_get_kind_name`) is passed a cast: `wgf_resource_release((wgf_handle_t)sound)`. A number is made a handle the same way: `(wgf_actor_t)events[i + 1]` (`wgf_world_pop_events`).

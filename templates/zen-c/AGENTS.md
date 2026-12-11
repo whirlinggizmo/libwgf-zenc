@@ -2,6 +2,10 @@
 
 @NAME@ is a game on [libwgf](https://github.com/whirlinggizmo/libwgf), in Zen C. The README states how it is built, run, and hot reloaded.
 
+## Before writing Zen C
+
+Zen C isn't C, and isn't Rust: read zc's `llms.txt` whole, what differs from C, in 8 KB. It is in zc's share directory (the last line `zc --paths` prints), or, where the installed zc doesn't have it, at https://raw.githubusercontent.com/robknopf/zenc-hotreload/601fc4ea/llms.txt. It suffices: zc's README and `std/` needn't be read.
+
 ## Before writing something a game usually requires
 
 Read libwgf's index for Zen C, `@WGF_ZENC@/bindings/zenc/llms.txt`, whole: what libwgf has, a line a header, by what a game does with it, and what is Zen C's alone (the import, the callbacks, the handles and their cast). A health bar over a character, a menu drawn from the game's art, a pause menu, a level in a file, a camera that follows, a timer's ease: each is a call. Write it yourself only when the index doesn't have it.
