@@ -6,7 +6,7 @@ entrants (libwgf's tools/run_entrant.py, whose zenc engine, removed at libwgf a2
 replaces), so its cost and grade read beside theirs.
 
     python3 trials/wardens/run_entrant.py <entrant> --inputs <dir> [--helix <checkout>]
-        [--model sonnet] [--hours 3] [--command CMD] [--who NAME]
+        [--model sonnet] [--hours 3] [--command CMD] [--who NAME] [--expect 45]
 
 --inputs names what the trial's entrants share, read-only, made at the first run if it isn't
 there yet:
@@ -151,10 +151,12 @@ def main():
     parser.add_argument('--hours', type=float, default=3)
     parser.add_argument('--command')
     parser.add_argument('--who', default='libwgf-zenc', help="the session the run is quiet-turn's")
+    parser.add_argument('--expect', type=int, default=45,
+                        help="the minutes quiet-turn is told the run takes (November's took 19 to 27)")
     args = parser.parse_args()
     queue = shutil.which('quiet-turn')
     if queue and not args.command and 'machine' not in os.environ.get('QUIET_TURN_HELD', '').split(','):
-        os.execv(queue, [queue, 'run', '--who', args.who, '--note', f'Wardens entrant {args.entrant.name}', '--',
+        os.execv(queue, [queue, 'run', '--who', args.who, '--expect', str(args.expect), '--note', f'Wardens entrant {args.entrant.name}', '--',
                          sys.executable, os.path.abspath(sys.argv[0]), *sys.argv[1:]])
     entrant, inputs, helix = args.entrant.resolve(), args.inputs.resolve(), args.helix.resolve()
     if not (helix / 'docs/trials/templates/wardens/spec.md').exists():

@@ -51,7 +51,7 @@ def main():
         shots += ['--click', args.click]
     queue = shutil.which('quiet-turn')
     if queue and 'machine' not in os.environ.get('QUIET_TURN_HELD', '').split(','):
-        shots = [queue, 'run', '--who', args.who, '--note', f'Wardens grading shots {run.name}', '--'] + shots
+        shots = [queue, 'run', '--who', args.who, '--expect', '5', '--note', f'Wardens grading shots {run.name}', '--'] + shots
     code = subprocess.run(shots, cwd=run).returncode
     if code != 0 or args.title:
         return code
