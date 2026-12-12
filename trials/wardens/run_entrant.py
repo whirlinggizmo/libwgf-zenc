@@ -29,7 +29,8 @@ binary and the toolchains (zc among them) read-only, the inputs read-only, and o
 (its session), its directory and its saves (.home/<name> beside it) writable; ~/.claude.json
 copied in. /dev's devices, the user's /run sockets and /tmp are hidden but for a private
 display's socket (helix's private_display, Xvfb drawn by Mesa on the CPU), without sound. The
-JSON result (usage, cost, turns, duration) goes to result.json, stderr to stderr.log, the start
+JSON result (usage, cost, turns, duration) goes to result.json, as claude writes it, and the
+session's totals from its transcript to transcript.json, stderr to stderr.log, the start
 and end to run.log.
 
 The runs go in ~/projects/local/trials/libwgf-zenc/<date>-wardens/ on coinspinner (each binding's
@@ -63,6 +64,9 @@ LIBWGF_PARTS = ('bin', 'cmake', 'include', 'shaders', 'lib/linux-x64')
 # Dropped from the entrant's environment, with every CLAUDE* variable: Claude Code's own session's, by
 # their prefix rather than a list, so the entrant starts as a session of its own (a list missed
 # CLAUDE_CODE_CHILD_NOTES_DIR).
+# The entrant's tools, the only ones it has (--tools; --allowedTools only approves them): a tool
+# such as Monitor woke a session after its answer, and claude's result then held that last turn alone.
+TOOLS = 'Bash,Read,Write,Edit,Glob,Grep'
 DROPPED = ('XAUTHORITY', 'WAYLAND_DISPLAY', 'DBUS_SESSION_BUS_ADDRESS', 'ZC_ROOT')
 
 
@@ -144,35 +148,45 @@ def environment(entrant, inputs, display):
     return env
 
 
-def from_transcript(entrant, hours):
-    """result.json for an entrant stopped at its deadline, which wrote none (libwgf's, ba657276):
-    its assistant messages and tokens, summed from its session's transcript, the newest under ~/.claude/projects
-    for its directory (the path, each character but a letter or a digit a hyphen), each message id
-    once. Neither its cost nor its turns are worked out: no price is kept here,
-    and claude's turns aren't its messages (libwgf-beef's beef.001: 54 against 64)."""
+def transcript_totals(entrant):
+    """The session's totals from its transcript, the newest under ~/.claude/projects for the
+    entrant's directory (the path, each character but a letter or a digit a hyphen): its
+    assistant messages (each id once), their summed usage, and its first and last timestamps.
+    claude's own result.json can hold less than the session (a session woken after its answer
+    reports that last turn alone, libwgf-beef found), so these are written beside it."""
     import re
     folder = Path.home() / '.claude' / 'projects' / re.sub(r'[^A-Za-z0-9]', '-', str(entrant))
     transcripts = sorted(folder.glob('*.jsonl'), key=lambda p: p.stat().st_mtime) if folder.is_dir() else []
     usage = {'input_tokens': 0, 'output_tokens': 0, 'cache_creation_input_tokens': 0, 'cache_read_input_tokens': 0}
-    seen = set()
+    seen, stamps = set(), []
     if transcripts:
         for line in transcripts[-1].read_text(encoding='utf-8', errors='replace').splitlines():
             try:
                 entry = json.loads(line)
             except ValueError:
                 continue
-            message = entry.get('message') if isinstance(entry, dict) else None
+            if not isinstance(entry, dict):
+                continue
+            if entry.get('timestamp'):
+                stamps.append(entry['timestamp'])
+            message = entry.get('message')
             if entry.get('type') != 'assistant' or not isinstance(message, dict) or message.get('id') in seen:
                 continue
             seen.add(message.get('id'))
             for key in usage:
                 usage[key] += int((message.get('usage') or {}).get(key) or 0)
+    return {'assistant_messages': len(seen), 'usage': usage, 'first': min(stamps) if stamps else None,
+            'last': max(stamps) if stamps else None, 'transcript': str(transcripts[-1]) if transcripts else None}
+
+
+def from_transcript(entrant, hours, totals):
+    """result.json for an entrant stopped at its deadline, which wrote none (libwgf's, ba657276):
+    the transcript's totals, without a cost or turns (no price is kept here, and claude's turns
+    aren't its messages: libwgf-beef's beef.001, 54 against 64)."""
     result = {'type': 'result', 'subtype': 'error_timeout', 'is_error': True, 'duration_ms': int(hours * 3600 * 1000),
-              'num_turns': None, 'assistant_messages': len(seen), 'usage': usage, 'total_cost_usd': None,
-              'transcript': str(transcripts[-1]) if transcripts else None,
+              'num_turns': None, 'total_cost_usd': None, **totals,
               'note': 'stopped at its deadline: made by run_entrant.py from the transcript'}
     (entrant / 'result.json').write_text(json.dumps(result, indent=2) + '\n', encoding='utf-8')
-
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -224,15 +238,17 @@ def main():
             log(entrant, 'start')
             brief = (entrant / 'brief.md').read_text(encoding='utf-8')
             command = ['claude', '-p', brief, '--model', args.model, '--output-format', 'json',
-                       '--allowedTools', 'Bash,Read,Write,Edit,Glob,Grep']
+                       '--tools', TOOLS, '--allowedTools', TOOLS]
             with open(entrant / 'result.json', 'w') as out, open(entrant / 'stderr.log', 'w') as err:
                 try:
                     code = subprocess.run(wrap + command, env=env, stdout=out, stderr=err, pass_fds=fds,
                                           timeout=args.hours * 3600).returncode
                 except subprocess.TimeoutExpired:
                     code = 'timeout'
+            totals = transcript_totals(entrant)
+            (entrant / 'transcript.json').write_text(json.dumps(totals, indent=2) + '\n', encoding='utf-8')
             if code == 'timeout':  # result.json closed, empty: made from the transcript
-                from_transcript(entrant, args.hours)
+                from_transcript(entrant, args.hours, totals)
             log(entrant, f'end exit {code}')
     return 0
 
