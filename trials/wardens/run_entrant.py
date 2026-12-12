@@ -38,7 +38,8 @@ trials in ~/projects/local/trials/<binding>/), the inputs in its inputs/.
 A run is a trial build of this machine's shared queue (`quiet-turn build --trial`, ~/.local/bin;
 --who names the run's session, libwgf-zenc by default): it runs beside ordinary builds and up to
 two other trials, never during a quiet turn (Rob's, 2026-12-11). So its wall-clock time isn't
-comparable; its cost, turns and grade are. Where quiet-turn isn't installed, or the caller holds
+comparable; its cost, turns and grade are. An entrant stopped at its deadline writes no result:
+result.json is then made from its session's transcript, its turns and tokens, without a cost. Where quiet-turn isn't installed, or the caller holds
 the machine's turn already (QUIET_TURN_HELD), it runs at once.
 
 --command runs a shell command in the entrant's environment in place of claude, to check the
@@ -143,6 +144,35 @@ def environment(entrant, inputs, display):
     return env
 
 
+def from_transcript(entrant, hours):
+    """result.json for an entrant stopped at its deadline, which wrote none (libwgf's, ba657276):
+    its turns and tokens, summed from its session's transcript, the newest under ~/.claude/projects
+    for its directory (the path, each character but a letter or a digit a hyphen), each message id
+    once. Its cost isn't worked out: no price is kept here."""
+    import re
+    folder = Path.home() / '.claude' / 'projects' / re.sub(r'[^A-Za-z0-9]', '-', str(entrant))
+    transcripts = sorted(folder.glob('*.jsonl'), key=lambda p: p.stat().st_mtime) if folder.is_dir() else []
+    usage = {'input_tokens': 0, 'output_tokens': 0, 'cache_creation_input_tokens': 0, 'cache_read_input_tokens': 0}
+    seen = set()
+    if transcripts:
+        for line in transcripts[-1].read_text(encoding='utf-8', errors='replace').splitlines():
+            try:
+                entry = json.loads(line)
+            except ValueError:
+                continue
+            message = entry.get('message') if isinstance(entry, dict) else None
+            if entry.get('type') != 'assistant' or not isinstance(message, dict) or message.get('id') in seen:
+                continue
+            seen.add(message.get('id'))
+            for key in usage:
+                usage[key] += int((message.get('usage') or {}).get(key) or 0)
+    result = {'type': 'result', 'subtype': 'error_timeout', 'is_error': True, 'duration_ms': int(hours * 3600 * 1000),
+              'num_turns': len(seen), 'usage': usage, 'total_cost_usd': None,
+              'transcript': str(transcripts[-1]) if transcripts else None,
+              'note': 'stopped at its deadline: made by run_entrant.py from the transcript'}
+    (entrant / 'result.json').write_text(json.dumps(result, indent=2) + '\n', encoding='utf-8')
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument('entrant', type=Path)
@@ -156,7 +186,9 @@ def main():
                         help="the minutes quiet-turn is told the run takes (November's took 19 to 27)")
     args = parser.parse_args()
     queue = shutil.which('quiet-turn')
-    if queue and not args.command and 'machine' not in os.environ.get('QUIET_TURN_HELD', '').split(','):
+    if (queue and not args.command and not os.environ.get('WGF_ENTRANT_QUEUED')
+            and 'machine' not in os.environ.get('QUIET_TURN_HELD', '').split(',')):
+        os.environ['WGF_ENTRANT_QUEUED'] = '1'  # the run within the trial build doesn't queue again
         os.execv(queue, [queue, 'build', '--trial', '--who', args.who, '--expect', str(args.expect), '--note', f'Wardens entrant {args.entrant.name}', '--',
                          sys.executable, os.path.abspath(sys.argv[0]), *sys.argv[1:]])
     entrant, inputs, helix = args.entrant.resolve(), args.inputs.resolve(), args.helix.resolve()
@@ -198,6 +230,8 @@ def main():
                                           timeout=args.hours * 3600).returncode
                 except subprocess.TimeoutExpired:
                     code = 'timeout'
+            if code == 'timeout':  # result.json closed, empty: made from the transcript
+                from_transcript(entrant, args.hours)
             log(entrant, f'end exit {code}')
     return 0
 
