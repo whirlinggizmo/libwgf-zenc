@@ -39,7 +39,7 @@ A run is a trial build of this machine's shared queue (`quiet-turn build --trial
 --who names the run's session, libwgf-zenc by default): it runs beside ordinary builds and up to
 two other trials, never during a quiet turn (Rob's, 2026-12-11). So its wall-clock time isn't
 comparable; its cost, turns and grade are. An entrant stopped at its deadline writes no result:
-result.json is then made from its session's transcript, its turns and tokens, without a cost. Where quiet-turn isn't installed, or the caller holds
+result.json is then made from its session's transcript, its tokens, without a cost or turns. Where quiet-turn isn't installed, or the caller holds
 the machine's turn already (QUIET_TURN_HELD), it runs at once.
 
 --command runs a shell command in the entrant's environment in place of claude, to check the
@@ -146,9 +146,10 @@ def environment(entrant, inputs, display):
 
 def from_transcript(entrant, hours):
     """result.json for an entrant stopped at its deadline, which wrote none (libwgf's, ba657276):
-    its turns and tokens, summed from its session's transcript, the newest under ~/.claude/projects
+    its assistant messages and tokens, summed from its session's transcript, the newest under ~/.claude/projects
     for its directory (the path, each character but a letter or a digit a hyphen), each message id
-    once. Its cost isn't worked out: no price is kept here."""
+    once. Neither its cost nor its turns are worked out: no price is kept here,
+    and claude's turns aren't its messages (libwgf-beef's beef.001: 54 against 64)."""
     import re
     folder = Path.home() / '.claude' / 'projects' / re.sub(r'[^A-Za-z0-9]', '-', str(entrant))
     transcripts = sorted(folder.glob('*.jsonl'), key=lambda p: p.stat().st_mtime) if folder.is_dir() else []
@@ -167,7 +168,7 @@ def from_transcript(entrant, hours):
             for key in usage:
                 usage[key] += int((message.get('usage') or {}).get(key) or 0)
     result = {'type': 'result', 'subtype': 'error_timeout', 'is_error': True, 'duration_ms': int(hours * 3600 * 1000),
-              'num_turns': len(seen), 'usage': usage, 'total_cost_usd': None,
+              'num_turns': None, 'assistant_messages': len(seen), 'usage': usage, 'total_cost_usd': None,
               'transcript': str(transcripts[-1]) if transcripts else None,
               'note': 'stopped at its deadline: made by run_entrant.py from the transcript'}
     (entrant / 'result.json').write_text(json.dumps(result, indent=2) + '\n', encoding='utf-8')
