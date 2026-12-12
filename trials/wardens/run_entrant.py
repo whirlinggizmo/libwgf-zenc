@@ -35,10 +35,11 @@ and end to run.log.
 The runs go in ~/projects/local/trials/libwgf-zenc/<date>-wardens/ on coinspinner (each binding's
 trials in ~/projects/local/trials/<binding>/), the inputs in its inputs/.
 
-A run waits for this machine's quiet turn, one queue shared with the other sessions (`quiet-turn
-run`, ~/.local/bin; --who names the run's session, libwgf-zenc by default), and holds it to its end;
-where quiet-turn isn't installed, or the caller holds the turn already (QUIET_TURN_HELD), it runs at
-once. One run is one turn.
+A run is a trial build of this machine's shared queue (`quiet-turn build --trial`, ~/.local/bin;
+--who names the run's session, libwgf-zenc by default): it runs beside ordinary builds and up to
+two other trials, never during a quiet turn (Rob's, 2026-12-11). So its wall-clock time isn't
+comparable; its cost, turns and grade are. Where quiet-turn isn't installed, or the caller holds
+the machine's turn already (QUIET_TURN_HELD), it runs at once.
 
 --command runs a shell command in the entrant's environment in place of claude, to check the
 harness, without waiting for a turn. Linux only (bubblewrap, Xvfb). Python, standard library only.
@@ -156,7 +157,7 @@ def main():
     args = parser.parse_args()
     queue = shutil.which('quiet-turn')
     if queue and not args.command and 'machine' not in os.environ.get('QUIET_TURN_HELD', '').split(','):
-        os.execv(queue, [queue, 'run', '--who', args.who, '--expect', str(args.expect), '--note', f'Wardens entrant {args.entrant.name}', '--',
+        os.execv(queue, [queue, 'build', '--trial', '--who', args.who, '--expect', str(args.expect), '--note', f'Wardens entrant {args.entrant.name}', '--',
                          sys.executable, os.path.abspath(sys.argv[0]), *sys.argv[1:]])
     entrant, inputs, helix = args.entrant.resolve(), args.inputs.resolve(), args.helix.resolve()
     if not (helix / 'docs/trials/templates/wardens/spec.md').exists():
