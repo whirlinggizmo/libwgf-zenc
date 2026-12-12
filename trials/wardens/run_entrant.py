@@ -6,7 +6,7 @@ entrants (libwgf's tools/run_entrant.py, whose zenc engine, removed at libwgf a2
 replaces), so its cost and grade read beside theirs.
 
     python3 trials/wardens/run_entrant.py <entrant> --inputs <dir> [--helix <checkout>]
-        [--model sonnet] [--hours 3] [--command CMD] [--who NAME] [--expect 45]
+        [--model sonnet] [--hours 3] [--command CMD] [--who NAME] [--expect 60]
 
 --inputs names what the trial's entrants share, read-only, made at the first run if it isn't
 there yet:
@@ -197,8 +197,8 @@ def main():
     parser.add_argument('--hours', type=float, default=3)
     parser.add_argument('--command')
     parser.add_argument('--who', default='libwgf-zenc', help="the session the run is quiet-turn's")
-    parser.add_argument('--expect', type=int, default=45,
-                        help="the minutes quiet-turn is told the run takes (November's took 19 to 27)")
+    parser.add_argument('--expect', type=int, default=60,
+                        help="the minutes quiet-turn is told the run takes (November's took 19 to 27; December's 29 to 53+)")
     args = parser.parse_args()
     queue = shutil.which('quiet-turn')
     if (queue and not args.command and not os.environ.get('WGF_ENTRANT_QUEUED')
