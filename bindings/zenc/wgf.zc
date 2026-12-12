@@ -32,6 +32,8 @@ include <wgf_mouse.h>
 include <wgf_tilt.h>
 include <wgf_touch.h>
 include <wgf_window.h>
+include <wgf_http.h>
+include <wgf_websocket.h>
 include <wgf_asset.h>
 include <wgf_text_buffer.h>
 include <wgf_actor.h>
@@ -68,6 +70,7 @@ include <wgf_tilemap.h>
 include <wgf_tilemap_layer.h>
 include <wgf_audio.h>
 include <wgf_bus.h>
+include <wgf_effect.h>
 include <wgf_sound.h>
 include <wgf_voice.h>
 include <wgf_arcade2d.h>
@@ -100,6 +103,8 @@ include <wgf_replay.h>
 alias wgf_handle_t = u32;
 opaque alias wgf_fs_task_t = u32;
 opaque alias wgf_rng_t = u32;
+opaque alias wgf_http_task_t = u32;
+opaque alias wgf_websocket_t = u32;
 opaque alias wgf_asset_task_t = u32;
 opaque alias wgf_text_buffer_t = u32;
 opaque alias wgf_actor_t = u32;
@@ -116,6 +121,7 @@ opaque alias wgf_image_t = u32;
 opaque alias wgf_mesh_t = u32;
 opaque alias wgf_tilemap_t = u32;
 opaque alias wgf_bus_t = u32;
+opaque alias wgf_effect_t = u32;
 opaque alias wgf_sound_t = u32;
 opaque alias wgf_voice_t = u32;
 opaque alias wgf_scene_file_t = u32;
@@ -2731,6 +2737,163 @@ extern fn wgf_window_get_os() -> wgf_window_os_t;
 
 /// Returns whether the application runs in a web page.
 extern fn wgf_window_is_web() -> bool;
+
+// ---- wgf_http.h ----
+// HTTP requests: a leaderboard, a login, a web service. A request returns a task at once, which
+// is polled until it is DONE:
+//
+//     task = wgf_http_request("GET", "https://example.com/scores", NULL, NULL, 0);
+//     ...each frame, until it isn't PENDING:
+//     if (wgf_http_task_get_status(task) == WGF_HTTP_TASK_STATUS_DONE) {
+//         if (wgf_http_task_get_response_code(task) == 200) show(wgf_http_task_get_text(task));
+//         wgf_http_task_destroy(task);
+//     }
+//
+// - Use wgf_asset.h for a game's own files: it caches them.
+// - A status changes at the start of a frame, never inside a call.
+// - On the web the browser makes the request: another site's server must allow the page's
+//   (CORS), and a page on https can't request an http URL.
+// - Natively the system's client makes it: WinHTTP on Windows, libcurl on Linux, and Java's on
+//   Android. On macOS every request fails.
+// - Redirects are followed. A server's certificate is always verified.
+
+// An HTTP task: what a request returns, polled until it isn't PENDING: a handle of kind
+// "net.http_task".
+
+
+extern wgf_http_task_status_t;
+extern let WGF_HTTP_TASK_STATUS_NONE: wgf_http_task_status_t;
+extern let WGF_HTTP_TASK_STATUS_PENDING: wgf_http_task_status_t;
+extern let WGF_HTTP_TASK_STATUS_DONE: wgf_http_task_status_t;
+extern let WGF_HTTP_TASK_STATUS_FAILED: wgf_http_task_status_t;
+
+/// Requests `url`, and returns a task.
+///
+/// - `method` is the request's method, such as "GET", "POST", "PUT", or "DELETE". Android's client
+///   doesn't have "PATCH".
+/// - `headers` is the request's headers, one "Name: value" a line. NULL or "" sends none of the
+///   application's own.
+/// - `data` is the request's body, `size` bytes, copied before the call returns. NULL with a size
+///   of 0 sends none. A "GET" doesn't have one.
+///
+/// Six requests are made at once. One past that waits, PENDING.
+///
+/// Returns 0 (logged) if `url` isn't an http or https URL, if `method` isn't a word in capital
+/// letters, if a header isn't "Name: value", if `data` is NULL with a size, if a "GET" or a "HEAD"
+/// has data, or if there isn't room for another task.
+extern fn wgf_http_request(
+    method: const char*,
+    url: const char*,
+    headers: const char*,
+    data: const u8*,
+    size: i32
+) -> wgf_http_task_t;
+
+/// Sets or gets how long a request may take, in seconds (default: 30). 0 doesn't limit it.
+///
+/// It applies to the requests made after it. One that takes longer is FAILED. The setter returns
+/// false for a number below 0, or one that isn't finite.
+extern fn wgf_http_set_timeout(seconds: f32) -> bool;
+
+extern fn wgf_http_get_timeout() -> f32;
+
+/// Reads a task. A getter returns NONE, 0, "", or NULL for a handle that isn't a task.
+extern fn wgf_http_task_get_status(task: wgf_http_task_t) -> wgf_http_task_status_t;
+
+/// Returns a DONE task's response code, such as 200 or 404. Returns 0 until it is DONE.
+extern fn wgf_http_task_get_response_code(task: wgf_http_task_t) -> i32;
+
+/// Returns a DONE task's response headers, one "name: value" a line, each name in small letters.
+/// On the web another site's server chooses which of them the page may read.
+extern fn wgf_http_task_get_headers(task: wgf_http_task_t) -> const char*;
+
+/// Returns why a task is FAILED, as a person reads it. Returns "" for any other.
+extern fn wgf_http_task_get_error(task: wgf_http_task_t) -> const char*;
+
+/// Returns a DONE task's response body, and its size in bytes.
+///
+/// The bytes end in a NUL, so they also read as text. They are valid until the task is destroyed.
+/// Any other task returns NULL, 0, and "". A body past 64 MB fails its task.
+extern fn wgf_http_task_get_data(task: wgf_http_task_t) -> const u8*;
+
+extern fn wgf_http_task_get_data_size(task: wgf_http_task_t) -> i32;
+
+extern fn wgf_http_task_get_text(task: wgf_http_task_t) -> const char*;
+
+/// Destroys a task. One that is PENDING is given up: its answer is discarded, though the server
+/// may have received the request. Returns false for a handle that isn't a task.
+extern fn wgf_http_task_destroy(task: wgf_http_task_t) -> bool;
+
+// ---- wgf_websocket.h ----
+// WebSockets: a connection to a server that stays open, for messages each way as a game runs.
+//
+//     socket = wgf_websocket_create("wss://example.com/play");
+//     ...each frame:
+//     if (wgf_websocket_get_status(socket) == WGF_WEBSOCKET_STATUS_OPEN) ...it may send
+//     while (wgf_websocket_pop_message(socket)) read(wgf_websocket_get_text(socket));
+//
+// - A status changes, and messages arrive, at the start of a frame, never inside a call.
+// - Messages arrive whole, in the order sent.
+// - A page on https can't open a ws URL: it requires wss, which is encrypted.
+// - Natively it is made on Windows, Linux, and Android. On macOS each is CLOSED at once. A wss
+//   server's certificate is always verified.
+
+// A WebSocket is an object: a handle of kind "net.websocket".
+
+
+extern wgf_websocket_status_t;
+extern let WGF_WEBSOCKET_STATUS_NONE: wgf_websocket_status_t;
+extern let WGF_WEBSOCKET_STATUS_CONNECTING: wgf_websocket_status_t;
+extern let WGF_WEBSOCKET_STATUS_OPEN: wgf_websocket_status_t;
+extern let WGF_WEBSOCKET_STATUS_CLOSED: wgf_websocket_status_t;
+
+/// Creates a WebSocket, CONNECTING to `url`.
+///
+/// Returns 0 (logged) if `url` isn't a ws or wss URL, if it has a fragment ("#"), or if there
+/// isn't room for another WebSocket.
+extern fn wgf_websocket_create(url: const char*) -> wgf_websocket_t;
+
+/// Closes the WebSocket and destroys it. What was sent before is still sent. Returns false for a
+/// handle that isn't one.
+extern fn wgf_websocket_destroy(websocket: wgf_websocket_t) -> bool;
+
+extern fn wgf_websocket_get_status(websocket: wgf_websocket_t) -> wgf_websocket_status_t;
+
+/// Returns why a CLOSED one closed: the code its server gave, such as 1000 (done) or 1001 (going
+/// away). 1006 is a connection that couldn't be made, or was lost. Returns 0 until it is CLOSED.
+extern fn wgf_websocket_get_close_code(websocket: wgf_websocket_t) -> i32;
+
+/// Returns the reason with that code: the server's, or the system's for 1006. It may be "", and
+/// always is for 1006 on the web, where the browser writes the reason to its console.
+extern fn wgf_websocket_get_close_reason(websocket: wgf_websocket_t) -> const char*;
+
+/// Sends a message: text, or bytes. It is copied before the call returns.
+///
+/// Returns false if the WebSocket isn't OPEN, if `text` is NULL, or if `data` is NULL with a size.
+extern fn wgf_websocket_send_text(websocket: wgf_websocket_t, text: const char*) -> bool;
+
+extern fn wgf_websocket_send_data(websocket: wgf_websocket_t, data: const u8*, size: i32) -> bool;
+
+/// Returns how many messages wait to be popped. Messages wait past the WebSocket's close.
+extern fn wgf_websocket_get_message_count(websocket: wgf_websocket_t) -> i32;
+
+/// Pops the next message, which get_text, get_data, and is_text then read,
+/// until the next pop or the WebSocket's destroy.
+///
+/// Returns false when there isn't one: the getters then read none.
+extern fn wgf_websocket_pop_message(websocket: wgf_websocket_t) -> bool;
+
+/// Returns whether the message popped was sent as text.
+extern fn wgf_websocket_is_text(websocket: wgf_websocket_t) -> bool;
+
+/// Returns the message popped, as text: any message's bytes end in a NUL. Returns "" for none.
+extern fn wgf_websocket_get_text(websocket: wgf_websocket_t) -> const char*;
+
+/// Returns the message popped, as bytes, and its size. Returns NULL and 0 for none. A message past
+/// 16 MB closes the WebSocket.
+extern fn wgf_websocket_get_data(websocket: wgf_websocket_t) -> const u8*;
+
+extern fn wgf_websocket_get_data_size(websocket: wgf_websocket_t) -> i32;
 
 // ---- wgf_asset.h ----
 // Assets: where a resource's file comes from.
@@ -8878,7 +9041,7 @@ extern fn wgf_bus_get_effects() -> wgf_bus_t;
 /// Returns 0 if `parent` isn't a bus, or if there are already 64 buses.
 extern fn wgf_bus_create(parent: wgf_bus_t) -> wgf_bus_t;
 
-/// Destroys `bus`. Its voices, and the buses under it, move to its parent.
+/// Destroys `bus`, with its effects (wgf_effect.h). Its voices, and the buses under it, move to its parent.
 ///
 /// Doesn't do anything for the three buses that always exist, or a handle that isn't a bus.
 extern fn wgf_bus_destroy(bus: wgf_bus_t);
@@ -8924,6 +9087,157 @@ extern fn wgf_bus_get_heard_volume(bus: wgf_bus_t) -> f32;
 extern fn wgf_bus_fade(bus: wgf_bus_t, volume: f32, seconds: f32) -> bool;
 
 extern fn wgf_bus_is_fading(bus: wgf_bus_t) -> bool;
+
+// ---- wgf_effect.h ----
+// Effects: what a bus's sound goes through before it is heard (wgf_bus.h).
+//
+// - An effect is added to a bus, after the effects added before it. What the bus's voices and
+//   the buses under it make goes through each in that order, then the bus's volume.
+// - A bus has at most 8 effects.
+// - Each kind has its own settings. A setting's call returns false for an effect of a kind
+//   without that setting, and its getter returns 0.
+// - It sounds the same natively and in a browser: each kind is the same arithmetic on both.
+// - Natively, while no bus has an effect, the mixer costs what it did before effects.
+
+// An effect is an object: a handle of kind "audio.effect".
+
+
+/// Effects: what a bus's sound goes through before it is heard (wgf_bus.h).
+///
+/// - An effect is added to a bus, after the effects added before it. What the bus's voices and
+///   the buses under it make goes through each in that order, then the bus's volume.
+/// - A bus has at most 8 effects.
+/// - Each kind has its own settings. A setting's call returns false for an effect of a kind
+///   without that setting, and its getter returns 0.
+/// - It sounds the same natively and in a browser: each kind is the same arithmetic on both.
+/// - Natively, while no bus has an effect, the mixer costs what it did before effects.
+extern wgf_effect_kind_t;
+extern let WGF_EFFECT_KIND_NONE: wgf_effect_kind_t;
+extern let WGF_EFFECT_KIND_FILTER: wgf_effect_kind_t;
+extern let WGF_EFFECT_KIND_DELAY: wgf_effect_kind_t;
+extern let WGF_EFFECT_KIND_REVERB: wgf_effect_kind_t;
+
+extern wgf_filter_kind_t;
+extern let WGF_FILTER_LOW_PASS: wgf_filter_kind_t;
+extern let WGF_FILTER_HIGH_PASS: wgf_filter_kind_t;
+extern let WGF_FILTER_BAND_PASS: wgf_filter_kind_t;
+
+/// Adds a filter to `bus`: what is far from its cutoff is quieter.
+///
+/// Its cutoff starts at 1000 Hz and its resonance at 0.7071 (a flat edge).
+///
+/// Returns 0 if `bus` isn't a bus, if `kind` isn't a filter kind, or if the bus has 8 effects.
+extern fn wgf_effect_create_filter(bus: wgf_bus_t, kind: wgf_filter_kind_t) -> wgf_effect_t;
+
+/// Adds a delay to `bus`: an echo, heard `time` seconds after the sound, and again, each time
+/// quieter by its feedback.
+///
+/// Its time starts at 0.25 seconds, its feedback at 0.4, and its mix at 0.5.
+///
+/// Returns 0 if `bus` isn't a bus, or if the bus has 8 effects.
+extern fn wgf_effect_create_delay(bus: wgf_bus_t) -> wgf_effect_t;
+
+/// Adds a reverb to `bus`: the sound heard in a room, ringing on after it ends (Freeverb).
+///
+/// Its room size starts at 0.5, its damping at 0.5, and its mix at 0.3.
+///
+/// Returns 0 if `bus` isn't a bus, or if the bus has 8 effects.
+extern fn wgf_effect_create_reverb(bus: wgf_bus_t) -> wgf_effect_t;
+
+/// Removes the effect from its bus, and destroys it.
+///
+/// Doesn't do anything for a handle that isn't an effect.
+extern fn wgf_effect_destroy(effect: wgf_effect_t);
+
+/// Returns the effect's kind. Returns WGF_EFFECT_KIND_NONE for a handle that isn't an effect.
+extern fn wgf_effect_get_kind(effect: wgf_effect_t) -> wgf_effect_kind_t;
+
+/// Returns the bus the effect is on. Returns 0 for a handle that isn't an effect.
+extern fn wgf_effect_get_bus(effect: wgf_effect_t) -> wgf_bus_t;
+
+/// Sets or gets whether the effect is heard. One that isn't lets the sound through unchanged, and
+/// keeps its settings. An effect starts enabled.
+///
+/// Returns false only for a handle that isn't an effect.
+extern fn wgf_effect_set_enabled(effect: wgf_effect_t, enabled: bool) -> bool;
+
+extern fn wgf_effect_is_enabled(effect: wgf_effect_t) -> bool;
+
+/// Sets or gets a filter's kind.
+///
+/// Returns false for a value that isn't a filter kind, and for a handle that isn't a filter.
+extern fn wgf_effect_set_filter_kind(effect: wgf_effect_t, kind: wgf_filter_kind_t) -> bool;
+
+extern fn wgf_effect_get_filter_kind(effect: wgf_effect_t) -> wgf_filter_kind_t;
+
+/// Sets or gets a filter's cutoff, in Hz.
+///
+/// Clamped to 10 Hz through 22050 Hz, and below half the output's sample rate as it is heard.
+/// Returns false for a non-finite or non-positive cutoff, and for a handle that isn't a filter.
+extern fn wgf_effect_set_cutoff(effect: wgf_effect_t, hz: f32) -> bool;
+
+extern fn wgf_effect_get_cutoff(effect: wgf_effect_t) -> f32;
+
+/// Sets or gets a filter's resonance, its Q: how sharp its edge is, and how loud what is right at
+/// its cutoff is.
+///
+/// - 0.7071 is a flat edge.
+/// - Higher rings at the cutoff. A band pass's band is narrower.
+///
+/// Clamped to 0.1 through 30. Returns false for a non-finite or non-positive resonance, and for a
+/// handle that isn't a filter.
+extern fn wgf_effect_set_resonance(effect: wgf_effect_t, q: f32) -> bool;
+
+extern fn wgf_effect_get_resonance(effect: wgf_effect_t) -> f32;
+
+/// Sets or gets a delay's time, in seconds: how long after the sound its echo is heard.
+///
+/// Clamped to 0.01 through 2 seconds. Returns false for a non-finite or non-positive time, and for
+/// a handle that isn't a delay.
+extern fn wgf_effect_set_delay_time(effect: wgf_effect_t, seconds: f32) -> bool;
+
+extern fn wgf_effect_get_delay_time(effect: wgf_effect_t) -> f32;
+
+/// Sets or gets a delay's feedback: how loud each echo is against the one before it.
+///
+/// - 0 is one echo.
+/// - Toward 1 the echoes last longer.
+///
+/// Clamped to 0 through 0.95, so its echoes always die away. Returns false for a non-finite or
+/// negative feedback, and for a handle that isn't a delay.
+extern fn wgf_effect_set_feedback(effect: wgf_effect_t, feedback: f32) -> bool;
+
+extern fn wgf_effect_get_feedback(effect: wgf_effect_t) -> f32;
+
+/// Sets or gets a reverb's room size: how long it rings.
+///
+/// Clamped to 0 through 1. Returns false for a non-finite or negative size, and for a handle that
+/// isn't a reverb.
+extern fn wgf_effect_set_room_size(effect: wgf_effect_t, size: f32) -> bool;
+
+extern fn wgf_effect_get_room_size(effect: wgf_effect_t) -> f32;
+
+/// Sets or gets a reverb's damping: how fast its high sounds die away against its low ones.
+///
+/// - 0 rings bright, as a tiled room.
+/// - 1 rings dull, as a room of curtains.
+///
+/// Clamped to 0 through 1. Returns false for a non-finite or negative damping, and for a handle
+/// that isn't a reverb.
+extern fn wgf_effect_set_damping(effect: wgf_effect_t, damping: f32) -> bool;
+
+extern fn wgf_effect_get_damping(effect: wgf_effect_t) -> f32;
+
+/// Sets or gets how much of a delay's or a reverb's sound is heard against the sound itself.
+///
+/// - 0 is the sound alone, as if the effect weren't there.
+/// - 1 is the effect's alone.
+///
+/// Clamped to 0 through 1. Returns false for a non-finite or negative mix, and for a handle that
+/// isn't a delay or a reverb.
+extern fn wgf_effect_set_mix(effect: wgf_effect_t, mix: f32) -> bool;
+
+extern fn wgf_effect_get_mix(effect: wgf_effect_t) -> f32;
 
 // ---- wgf_sound.h ----
 // Sounds: audio data, loaded when created.
@@ -9234,12 +9548,13 @@ extern fn wgf_voice_set_pitch(voice: wgf_voice_t, pitch: f32) -> bool;
 
 extern fn wgf_voice_get_pitch(voice: wgf_voice_t) -> f32;
 
-/// Sets or gets the voice's pan, its balance, clamped to [-1, 1] (default: 0).
+/// Sets or gets the voice's pan, clamped to [-1, 1] (default: 0).
 ///
 /// - -1 plays the left only.
-/// - 0 plays both.
 /// - 1 plays the right only.
-/// - Between, the other side fades.
+/// - A mono sound is panned at equal power: at 0 each side plays it at 0.707 (3 dB down), so it is
+///   as loud wherever it is.
+/// - A stereo sound is balanced: at 0 both sides play as recorded; between, the other side fades.
 ///
 /// Returns false for a non-finite pan.
 extern fn wgf_voice_set_pan(voice: wgf_voice_t, pan: f32) -> bool;
