@@ -140,7 +140,8 @@ comment, and now its overview too, where a run needs a few calls of it.
 
 **The language:** each run hit `Cannot assign to const variable` for `let p: const char*` reassigned
 (zc takes the `const` as the variable's, where C takes it as what it points to), as zenc.001 of the
-first round did. No other Zen C error was reported twice.
+first round did. A zc bug, the zenc session found: zc writes the C as a pointer to const chars, but
+its assignment check holds the pointer itself const. Until it is fixed, `char*` with a cast. No other Zen C error was reported twice.
 
 **Open:** whether the index should name each call's own lines, so a run reads the calls it needs
 rather than a header's whole slice. That is the binding's, and Rob's to choose.
