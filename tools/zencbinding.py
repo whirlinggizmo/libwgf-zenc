@@ -22,6 +22,9 @@ anything that could clash:
     emit anything: C has the macro. A flags enum's values
     (libwgf-api.json's "flags": a *_flag_t, combined with or) are u32s, as the calls accepting
     and returning them take an unsigned int: `wgf_window_set_flags(WGF_WINDOW_FLAG_MSAA | WGF_WINDOW_FLAG_VSYNC_OFF)`;
+  - under each header's `// ---- wgf_x.h ----` line, the header's overview and its types' doc
+    comments, as plain comments: what holds for all of its calls (a material's parameter names
+    are wgf_material_t's);
   - each exported call as `extern fn`, its doc comment above it, its types as the header
     spells them. The prototype zc emits is checked by the C compiler against the header's,
     so a type mapped wrong by the generator fails the build;
@@ -138,6 +141,12 @@ def write(api, mark):
         if not items and header not in defines:
             continue
         out.append(f'\n// ---- {Path(header).name} ----\n')
+        # the header's own comment, and its types' (a material's parameter table is wgf_material_t's):
+        # what holds for all of its calls, as plain comments
+        notes = [api.overviews.get(header, '').strip()] + [api.type_docs.get(name, '').strip() for name, (_, h)
+                                                            in api.typedefs.items() if h == header]
+        for note in filter(None, notes):
+            out.append(''.join(f'// {line}'.rstrip() + '\n' for line in note.splitlines()) + '\n')
         for name, kind in defines.get(header, []):
             out.append(f'extern let {name}: {kind};\n')
         for kind, _, name in items:

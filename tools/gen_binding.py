@@ -51,7 +51,8 @@ def load(path):
     # a function's or enum's place among its header's declarations, from the header's order
     place = {name: i for h in j['headers'] for i, name in enumerate(h['order'])}
     api = ns(headers=[h['path'] for h in j['headers']], functions={}, enums={}, structs={},
-             typedefs={}, constants={}, macros={}, type_docs={})
+             typedefs={}, constants={}, macros={}, type_docs={},
+             overviews={h['path']: h.get('overview', '') for h in j['headers']})
     for f in j['functions']:
         api.functions[f['name']] = ns(
             name=f['name'], header=f['header'], place=place[f['name']], doc=f.get('doc', ''),
