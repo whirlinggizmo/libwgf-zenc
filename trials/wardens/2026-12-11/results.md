@@ -59,8 +59,8 @@ binding (25, 19, 33) and looking at screenshots (19, 17, 26). The template's `AG
 isn't done until it builds without a warning and its autopilot passes, and asks for a probe and an
 expectation for what a change does: each run wrote 8 to 11 autopilot files, and ran the application
 39 to 52 times. November's entrants had no `AGENTS.md`, and stopped when the spec looked met. Each
-turn re-reads the conversation, so the more turns, the dearer each: cache read is 2.7 times the
-output's share of the cost (31.9M tokens read against 153k written).
+turn re-reads the conversation, so the more turns, the dearer each: 31.9M tokens read from the
+cache against 153k written.
 
 **What was graded wrong:** one item, in one run.
 
@@ -74,10 +74,10 @@ output's share of the cost (31.9M tokens read against 153k written).
   binding had no table: it is in `wgf_material_t`'s own doc comment in libwgf, and the generator
   carried no header's overview or type's comment into `wgf.zc`. zenc.001 took the names from the
   examples; zenc.003 grepped libwgf's `include/` for them (outside its brief; its notes say so).
-- **A screenshot lands in the application's data directory** (`user:`), not beside the binary: each
-  run looked for it in `build/` first.
+- **A screenshot lands in the application's data directory** (`user:`), not beside the binary
+  (zenc.001's notes).
 - **A model's animation started the frame it was made** fails: its file tree exists from the frame
-  after, and two runs retried each frame.
+  after, and zenc.001 retried each frame.
 - **An autopilot waiting for a death never ends** when a level up suspends the game first (zenc.001
   and .002).
 - **The template's hot reload host** still sets the template's 800 x 600 presentation, which the
