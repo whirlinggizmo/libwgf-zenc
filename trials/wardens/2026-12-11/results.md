@@ -1,5 +1,8 @@
 # Wardens in Zen C, by fresh agents (2026-12-11)
 
+Two rounds: the first with the brief as it was, the second (below, ["Spec met"](#second-round-spec-met))
+with the spec met as the end, Rob's choice after the first.
+
 What an agent pays to build helix's Wardens in Zen C with what a user of libwgf-zenc is given, beside
 what libwgf's Zen C entrants paid on 2026-11-28 (libwgf's `games/wardens/trial/results-2026-11-28.md`).
 The trial is run here since libwgf stopped running Zen C's (Rob's, 2026-12-11).
@@ -89,6 +92,56 @@ cache against 153k written.
   header's `// ---- wgf_x.h ----` line, and so in the slice `llms.txt` names for it (the material
   table among them, 336 lines of types' comments and 1,342 of overviews). The runs here had the
   binding without them.
-- **For Rob: the trial's brief, or the template's `AGENTS.md`.** The brief could say the spec met is
-  the end, as November's did, so the trial measures the binding and the language, not the
-  template's checking; or the template's rule stays, as a user meets it, and this is its price.
+- **Rob's choice:** the spec met is the end; the template's autopilot files aren't required
+  (the brief, 6828f97). The second round, below, ran so.
+
+## Second round: spec met
+
+The same, but for two things: the brief's new line (`AGENTS.md`'s autopilot files and probes
+aren't required: the spec met is the end), and the binding with its headers' overviews and types'
+comments (libwgf-zenc `6828f97`; libwgf and zc as the first round's). The three ran one after
+another as trial builds (22:45 to 00:07 EST), each beside up to two other bindings' entrants, so
+their times aren't comparable; each had only the six tools.
+
+| run | cost | time | turns | lines | builds | failed | runs | input | cache write | cache read | output | items met |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| zenc.001 | $4.75 | 23.8 min | 87 | 1,895 | 16 | 0 | 21 | 148 | 316k | 23.5M | 113k | 36 |
+| zenc.002 | $5.28 | 26.2 min | 105 | 2,317 | 22 | 0 | 33 | 150 | 344k | 26.1M | 129k | 37 |
+| zenc.003 | $5.20 | 24.9 min | 100 | 2,119 | 24 | 1 | 34 | 158 | 329k | 26.7M | 122k | 35 |
+
+Grades: [zenc.001](specmet/grades-zenc.001.md), [.002](specmet/grades-zenc.002.md),
+[.003](specmet/grades-zenc.003.md).
+
+| | cost | turns | cache read | output | failed builds | items met |
+|---|---:|---:|---:|---:|---:|---:|
+| libwgf in C (2026-11-28) | $3.01 | 73 | 11.6M | 88k | 0 to 2 | 35.0 |
+| libwgf in Zen C (2026-11-28) | $3.91 | 96 | 16.5M | 110k | 1 to 2 | 35.0 |
+| libwgf-zenc, first round | $6.55 | 118 | 31.9M | 153k | 0 to 1 | 36.7 |
+| libwgf-zenc, spec met | $5.08 | 97 | 25.4M | 121k | 0 to 1 | 36.0 |
+
+**What was graded wrong:**
+
+| run | items wrong |
+|---|---|
+| zenc.001 | 37: one generator for the enemies' spawns and the gems' spin, animation offsets and cards, so a seed's enemies drift with play |
+| zenc.003 | 14: the attack layer and the enemies' hit and death blend over 0.1 s; 17: the sword reaches 2.3 m, not 2 |
+
+### What it found
+
+**The brief's end cut a quarter of the cost; November's is still a fifth below.** $5.08 against
+the first round's $6.55, in November's number of turns (97 against 96), with 3 to 7 autopilot files a
+run left (they were how each checked its game headless). The rest is reading: 25.4M tokens of cache
+read against November's 16.5M in as many turns, so each turn carries more.
+
+**What each turn carries.** Each run read about 250,000 characters of the binding (`wgf.zc`'s
+header slices whole, and the index, 21 KB), three quarters of all it read as text, before its first
+line of the game (its 61st to 63rd tool call), and looked at 24 or 25 screenshots. Both stay in the
+conversation and are read again each turn after. A header's slice is every call in it with its doc
+comment, and now its overview too, where a run needs a few calls of it.
+
+**The language:** each run hit `Cannot assign to const variable` for `let p: const char*` reassigned
+(zc takes the `const` as the variable's, where C takes it as what it points to), as zenc.001 of the
+first round did. No other Zen C error was reported twice.
+
+**Open:** whether the index should name each call's own lines, so a run reads the calls it needs
+rather than a header's whole slice. That is the binding's, and Rob's to choose.
