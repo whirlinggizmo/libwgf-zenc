@@ -128,14 +128,13 @@ Grades: [zenc.001](specmet/grades-zenc.001.md), [.002](specmet/grades-zenc.002.m
 
 ### What it found
 
-**The brief's end cut a quarter of the cost; November's is still a fifth below.** $5.08 against
+**The brief's end cut a fifth of the cost; November's is still a fifth below.** $5.08 against
 the first round's $6.55, in November's number of turns (97 against 96), with 3 to 7 autopilot files a
 run left (they were how each checked its game headless). The rest is reading: 25.4M tokens of cache
 read against November's 16.5M in as many turns, so each turn carries more.
 
 **What each turn carries.** Each run read about 250,000 characters of the binding (`wgf.zc`'s
-header slices whole, and the index, 21 KB), three quarters of all it read as text, before its first
-line of the game (its 61st to 63rd tool call), and looked at 24 or 25 screenshots. Both stay in the
+header slices whole, and the index, 21 KB), three quarters of all it read as text, and looked at 24 or 25 screenshots. Both stay in the
 conversation and are read again each turn after. A header's slice is every call in it with its doc
 comment, and now its overview too, where a run needs a few calls of it.
 
