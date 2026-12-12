@@ -11,8 +11,10 @@ take_screenshots.py runs native/wardens, linked here to the run's build/wardens.
 brief is helix's with one change: the source it names is the run's `.zc` files (the brief names
 C's and Haxe's). It runs beside the run, not in it, so that the run's CLAUDE.md isn't read. Its JSON result goes to grading/review.json, the grades to grading/grades.md.
 
-The shots wait for the machine's quiet turn (quiet-turn run, as run_entrant.py does), as they
-use a display and time; the review doesn't. Linux only. Python, standard library only.
+--click's shots, all of a run's timed ones (redos included), are one quiet turn of the machine
+(quiet-turn run --expect 10: Rob's, one quiet run a run graded), as they are taken at set times.
+--title's still, 4 s after start, isn't timed, and is taken on a private display without a turn;
+the review doesn't take one either. Linux only. Python, standard library only.
 """
 import argparse
 import os
@@ -50,8 +52,8 @@ def main():
     if args.click:
         shots += ['--click', args.click]
     queue = shutil.which('quiet-turn')
-    if queue and 'machine' not in os.environ.get('QUIET_TURN_HELD', '').split(','):
-        shots = [queue, 'run', '--who', args.who, '--expect', '5', '--note', f'Wardens grading shots {run.name}', '--'] + shots
+    if args.click and queue and 'machine' not in os.environ.get('QUIET_TURN_HELD', '').split(','):
+        shots = [queue, 'run', '--who', args.who, '--expect', '10', '--note', f'Wardens grading shots {run.name}', '--'] + shots
     code = subprocess.run(shots, cwd=run).returncode
     if code != 0 or args.title:
         return code
