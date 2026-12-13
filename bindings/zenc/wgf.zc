@@ -2870,6 +2870,11 @@ extern fn wgf_http_task_destroy(task: wgf_http_task_t) -> bool;
 //   for 10 is CLOSED, lost.
 // - Native systems alone (Linux, Windows): on the web and Android, create returns 0, logged with
 //   why. Every call is made from one thread.
+//
+// It is in libwgf, and in a library of its own, for a server that doesn't run libwgf's frame:
+// libwgf-net-listener.so, wgf-net-listener.dll (beside libwgf.a in the staged tree), which another
+// language loads through its FFI. The listener needs nothing more; net's clients there
+// (wgf_websocket, wgf_webtransport) advance in libwgf's frame alone, so a server uses the listener.
 
 // A listener and a session are objects: handles of kind "net.listener" and "net.session".
 
