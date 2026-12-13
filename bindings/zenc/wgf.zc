@@ -2870,6 +2870,7 @@ extern fn wgf_websocket_create(url: const char*) -> wgf_websocket_t;
 /// handle that isn't one.
 extern fn wgf_websocket_destroy(websocket: wgf_websocket_t) -> bool;
 
+/// Returns the WebSocket's status as of this frame's start: NONE for a handle that isn't one.
 extern fn wgf_websocket_get_status(websocket: wgf_websocket_t) -> wgf_websocket_status_t;
 
 /// Returns why a CLOSED one closed: the code its server gave, such as 1000 (done) or 1001 (going
@@ -2961,6 +2962,7 @@ extern fn wgf_webtransport_create(url: const char*, certificate_hash: const char
 /// Closes the session and destroys it. Returns false for a handle that isn't one.
 extern fn wgf_webtransport_destroy(session: wgf_webtransport_t) -> bool;
 
+/// Returns the session's status as of this frame's start: NONE for a handle that isn't one.
 extern fn wgf_webtransport_get_status(session: wgf_webtransport_t) -> wgf_webtransport_status_t;
 
 /// Returns why a CLOSED session closed: the code the other end closed it with (0 unless it gave
