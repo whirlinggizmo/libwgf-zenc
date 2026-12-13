@@ -10,7 +10,7 @@ Zen C isn't C, and isn't Rust: read zc's `llms.txt` whole, what differs from C, 
 
 Read libwgf's index for Zen C, `@WGF_ZENC@/bindings/zenc/llms.txt`, whole: what libwgf has, a line a header, by what a game does with it, and what is Zen C's alone (the import, the callbacks, the handles and their cast). A health bar over a character, a menu drawn from the game's art, a pause menu, a level in a file, a camera that follows, a timer's ease: each is a call. Write it yourself only when the index doesn't have it.
 
-- Each header's line names its lines in the binding, `@WGF_ZENC@/bindings/zenc/wgf.zc`: every call there with its doc comment above it. Read that slice; the file is large.
+- Each header's line names its lines in `@WGF_ZENC@/bindings/zenc/calls.txt`: a line a call, with its lines in the binding, `@WGF_ZENC@/bindings/zenc/wgf.zc`, and its doc comment's first sentence. Read a header's lines there, then only the calls' lines needed in `wgf.zc` (each call's doc comment and declaration). Neither file is read whole; both are large.
 - How the calls fit together: the examples in `@WGF_ZENC@/examples/` (each linked from the index where it shows a worked line), and a whole game, Asteroids (`examples/asteroids/src/`).
 
 ## How this game is checked

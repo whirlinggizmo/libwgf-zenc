@@ -25,10 +25,11 @@ rules, and they apply to every change:**
 - `WGF_HOME`, an environment variable, names the libwgf: an unpacked release, or a libwgf
   checkout's `dist/`.
 - `bindings/zenc/libwgf-api.json` is a full copy of that libwgf's `libwgf-api.json`, and
-  `wgf.zc` and `llms.txt` (the index for agents, `tools/zencllms.py`) are generated from it.
+  `wgf.zc`, `llms.txt` (the index for agents, `tools/zencllms.py`) and `calls.txt` (each call's
+  lines in `wgf.zc`, with its doc comment's first sentence) are generated from it.
   When libwgf's API changes, re-pin: `python3 tools/gen_binding.py --wgf $WGF_HOME`, then
-  commit the three files, and `bindings/zenc/docs/` (libwgf's guides to its file formats, copied
-  from that libwgf's `docs/`). `llms.txt` names lines of `wgf.zc`, so neither is edited by hand.
+  commit the four files, and `bindings/zenc/docs/` (libwgf's guides to its file formats, copied
+  from that libwgf's `docs/`). `llms.txt` and `calls.txt` name lines of `wgf.zc`, so none is edited by hand.
 - `wgf.zc`'s doc comments are libwgf's, from its headers: change them in libwgf, not here.
 
 ## Before a commit

@@ -6,12 +6,15 @@ It is read whole, at the start, so what libwgf has is found before it is written
 - what is Zen C's alone first (the binding's import, its callbacks, its handles and their cast,
   where hot reload is described), which libwgf's data can't state;
 - libwgf's worked lines ("How do I..."), each call followed by its line in wgf.zc;
-- a line a header, under what a game does with it, its purpose and its lines in wgf.zc, so a
-  header's calls, each with its doc comment above it, are read as one slice of the file.
+- a line a header, under what a game does with it, its purpose and its lines in calls.txt.
+calls.txt (calls(), written in the same step) has a line a call, enum, and type, by header: its
+lines in wgf.zc and its doc comment's first sentence; first, the header's overview's lines. So a
+call is found by its summary, and only its own lines of wgf.zc (its doc comment and declaration)
+are read, not a header's whole slice.
 An example is linked only where it is this repo's, in Zen C (EXAMPLES): a user is sent to the
 binding's files alone, never to libwgf's. A worked line's libwgf example (index.how's `example`)
 names the one to port for it.
-Line numbers are wgf.zc's as written in the same step, and check.py fails on either when stale.
+Line numbers are wgf.zc's and calls.txt's as written in the same step, and check.py fails on any when stale.
 
 Standard library only.
 """
@@ -61,9 +64,11 @@ fn main() -> i32 {{
 ```
 
 This is the index: what libwgf has, by what a game does with it. Look here before writing something a game \
-usually needs; it is likely a call. Each header's line states what it is for and the lines of wgf.zc that \
-declare its calls and enums: read that slice, not the whole file. A call's line is its declaration's, its doc \
-comment directly above it.
+usually needs; it is likely a call. Each header's line states what it is for and its lines in \
+[calls.txt](calls.txt): a line a call, enum, and type of that header, with its lines in wgf.zc and its doc \
+comment's first sentence, the header's overview first. Read a header's lines of calls.txt, then the lines of \
+wgf.zc of the calls needed (each call's doc comment and declaration), not a header's whole slice, nor the \
+whole file. A call's lines below are the same: its doc comment and its declaration.
 
 ## Zen C
 
@@ -94,7 +99,7 @@ headless build: `-DWGF_HEADLESS=ON`), expecting on what the application publishe
 The template's `src/main.zc` enables it natively, and its `autopilot/smoke.autopilot` is one; \
 [ui-pause's](../../examples/ui-pause/autopilot/pause.autopilot) another.
 - **Optional parts** ({parts}) are off until enabled, before `wgf_app_run` or first in `init`: \
-`wgf_app_enable_gltf()` for a glTF model, `wgf_app_enable_emitters()` for particles (wgf.zc line {enables}). \
+`wgf_app_enable_gltf()` for a glTF model, `wgf_app_enable_emitters()` for particles (wgf.zc lines {enables}). \
 Without it, the part's calls and scene-file lines are refused, with an error naming the call.
 - **Hot reload:** `cmake -B build -DHOT_RELOAD=ON`; `src/app.zc` is reloaded when saved, its globals \
 retained (the template's README, "Hot reload").
@@ -137,6 +142,80 @@ def declared_at(wgf_zc):
     return at
 
 
+def entries(wgf_zc, functions):
+    """Each header's overview and declarations in wgf.zc, as {'wgf_x.h': [(name, first, last,
+    summary)]}, 1-based. A declaration is a block between blank lines: a call, or an enum or
+    type with its values, its `///` doc comment first. Its name is the call's, or the type's;
+    its summary the comment's first sentence. A call without a comment of its own shares the
+    comment of the call before it (`wgf_actor_get_parent`, under `wgf_actor_set_parent`'s): its
+    lines run from that comment, and its summary names that call. The header's leading `//`
+    blocks are its overview, named 'overview'. functions: libwgf's functions' names, as an inline
+    one (the math's) is declared `extern wgf_x;`, without its signature."""
+    lines = wgf_zc.split('\n')
+    out, spans = {}, sections(wgf_zc)
+    for header, (first, last) in spans.items():
+        blocks, start = [], None
+        for n in range(first, last + 2):
+            text = lines[n - 1] if n <= len(lines) else ''
+            if text != '' and start is None:
+                start = n
+            elif text == '' and start is not None:
+                blocks.append((start, n - 1))
+                start = None
+        rows, overview_end, commented = [], None, None
+        for a, b in blocks:
+            block = lines[a - 1:b]
+            if all(t.startswith('//') and not t.startswith('///') for t in block):
+                if not rows:
+                    overview_end = b
+                continue
+            code = [t for t in block if not t.startswith('//')]
+            m = re.match(r'extern fn (wgf_\w+)\(', code[0]) or re.match(r'extern (?:let )?(\w+)', code[0])
+            if not m:
+                raise LlmsError(f"wgf.zc line {a}: a block llms.txt doesn't recognize")
+            name, doc = m.group(1), [t[3:].strip() for t in block if t.startswith('///')]
+            is_call = name in functions
+            if doc:
+                text = ' '.join(t for t in doc[:doc.index('')] if t) if '' in doc else ' '.join(doc)
+                summary = re.split(r'(?<=\.)\s', text, maxsplit=1)[0]
+                if is_call:
+                    commented = (name, a)
+                rows.append((name, a, b, summary))
+            elif is_call and commented:
+                rows.append((name, commented[1], b, f'with {commented[0]}'))
+            else:
+                rows.append((name, a, b, ''))
+        if overview_end and overview_end > first:  # more than the header's own line
+            rows.insert(0, ('overview', first, overview_end, ''))
+        out[header] = rows
+    return out
+
+
+def span(first, last):
+    """'lines a–b', or 'line a' for one."""
+    return f'line {first}' if first == last else f'lines {first}\u2013{last}'
+
+
+def calls(api_json, wgf_zc):
+    """calls.txt's text, and each header's lines in it, {'wgf_x.h': (first, last)}, from the same
+    as write()'s. Headers are in wgf.zc's order."""
+    out = ['# libwgf, in Zen C: each call\'s lines in wgf.zc', '',
+           'Generated with llms.txt, its index: a line a call, enum, and type, by header, with its lines in '
+           '[wgf.zc](wgf.zc) and its doc comment\'s first sentence. A header\'s overview is first. Read the '
+           'lines of wgf.zc of the calls needed. "with X": the call hasn\'t a comment of its own, and X\'s, '
+           'above it, is read with it.']
+    at = {}
+    for header, rows in entries(wgf_zc, {f['name'] for f in api_json['functions']}).items():
+        a, b = sections(wgf_zc)[header]
+        out += ['', f'## {header}, wgf.zc lines {a}\u2013{b}']
+        start = len(out) + 1
+        for name, first, last, summary in rows:
+            lines = f'{first}' if first == last else f'{first}\u2013{last}'
+            out.append(f'- {name} {lines}' + (f': {summary}' if summary else ''))
+        at[header] = (start, len(out))
+    return '\n'.join(out) + '\n', at
+
+
 def types_lines(wgf_zc):
     """The lines of the types' block: from its comment to the line before the first header's."""
     lines = wgf_zc.split('\n')
@@ -154,12 +233,15 @@ def write(api_json, wgf_zc, guides=None):
     if not index:
         raise LlmsError('libwgf-api.json has no index (a libwgf before 690517c7): llms.txt requires it')
     spans, at = sections(wgf_zc), declared_at(wgf_zc)
+    ranges = {name: (a, b) for rows in entries(wgf_zc, {f['name'] for f in api_json['functions']}).values()
+              for name, a, b, _ in rows}
+    _, listed = calls(api_json, wgf_zc)
     first, last = types_lines(wgf_zc)
     if 'wgf_app_enable_gltf' not in at:
         raise LlmsError("wgf.zc doesn't declare wgf_app_enable_gltf, which llms.txt names")
     parts = {call[len('wgf_app_enable_'):]: n for call, n in at.items()
              if call.startswith('wgf_app_enable_') and call != 'wgf_app_enable_autopilot'}
-    out = [PREAMBLE.format(types=f'{first}–{last}', parts=', '.join(sorted(parts)), enables=min(parts.values()))]
+    out = [PREAMBLE.format(types=f'{first}–{last}', parts=', '.join(sorted(parts)), enables=f"{min(ranges['wgf_app_enable_' + p][0] for p in parts)}\u2013{max(ranges['wgf_app_enable_' + p][1] for p in parts)}")]
     if guides:
         links = []
         for name, text in sorted(guides.items()):
@@ -172,7 +254,7 @@ def write(api_json, wgf_zc, guides=None):
         for call in entry['calls']:
             if call not in at:
                 raise LlmsError(f"libwgf-api.json's index names {call}, which wgf.zc doesn't declare")
-            how = how.replace(f'`{call}`', f'`{call}` (line {at[call]})', 1)
+            how = how.replace(f'`{call}`', f'`{call}` ({span(*ranges[call])})', 1)
         ours = EXAMPLES.get(entry['example'])
         if ours and not (ROOT_ZENC / ours).resolve().is_file():
             raise LlmsError(f'EXAMPLES names {ours}, which isn\'t there')
@@ -185,9 +267,9 @@ def write(api_json, wgf_zc, guides=None):
             name = h['path'].rsplit('/', 1)[-1]
             if name not in spans:
                 raise LlmsError(f"wgf.zc doesn't have {name}'s section")
-            a, b = spans[name]
+            a, b = listed[name]
             purpose = h.get('purpose') or ''
-            out.append(f'- **{name}**, wgf.zc lines {a}–{b}' + (f': {purpose}' if purpose else ''))
+            out.append(f'- **{name}**, calls.txt lines {a}–{b}' + (f': {purpose}' if purpose else ''))
     placed = {h['path'] for h in headers if h.get('group') in index['groups']}
     missing = [h['path'] for h in headers if h['path'] not in placed]
     if missing:

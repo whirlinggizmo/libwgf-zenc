@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Runs libwgf-zenc's checks against a libwgf (a WGF_HOME, with a headless variant staged):
 
-  generated  bindings/zenc/libwgf-api.json is the libwgf's libwgf-api.json, and wgf.zc and
-             llms.txt (the index for agents) are as generated from it by tools/gen_binding.py.
+  generated  bindings/zenc/libwgf-api.json is the libwgf's libwgf-api.json, and wgf.zc,
+             llms.txt (the index for agents) and calls.txt (each call's lines) are as generated from it by tools/gen_binding.py.
   binding    the binding's test (bindings/zenc/test/main.zc) is built with CMake, as any Zen C
              application on libwgf is (its CMakeLists.txt), against the debug-headless variant,
              and run. It is also transpiled for tcc (zc --cc tcc) and compiled by zc's own tcc,
