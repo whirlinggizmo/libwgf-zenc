@@ -41,6 +41,7 @@ include <wgf_text_buffer.h>
 include <wgf_actor.h>
 include <wgf_camera2d.h>
 include <wgf_camera3d.h>
+include <wgf_clip2d.h>
 include <wgf_color.h>
 include <wgf_cubemap.h>
 include <wgf_draw.h>
@@ -3858,6 +3859,7 @@ extern let WGF_ACTOR_KIND_SHAPE3D: wgf_actor_kind_t;
 extern let WGF_ACTOR_KIND_EMITTER3D: wgf_actor_kind_t;
 extern let WGF_ACTOR_KIND_SPRITE_BATCH: wgf_actor_kind_t;
 extern let WGF_ACTOR_KIND_TILEMAP_LAYER: wgf_actor_kind_t;
+extern let WGF_ACTOR_KIND_CLIP2D: wgf_actor_kind_t;
 
 /// What wgf_actor_destroy does with the actor's children.
 extern wgf_actor_destroy_t;
@@ -4179,6 +4181,34 @@ extern fn wgf_camera3d_screen_to_origin(camera: wgf_actor_t, x: f32, y: f32) -> 
 
 extern fn wgf_camera3d_screen_to_direction(camera: wgf_actor_t, x: f32, y: f32) -> wgf_vec3_t;
 
+// ---- wgf_clip2d.h ----
+// A 2D clip: an actor on a 2D layer that clips everything under it to a rectangle, such as a
+// panel's inside or a scrolling list (move a child under it to scroll).
+//
+// - Its rectangle is `width` by `height` from its origin, right and down, in its own units, so it
+//   moves, turns, scales, and nests with the tree.
+// - A clip inside a clip clips to both, and to a clip pushed around the layer's draw
+//   (wgf_render_push_clip).
+// - Picks respect it: a point outside its rectangle picks nothing under it (wgf_layer2d_pick).
+// - It is a scissor: a turned clip, by its own rotation or a camera's, clips drawing to the box
+//   around its rectangle, while picks use the rectangle itself.
+// - It doesn't draw anything itself, and clips whether or not it is visible; a disabled clip hides
+//   what is under it, as any actor does.
+// - A width or height of 0 clips everything under it away. On a 3D layer it clips nothing.
+
+
+/// Creates a clip of no size: everything under it is clipped away until it has one.
+///
+/// Returns 0 if there isn't room for another actor.
+extern fn wgf_clip2d_create() -> wgf_actor_t;
+
+/// Sets or gets its rectangle's size, in its own units. A size below 0 is 0.
+///
+/// set_size returns false for an actor that isn't a clip; get_size returns 0, 0 for one.
+extern fn wgf_clip2d_set_size(clip: wgf_actor_t, width: f32, height: f32) -> bool;
+
+extern fn wgf_clip2d_get_size(clip: wgf_actor_t) -> wgf_vec2_t;
+
 // ---- wgf_color.h ----
 // A color: 8-bit RGBA packed as 0xRRGGBBAA. It is a value, not a handle.
 //
@@ -4430,6 +4460,30 @@ extern fn wgf_draw_rectangle_rounded_lines(
     radius: f32,
     segments: i32,
     thickness: f32,
+    color: wgf_color_t
+);
+
+/// Draws a border just inside the rectangle, as CSS draws one: each side its own width, each outer
+/// corner its own radius, such as a frame around a panel or a tab rounded on top alone.
+///
+/// - Each outer radius is clamped to half the rectangle's shorter side; 0 or less is square.
+/// - Each inner corner is rounded by its outer radius less the wider of the two sides meeting there,
+///   square where that is 0 or less.
+/// - A width below 0 counts as 0. Sides wider than the rectangle fill it.
+/// - Nothing is drawn for a rectangle with no area, or with every side 0.
+extern fn wgf_draw_border(
+    x: f32,
+    y: f32,
+    width: f32,
+    height: f32,
+    left: f32,
+    top: f32,
+    right: f32,
+    bottom: f32,
+    radius_top_left: f32,
+    radius_top_right: f32,
+    radius_bottom_right: f32,
+    radius_bottom_left: f32,
     color: wgf_color_t
 );
 
