@@ -16,7 +16,7 @@ from Zen C, in a repo of its own (libwgf doesn't know of it).
 - **Examples** ([`examples/`](examples)): Asteroids, its game code hot reloaded as it plays
   (from Rob's Zen C notes, with its history); and libwgf's examples for the index's worked
   lines, ported to Zen C: `ui-pinned` (UI over actors, skinned), `gfx-model` (a glTF model's
-  parts), `ecs-scene-from-file` (scenes as files), `ecs-scenes` (the stage and its
+  parts), `gfx-scroll` (clips on a 2D layer: a list scrolled under one), `ecs-scene-from-file` (scenes as files), `ecs-scenes` (the stage and its
   transitions); and `ui-pause` (a pause menu and a health bar over a 2D actor, with an
   autopilot). Each is built as the template is: `cmake -B build && cmake --build build` in
   its folder.

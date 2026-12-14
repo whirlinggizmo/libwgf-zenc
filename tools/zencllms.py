@@ -27,7 +27,7 @@ ROOT_ZENC = Path(__file__).resolve().parents[1] / 'bindings' / 'zenc'  # where l
 # libwgf's example for a worked line (index.how's `example`) -> this repo's Zen C example of the
 # same, relative to bindings/zenc/. A worked line without one here shows no example.
 EXAMPLES = {name: f'../../examples/{name}/src/main.zc'
-            for name in ('ui-pinned', 'gfx-model', 'ecs-scene-from-file', 'ecs-scenes')}
+            for name in ('ui-pinned', 'gfx-model', 'gfx-scroll', 'ecs-scene-from-file', 'ecs-scenes')}
 EXAMPLES['ui-widgets'] = '../../examples/ui-pause/src/main.zc'  # the pause menu: ours, not a port of the gallery
 
 PREAMBLE = """\
@@ -107,6 +107,7 @@ retained (the template's README, "Hot reload").
 touch controls, hot reload), [the template's app.zc](../../templates/zen-c/src/app.zc), and libwgf's \
 examples for its worked lines, ported: [ui-pinned](../../examples/ui-pinned/src/main.zc) (UI over actors, \
 skinned), [gfx-model](../../examples/gfx-model/src/main.zc) (a glTF model's parts), \
+[gfx-scroll](../../examples/gfx-scroll/src/main.zc) (clips on a 2D layer: a list scrolled under one), \
 [ecs-scene-from-file](../../examples/ecs-scene-from-file/src/main.zc) (scenes as files), and \
 [ecs-scenes](../../examples/ecs-scenes/src/main.zc) (the stage and its transitions); and one of its \
 own, [ui-pause](../../examples/ui-pause/src/main.zc) (a pause menu, a health bar over a 2D actor, an autopilot).

@@ -1,0 +1,102 @@
+// Clips (wgf_clip2d.h) on a 2D layer: a panel whose clip shows part of a list of twenty rows,
+// scrolling up by itself and coming round again (a list moved under the clip is all scrolling
+// is); its frame a border (wgf_draw_border); and a card turning, its clip's rectangle outlined in
+// white, what is under it drawn in the upright box around that (a clip is a scissor), and a
+// smaller clip inside it clipping to both. Clips are an optional part, enabled before the first
+// is created. Escape quits where quitting means anything.
+//
+// libwgf's gfx-scroll example, in Zen C.
+
+include <math.h>
+include <stdio.h>
+import "wgf.zc";
+
+def ROWS = 20;
+def ROW_HEIGHT = 32.0;
+def PANEL_WIDTH = 300.0;
+def PANEL_HEIGHT = 220.0;
+
+let layer: wgf_actor_t = 0;
+let list: wgf_actor_t = 0;
+let card: wgf_actor_t = 0;
+let time_passed: f32 = 0.0;
+
+// A rectangle under `parent`, its pivot its top left corner.
+fn rectangle(width: f32, height: f32, color: wgf_color_t, parent: wgf_actor_t) -> wgf_actor_t {
+    let shape: wgf_actor_t = wgf_shape2d_create();
+    wgf_shape2d_set_rectangle(shape, width, height);
+    wgf_shape2d_set_pivot(shape, 0.0, 0.0);
+    wgf_shape2d_set_color(shape, color);
+    wgf_actor_set_parent(shape, parent);
+    return shape;
+}
+
+fn init(_user: void*) {
+    wgf_render_set_clear_color(wgf_color_make(14, 16, 26, 255));
+    wgf_app_enable_clips();
+    layer = wgf_layer2d_create();
+
+    // the panel: its clip, and the list under it
+    let clip: wgf_actor_t = wgf_clip2d_create();
+    wgf_clip2d_set_size(clip, PANEL_WIDTH, PANEL_HEIGHT);
+    wgf_actor_set_position(clip, 60.0, 120.0, 0.0);
+    wgf_actor_set_parent(clip, layer);
+    list = wgf_actor_create();
+    wgf_actor_set_parent(list, clip);
+    for i in 0..ROWS {
+        let color: wgf_color_t = i % 2 == 1 ? wgf_color_make(40, 48, 72, 255) : wgf_color_make(52, 62, 94, 255);
+        let row: wgf_actor_t = rectangle(PANEL_WIDTH, ROW_HEIGHT - 4.0, color, list);
+        wgf_actor_set_position(row, 0.0, (f32)i * ROW_HEIGHT, 0.0);
+        let line: char[32];
+        snprintf(&line[0], 32, "row %d of %d", i + 1, ROWS);
+        let label: wgf_actor_t = wgf_text_create(0);
+        wgf_text_set_string(label, &line[0]);
+        wgf_text_set_font_size(label, 18.0);
+        wgf_actor_set_position(label, 12.0, 4.0, 0.0);
+        wgf_actor_set_parent(label, row);
+    }
+
+    // the card: turned about its middle, its clip the box around it on the screen
+    card = wgf_actor_create();
+    wgf_actor_set_position(card, 560.0, 230.0, 0.0);
+    wgf_actor_set_parent(card, layer);
+    let card_clip: wgf_actor_t = wgf_clip2d_create();
+    wgf_clip2d_set_size(card_clip, 160.0, 160.0);
+    wgf_actor_set_position(card_clip, -80.0, -80.0, 0.0);
+    wgf_actor_set_parent(card_clip, card);
+    // past the clip every way: the box filled
+    let fill: wgf_actor_t = rectangle(400.0, 400.0, wgf_color_make(230, 150, 60, 255), card_clip);
+    wgf_actor_set_position(fill, -120.0, -120.0, 0.0);
+    // inside the card's clip: what is under it clipped to both
+    let inner: wgf_actor_t = wgf_clip2d_create();
+    wgf_clip2d_set_size(inner, 120.0, 40.0);
+    wgf_actor_set_position(inner, 100.0, 60.0, 0.0);
+    wgf_actor_set_parent(inner, card_clip);
+    let stripe: wgf_actor_t = rectangle(400.0, 400.0, wgf_color_make(90, 200, 255, 255), inner);
+    wgf_actor_set_position(stripe, -200.0, -200.0, 0.0);
+    // the clip's own rectangle, turned with it
+    let outline: wgf_actor_t = rectangle(160.0, 160.0, WGF_COLOR_WHITE, card);
+    wgf_shape2d_set_outline(outline, 2.0);
+    wgf_actor_set_position(outline, -80.0, -80.0, 0.0);
+}
+
+fn frame(_user: void*) {
+    let scroll: f32 = fmodf(time_passed * 40.0, (f32)ROWS * ROW_HEIGHT - PANEL_HEIGHT);
+    if wgf_app_can_quit() && wgf_keyboard_is_pressed(WGF_KEY_ESCAPE) { wgf_app_quit(); }
+    time_passed = time_passed + wgf_loop_get_frame_delta_time();
+    wgf_actor_set_position(list, 0.0, -scroll, 0.0);
+    wgf_actor_set_rotation(card, 0.0, 0.0, time_passed * 0.5);
+    wgf_layer2d_draw(layer);
+    // the panel's frame, just outside its clip: thick at its foot, rounded on top
+    wgf_draw_border(52.0, 112.0, PANEL_WIDTH + 16.0, PANEL_HEIGHT + 20.0, 8.0, 8.0, 8.0, 12.0, 14.0, 14.0, 4.0, 4.0,
+                    wgf_color_make(200, 210, 240, 255));
+    wgf_draw_text(0, "gfx-scroll: a list scrolling under a clip, and a turning card's clip", 20.0, 20.0, 18.0,
+                  WGF_COLOR_LIGHTGRAY);
+}
+
+fn main() -> i32 {
+    wgf_window_set_title("gfx-scroll");
+    wgf_window_set_size(800, 450);
+    wgf_app_run(init, NULL, frame, NULL, NULL);
+    return 0;
+}
