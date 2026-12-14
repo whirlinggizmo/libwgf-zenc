@@ -7,3 +7,5 @@ cmake_minimum_required(VERSION 3.21)
 project(wgf_zenc_binding_test LANGUAGES C)
 include("${CMAKE_CURRENT_SOURCE_DIR}/../../../cmake/wgf_zenc.cmake")
 wgf_zenc_app(binding_test SOURCES main.zc)
+# The network test, run by check.py against wgf-echo, libwgf's test server (net.zc says how).
+wgf_zenc_app(net_test SOURCES net.zc)

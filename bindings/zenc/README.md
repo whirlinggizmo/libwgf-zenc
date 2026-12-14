@@ -65,4 +65,4 @@ main.zc:5:9: warning: implicit declaration of function 'wgf_actor_set_postion'; 
 
 ## Checks
 
-`tools/check.py --wgf <a staged headless variant>`: checks that the binding isn't stale, and that its pinned API is that variant's `libwgf-api.json`. The binding's test (`test/main.zc`) is transpiled by `zc`, then built against the variant and run, by the C compiler and by tcc when there is one. Without `zc` on PATH (or `ZC`), the test is skipped, and the skip is reported.
+`tools/check.py --wgf <a staged headless variant>`: checks that the binding isn't stale, and that its pinned API is that variant's `libwgf-api.json`. The binding's test (`test/main.zc`) is transpiled by `zc`, then built against the variant and run, by the C compiler and by tcc when there is one. The network test (`test/net.zc`) is run against `wgf-echo`, libwgf's test server, which the check starts from the variant's `bin/`: libwgf's WebSocket and WebTransport clients, and a WebSocket listener of the test's own. Where the variant doesn't stage `wgf-echo` for the system, it is skipped, and the skip is reported. Without `zc` on PATH (or `ZC`), the test is skipped, and the skip is reported.

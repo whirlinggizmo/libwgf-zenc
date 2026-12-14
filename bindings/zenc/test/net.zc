@@ -1,0 +1,287 @@
+// The binding's network test (tools/check.py's network check; built by CMakeLists.txt): libwgf's
+// WebSocket and WebTransport clients against wgf-echo, libwgf's test server, then a WebSocket
+// listener of the test's own with a client of it, each called through bindings/zenc/wgf.zc in
+// frames of the headless variant. Started by check.py, which starts wgf-echo first and reads its
+// URLs and its certificate's SHA-256 from what it prints:
+//
+//     net_test <ws URL> <https URL, or none> <SHA-256, or none>
+//
+// wgf-echo echoes each message and datagram; the text message "close" ends a WebSocket with 4000
+// and "bye", the datagram "close" a WebTransport session with 7 and "bye". Its verdict is then
+// printed.
+
+import "std/io.zc";
+import "../wgf.zc";
+
+// A phase is given up after this many seconds (a WebTransport server is given up after 10).
+let PHASE_SECONDS: f64 = 15.0;
+// A datagram may be lost: one not answered within this many seconds is sent again.
+let RESEND_SECONDS: f64 = 0.5;
+let LISTENER_PATH: const char* = "/play?token=abc";
+
+let failures: i32 = 0;
+// What check.py passed: wgf-echo's two URLs and its certificate's SHA-256.
+struct Urls {
+    ws: const char*;
+    wt: const char*;
+    wt_hash: const char*;
+}
+
+let phase: i32 = 0;
+let step: i32 = 0;
+let phase_started: f64 = -1.0;
+let sent_at: f64 = 0.0;
+
+// A global is the C symbol of its name: not socket, which would replace libc's socket().
+let echo_socket: wgf_websocket_t = 0;
+let echo_session: wgf_webtransport_t = 0;
+let loop_listener: wgf_net_listener_t = 0;
+let loop_client: wgf_websocket_t = 0;
+let loop_peer: wgf_net_session_t = 0;
+let peer_closed: bool = false;
+let client_url: char[64];
+
+fn expect(ok: bool, what: const char*) {
+    if !ok {
+        println(f"FAIL: {what}");
+        failures = failures + 1;
+    }
+}
+
+// Whether `size` bytes at `data` are `text`'s, without its NUL.
+fn same(data: const u8*, size: i32, text: const char*) -> bool {
+    if data == NULL { return false; }
+    for let i: i32 = 0; i < size; i = i + 1 {
+        if text[i] == 0 || data[i] != (u8)text[i] { return false; }
+    }
+    return text[size] == 0;
+}
+
+fn send_datagram(text: const char*) {
+    let size: i32 = 0;
+    while text[size] != 0 { size = size + 1; }
+    wgf_webtransport_send_datagram(echo_session, (const u8*)text, size);
+    sent_at = wgf_time_get_seconds();
+}
+
+// A WebSocket to wgf-echo: text and bytes echoed, then "close" answered with 4000 and "bye".
+fn websocket_echo(urls: Urls*) -> bool {
+    if step == 0 {
+        echo_socket = wgf_websocket_create(urls.ws);
+        expect(echo_socket != 0, "websocket: create");
+        if echo_socket == 0 { return true; }
+        step = 1;
+    } else if step == 1 {
+        let status = wgf_websocket_get_status(echo_socket);
+        if status == WGF_WEBSOCKET_STATUS_CLOSED {
+            let reason = wgf_websocket_get_close_reason(echo_socket);
+            println(f"FAIL: websocket: opened (closed: {reason})");
+            failures = failures + 1;
+            wgf_websocket_destroy(echo_socket);
+            return true;
+        }
+        if status == WGF_WEBSOCKET_STATUS_OPEN {
+            expect(wgf_websocket_send_text(echo_socket, "hello"), "websocket: send_text");
+            step = 2;
+        }
+    } else if step == 2 {
+        if wgf_websocket_pop_message(echo_socket) {
+            expect(wgf_websocket_is_text(echo_socket) && strcmp(wgf_websocket_get_text(echo_socket), "hello") == 0,
+                   "websocket: a text message echoed");
+            let bytes: u8[3] = [1, 2, 3];
+            expect(wgf_websocket_send_data(echo_socket, &bytes[0], 3), "websocket: send_data");
+            step = 3;
+        }
+    } else if step == 3 {
+        if wgf_websocket_pop_message(echo_socket) {
+            let data = wgf_websocket_get_data(echo_socket);
+            expect(!wgf_websocket_is_text(echo_socket) && wgf_websocket_get_data_size(echo_socket) == 3 && data[2] == 3,
+                   "websocket: bytes echoed");
+            wgf_websocket_send_text(echo_socket, "close");
+            step = 4;
+        }
+    } else if wgf_websocket_get_status(echo_socket) == WGF_WEBSOCKET_STATUS_CLOSED {
+        expect(wgf_websocket_get_close_code(echo_socket) == 4000
+               && strcmp(wgf_websocket_get_close_reason(echo_socket), "bye") == 0,
+               "websocket: closed by the server with 4000, bye");
+        expect(wgf_websocket_destroy(echo_socket), "websocket: destroy");
+        return true;
+    }
+    return false;
+}
+
+// A WebTransport session to wgf-echo, its certificate pinned: a message and a datagram echoed,
+// then the datagram "close" answered with 7 and "bye".
+fn webtransport_echo(urls: Urls*) -> bool {
+    if step == 0 {
+        if strcmp(urls.wt, "none") == 0 {
+            println("SKIP: webtransport: wgf-echo serves it only with a certificate and MsQuic");
+            return true;
+        }
+        echo_session = wgf_webtransport_create(urls.wt, urls.wt_hash);
+        expect(echo_session != 0, "webtransport: create");
+        if echo_session == 0 { return true; }
+        step = 1;
+    } else if step == 1 {
+        let status = wgf_webtransport_get_status(echo_session);
+        if status == WGF_WEBTRANSPORT_STATUS_CLOSED {
+            let reason = wgf_webtransport_get_close_reason(echo_session);
+            println(f"FAIL: webtransport: opened (closed: {reason})");
+            failures = failures + 1;
+            wgf_webtransport_destroy(echo_session);
+            return true;
+        }
+        if status == WGF_WEBTRANSPORT_STATUS_OPEN {
+            expect(wgf_webtransport_send_message(echo_session, (const u8*)"hello", 5), "webtransport: send_message");
+            step = 2;
+        }
+    } else if step == 2 {
+        if wgf_webtransport_pop_message(echo_session) {
+            expect(same(wgf_webtransport_get_data(echo_session), wgf_webtransport_get_data_size(echo_session), "hello"),
+                   "webtransport: a message echoed");
+            expect(wgf_webtransport_get_max_datagram_size(echo_session) > 0, "webtransport: get_max_datagram_size");
+            send_datagram("ping");
+            step = 3;
+        }
+    } else if step == 3 {
+        if wgf_webtransport_pop_datagram(echo_session) {
+            expect(same(wgf_webtransport_get_data(echo_session), wgf_webtransport_get_data_size(echo_session), "ping"),
+                   "webtransport: a datagram echoed");
+            expect(wgf_webtransport_get_stat(echo_session, WGF_NET_STAT_BYTES_SENT) > 0.0,
+                   "webtransport: get_stat, bytes sent");
+            send_datagram("close");
+            step = 4;
+        } else if wgf_time_get_seconds() - sent_at > RESEND_SECONDS {
+            send_datagram("ping");
+        }
+    } else if wgf_webtransport_get_status(echo_session) == WGF_WEBTRANSPORT_STATUS_CLOSED {
+        expect(wgf_webtransport_get_close_code(echo_session) == 7
+               && strcmp(wgf_webtransport_get_close_reason(echo_session), "bye") == 0,
+               "webtransport: closed by the server with 7, bye");
+        expect(wgf_webtransport_destroy(echo_session), "webtransport: destroy");
+        return true;
+    } else if wgf_time_get_seconds() - sent_at > RESEND_SECONDS {
+        send_datagram("close");
+    }
+    return false;
+}
+
+// A listener's events since the last update: its client's request admitted by its path, its
+// message answered, its end recorded.
+fn serve() {
+    wgf_net_listener_update(loop_listener);
+    while wgf_net_listener_pop_event(loop_listener) {
+        let type = wgf_net_listener_get_event_type(loop_listener);
+        let from = wgf_net_listener_get_event_session(loop_listener);
+        if type == WGF_NET_EVENT_REQUEST {
+            expect(strcmp(wgf_net_listener_get_session_path(loop_listener, from), LISTENER_PATH) == 0,
+                   "listener: get_session_path");
+            expect(wgf_net_listener_get_session_kind(loop_listener, from) == WGF_NET_SESSION_WEBSOCKET,
+                   "listener: get_session_kind");
+            expect(wgf_net_listener_accept_session(loop_listener, from), "listener: accept_session");
+        } else if type == WGF_NET_EVENT_OPEN {
+            loop_peer = from;
+        } else if type == WGF_NET_EVENT_MESSAGE {
+            expect(wgf_net_listener_is_event_text(loop_listener)
+                   && same(wgf_net_listener_get_data(loop_listener), wgf_net_listener_get_data_size(loop_listener), "hi"),
+                   "listener: a text message received");
+            expect(wgf_net_listener_send_message(loop_listener, from, (const u8*)"ok", 2, true),
+                   "listener: send_message");
+        } else if type == WGF_NET_EVENT_CLOSED {
+            expect(wgf_net_listener_get_event_close_code(loop_listener) == 4001, "listener: a CLOSED event's code");
+            peer_closed = true;
+        }
+    }
+}
+
+// A WebSocket listener of the test's own, on a free port, and a client of it: admitted, a message
+// each way, then closed by the listener with 4001 and "done".
+fn listener_loopback() -> bool {
+    if step == 0 {
+        loop_listener = wgf_net_listener_create_websocket(WGF_NET_PORT_ANY, NULL, NULL);
+        expect(loop_listener != 0, "listener: create_websocket");
+        if loop_listener == 0 { return true; }
+        expect(wgf_net_listener_get_kind(loop_listener) == WGF_NET_SESSION_WEBSOCKET, "listener: get_kind");
+        let port = wgf_net_listener_get_port(loop_listener);
+        expect(port > 0, "listener: get_port");
+        snprintf(&client_url[0], 64, "ws://127.0.0.1:%d%s", port, LISTENER_PATH);
+        loop_client = wgf_websocket_create(&client_url[0]);
+        expect(loop_client != 0, "listener: its client created");
+        if loop_client == 0 { return true; }
+        step = 1;
+        return false;
+    }
+    serve();
+    if step == 1 {
+        let status = wgf_websocket_get_status(loop_client);
+        if status == WGF_WEBSOCKET_STATUS_CLOSED {
+            expect(false, "listener: its client opened");
+            return true;
+        }
+        if status == WGF_WEBSOCKET_STATUS_OPEN {
+            expect(wgf_websocket_send_text(loop_client, "hi"), "listener: its client's send_text");
+            step = 2;
+        }
+    } else if step == 2 {
+        if wgf_websocket_pop_message(loop_client) {
+            expect(strcmp(wgf_websocket_get_text(loop_client), "ok") == 0, "listener: its answer received");
+            expect(loop_peer != 0 && wgf_net_listener_close_session(loop_listener, loop_peer, 4001, "done"),
+                   "listener: close_session");
+            step = 3;
+        }
+    } else if peer_closed && wgf_websocket_get_status(loop_client) == WGF_WEBSOCKET_STATUS_CLOSED {
+        expect(wgf_websocket_get_close_code(loop_client) == 4001
+               && strcmp(wgf_websocket_get_close_reason(loop_client), "done") == 0,
+               "listener: its client closed with 4001, done");
+        return true;
+    }
+    return false;
+}
+
+fn finish() {
+    if loop_client != 0 { wgf_websocket_destroy(loop_client); }
+    if loop_listener != 0 { expect(wgf_net_listener_destroy(loop_listener), "listener: destroy"); }
+    if failures == 0 {
+        println(f"zenc network test: PASS");
+    } else {
+        println(f"zenc network test: FAIL ({failures})");
+    }
+    wgf_app_quit();
+}
+
+fn frame(user: void*) {
+    let urls = (Urls*)user;
+    let now = wgf_time_get_seconds();
+    if phase_started < 0.0 { phase_started = now; }
+    let done = false;
+    if phase == 0 { done = websocket_echo(urls); }
+    else if phase == 1 { done = webtransport_echo(urls); }
+    else if phase == 2 { done = listener_loopback(); }
+    else { finish(); return; }
+    if !done && now - phase_started > PHASE_SECONDS {
+        println(f"FAIL: phase {phase} given up at its step {step}");
+        failures = failures + 1;
+        done = true;
+    }
+    if done {
+        phase = phase + 1;
+        step = 0;
+        phase_started = now;
+    }
+}
+
+fn main(argc: int, argv: char**) -> int {
+    if argc != 4 {
+        println("usage: net_test <ws URL> <https URL, or none> <SHA-256, or none>");
+        return 2;
+    }
+    let urls: Urls;
+    urls.ws = argv[1];
+    urls.wt = argv[2];
+    urls.wt_hash = argv[3];
+    setvbuf(stdout, NULL, _IOLBF, 0);
+    wgf_window_set_flags(WGF_WINDOW_FLAG_VSYNC_OFF);
+    wgf_app_run(NULL, NULL, frame, NULL, &urls);
+    if failures != 0 { return 1; }
+    return 0;
+}

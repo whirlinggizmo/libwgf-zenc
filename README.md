@@ -23,7 +23,8 @@ from Zen C, in a repo of its own (libwgf doesn't know of it).
 - **The generator** (`tools/gen_binding.py`, with `tools/zencbinding.py` and
   `tools/zencllms.py`): writes `wgf.zc`, and `llms.txt` and `calls.txt` from it, from `bindings/zenc/libwgf-api.json`, a copy of the `libwgf-api.json` at the top of the
   libwgf it's pinned to. The pin is moved with `--wgf <libwgf>`. All are checked by
-  `tools/check.py`: the binding's test is built and run, and every Zen C entry point here is
+  `tools/check.py`: the binding's test is built and run, its network test against libwgf's
+  test server, and every Zen C entry point here is
   checked by `zc check`, as zc 0.6 will check it.
 
 Contributing: [docs/CONVENTIONS.md](docs/CONVENTIONS.md) holds the rules for tools and for

@@ -7,7 +7,11 @@
              application on libwgf is (its CMakeLists.txt), against the debug-headless variant,
              and run. It is also transpiled for tcc (zc --cc tcc) and compiled by zc's own tcc,
              the one a module is compiled with for hot reload. Every prototype zc emits is
-             checked by the C compiler against the header's.
+             checked by the C compiler against the header's. The network test
+             (bindings/zenc/test/net.zc), built beside it, is run against wgf-echo, libwgf's
+             test server (the WGF_HOME's bin/<os>-<cpu>/), started for it: libwgf's WebSocket and
+             WebTransport clients, and a listener of the test's own. Skipped where a WGF_HOME
+             doesn't stage wgf-echo for this system.
   zc-check   `zc check` of every Zen C entry point here that imports the binding (the
              binding's test, the template, the examples): a type zc refuses (one kind of handle for
              another, a function for a callback), what zc 0.6 refuses to build, at its .zc line.
@@ -27,17 +31,20 @@ Python, as all of libwgf-zenc's tooling is (docs/CONVENTIONS.md says why). Windo
 
 import argparse
 import os
+import platform
+import queue
 import shutil
 import subprocess
 import sys
 import tempfile
+import threading
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
 STEPS = ('generated', 'binding', 'zc-check')
 
 # Zen C entry points checked by zc-check, each from its own directory, as it is built
-ZC_CHECKED = ('bindings/zenc/test/main.zc', 'templates/zen-c/src/main.zc',
-              'templates/zen-c/src/main-hotreload.zc', 'examples/asteroids/src/main_release.zc',
+ZC_CHECKED = ('bindings/zenc/test/main.zc', 'bindings/zenc/test/net.zc',
+              'templates/zen-c/src/main.zc', 'templates/zen-c/src/main-hotreload.zc', 'examples/asteroids/src/main_release.zc',
               'examples/asteroids/src/main_dev.zc', 'examples/ui-pinned/src/main.zc',
               'examples/gfx-model/src/main.zc', 'examples/ecs-scene-from-file/src/main.zc',
               'examples/ecs-scenes/src/main.zc', 'examples/ui-pause/src/main.zc')
@@ -85,6 +92,7 @@ def step_binding(wgf):
         test = run([program], cwd=os.path.dirname(program), timeout=120)
         ok = report('binding (cmake, run)', test.returncode == 0 and 'zenc binding test: PASS' in test.stdout,
                     test.stdout)
+        ok = network_test(wgf, build) and ok
         # The binding is accepted by zc's own tcc, the one a module is compiled with for hot
         # reload. The test is transpiled for tcc (zc --cc tcc, as --reload implies), then only
         # compiled, as a module is. A module's calls are resolved by the host, so a link line
@@ -152,6 +160,49 @@ def zc_tcc(zc):
         return None
     tcc = os.path.join(lines[-1].strip(), 'tcc.exe' if os.name == 'nt' else 'tcc')
     return tcc if os.path.isfile(tcc) else None
+
+
+def network_test(wgf, build):
+    """Runs the network test (net_test, built beside the binding's test) against wgf-echo."""
+    cpu = {'x86_64': 'x64', 'amd64': 'x64', 'aarch64': 'arm64', 'arm64': 'arm64'}.get(platform.machine().lower())
+    system = {'linux': 'linux', 'win32': 'windows', 'darwin': 'macos'}.get(sys.platform)
+    echo = os.path.join(wgf, 'bin', f'{system}-{cpu}', 'wgf-echo' + ('.exe' if system == 'windows' else ''))
+    if not os.path.isfile(echo):
+        print(f"  [SKIP] network: {echo} isn't staged")
+        return True
+    program = next((os.path.join(d, f) for d, _, files in os.walk(build) for f in files
+                    if f in ('net_test', 'net_test.exe')), None)
+    if not program:
+        return report('network (cmake, built)', False, f"net_test isn't in {build}")
+    # the test certificate, not one the environment names (WGF_ECHO_CERT, WGF_ECHO_KEY)
+    env = {k: v for k, v in os.environ.items() if k not in ('WGF_ECHO_CERT', 'WGF_ECHO_KEY')}
+    # until its standard input ends; a free port, its URLs and its certificate's SHA-256 printed
+    server = subprocess.Popen([echo, '--stdin'], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+                              stderr=subprocess.STDOUT, text=True, encoding='utf-8', errors='replace', env=env)
+    lines = queue.Queue()
+    threading.Thread(target=lambda: [lines.put(line) for line in server.stdout], daemon=True).start()
+    printed, urls, sha256 = [], None, 'none'
+    try:
+        while urls is None or (urls[1] != 'none' and sha256 == 'none'):
+            try:
+                line = lines.get(timeout=15)
+            except queue.Empty:
+                return report('network (wgf-echo started)', False, ''.join(printed) or 'nothing printed')
+            printed.append(line)
+            words = line.split()
+            if len(words) == 3 and words[0] == 'wgf-echo:' and words[1].startswith('ws://'):
+                urls = words[1:]
+            elif line.startswith('wgf-echo: certificate ') and 'SHA-256 ' in line:
+                sha256 = line.split('SHA-256 ', 1)[1].strip()
+        test = run([program] + urls + [sha256], cwd=os.path.dirname(program), timeout=120)
+        return report('network (against wgf-echo)', test.returncode == 0 and 'zenc network test: PASS' in test.stdout,
+                      test.stdout)
+    finally:
+        server.stdin.close()
+        try:
+            server.wait(timeout=10)
+        except subprocess.TimeoutExpired:
+            server.kill()
 
 
 def run(command, **kwargs):
