@@ -18,7 +18,8 @@ from Zen C, in a repo of its own (libwgf doesn't know of it).
   lines, ported to Zen C: `ui-pinned` (UI over actors, skinned), `gfx-model` (a glTF model's
   parts), `gfx-scroll` (clips on a 2D layer: a list scrolled under one), `gfx-layers` (two 3D
   layers: a weapon's drawn over a world's), `gfx-placeholder` (what a texture that failed to load
-  is drawn as), `ecs-scene-from-file` (scenes as files), `ecs-scenes` (the stage and its
+  is drawn as), `gfx-blend-space` (a character's runs blended by its way and speed, and
+  animation events), `ecs-scene-from-file` (scenes as files), `ecs-scenes` (the stage and its
   transitions); and `ui-pause` (a pause menu and a health bar over a 2D actor, with an
   autopilot). Each is built as the template is: `cmake -B build && cmake --build build` in
   its folder.

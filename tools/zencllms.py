@@ -28,7 +28,7 @@ ROOT_ZENC = Path(__file__).resolve().parents[1] / 'bindings' / 'zenc'  # where l
 # same, relative to bindings/zenc/. A worked line without one here shows no example.
 EXAMPLES = {name: f'../../examples/{name}/src/main.zc'
             for name in ('ui-pinned', 'gfx-model', 'gfx-scroll', 'gfx-layers', 'gfx-placeholder',
-                         'ecs-scene-from-file', 'ecs-scenes')}
+                         'gfx-blend-space', 'ecs-scene-from-file', 'ecs-scenes')}
 EXAMPLES['ui-widgets'] = '../../examples/ui-pause/src/main.zc'  # the pause menu: ours, not a port of the gallery
 
 PREAMBLE = """\
@@ -111,6 +111,8 @@ skinned), [gfx-model](../../examples/gfx-model/src/main.zc) (a glTF model's part
 [gfx-scroll](../../examples/gfx-scroll/src/main.zc) (clips on a 2D layer: a list scrolled under one), \
 [gfx-layers](../../examples/gfx-layers/src/main.zc) (two 3D layers: a weapon's drawn over a world's), \
 [gfx-placeholder](../../examples/gfx-placeholder/src/main.zc) (what a texture that failed to load is drawn as), \
+[gfx-blend-space](../../examples/gfx-blend-space/src/main.zc) (a character's runs blended by its way and speed, and \
+animation events), \
 [ecs-scene-from-file](../../examples/ecs-scene-from-file/src/main.zc) (scenes as files), and \
 [ecs-scenes](../../examples/ecs-scenes/src/main.zc) (the stage and its transitions); and one of its \
 own, [ui-pause](../../examples/ui-pause/src/main.zc) (a pause menu, a health bar over a 2D actor, an autopilot).

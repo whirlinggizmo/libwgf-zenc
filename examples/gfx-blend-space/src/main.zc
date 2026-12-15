@@ -1,0 +1,170 @@
+// A blend space and animation events: Quaternius's Adventurer (its four parts merged on the body's
+// skeleton) runs a circle at a speed that rises and falls, while it turns to face its own way at
+// another pace, so it runs forward, strafes, and runs backwards in turn. A blend space of Idle and
+// its four runs is placed each frame by its way relative to its facing, times its speed, so its
+// feet keep pace with the ground. Its runs have an event at each footfall, and its sword slash,
+// played on its upper body every three seconds (Space now) while its legs run on, an event as it
+// strikes: the footsteps are counted, and the strike flashes the floor.
+//
+//   Space   slash now
+//   Esc     quit, where quitting means anything
+//
+// libwgf's gfx-blend-space example, in Zen C.
+
+include <math.h>
+include <stdio.h>
+import "wgf.zc";
+
+def CLIPS_PATH = "models/characters/Animations.glb";
+def PARTS = 4;
+def RADIUS = 4.0;
+def RUN_SPEED = 6.0; // metres a second at the runs' pace, the character scaled 2
+def STEP = 1;        // the events' numbers
+def STRIKE = 2;
+
+let part_paths: const char*[4] = ["models/characters/Adventurer_Body.glb", "models/characters/Adventurer_Legs.glb",
+                                  "models/characters/Adventurer_Head.glb", "models/characters/Adventurer_Feet.glb"];
+let runs: const char*[4] = ["CharacterArmature|Run", "CharacterArmature|Run_Back", "CharacterArmature|Run_Left",
+                            "CharacterArmature|Run_Right"];
+
+// Globals become C symbols of their names, so none is named as a C library's (time, floor).
+let camera: wgf_actor_t = 0;
+let layer: wgf_actor_t = 0;
+let hero: wgf_actor_t = 0;
+let clips: wgf_mesh_t = 0;
+let space: wgf_blend_space_t = 0;
+let ground: wgf_material_t = 0;
+let started: bool = false;
+let elapsed: f32 = 0.0;
+let around: f32 = 0.0;
+let facing: f32 = 0.0;
+let since: f32 = 0.0;
+let flash: f32 = 0.0;
+let steps: i32 = 0;
+let strikes: i32 = 0;
+let slash: i32 = 0;
+
+fn init(_user: void*) {
+    wgf_asset_set_host("assets"); // the application's files, beside it everywhere
+    wgf_render_set_clear_color(wgf_color_make(24, 26, 34, 255));
+    camera = wgf_camera3d_create();
+    layer = wgf_layer3d_create();
+    wgf_layer3d_set_camera(layer, camera);
+    wgf_layer3d_set_ambient(layer, WGF_COLOR_WHITE, 0.35);
+    let sun: wgf_actor_t = wgf_light_create(WGF_LIGHT_TYPE_DIRECTIONAL);
+    wgf_actor_look_at(sun, -0.4, -1.0, -0.6, 0.0, 1.0, 0.0);
+    wgf_light_set_intensity(sun, 2.5);
+    wgf_light_set_shadow_casting(sun, true);
+    wgf_light_set_shadow_distance(sun, 30.0);
+    wgf_actor_set_parent(sun, layer);
+
+    let plane: wgf_mesh_t = wgf_mesh_create_plane(30.0, 30.0, 0);
+    let floor_model: wgf_actor_t = wgf_model_create(plane);
+    wgf_resource_release((wgf_handle_t)plane); // the model retains its own reference
+    ground = wgf_material_create(WGF_MATERIAL_SHADING_PBR);
+    wgf_material_set_float(ground, "roughness", 0.9);
+    wgf_model_set_material(floor_model, -1, ground);
+    wgf_actor_set_parent(floor_model, layer);
+
+    let pieces: wgf_mesh_t[4];
+    for i in 0..PARTS { pieces[i] = wgf_mesh_create(part_paths[i]); }
+    let mesh: wgf_mesh_t = wgf_mesh_create_merged(&pieces[0], PARTS, pieces[0]);
+    for i in 0..PARTS { wgf_resource_release((wgf_handle_t)pieces[i]); } // the merge retains them until it is made
+    hero = wgf_model_create(mesh);
+    wgf_resource_release((wgf_handle_t)mesh);
+    clips = wgf_mesh_create(CLIPS_PATH);
+    wgf_model_set_animations(hero, clips); // the model retains them; so does `clips`, for the events
+    wgf_actor_set_scale(hero, 2.0, 2.0, 2.0);
+    wgf_actor_set_parent(hero, layer);
+
+    space = wgf_blend_space_create(); // shared by every model that plays it: names, not clips
+    wgf_blend_space_add(space, "CharacterArmature|Idle", 0.0, 0.0);
+    wgf_blend_space_add(space, "CharacterArmature|Run", 0.0, 1.0);
+    wgf_blend_space_add(space, "CharacterArmature|Run_Back", 0.0, -1.0);
+    wgf_blend_space_add(space, "CharacterArmature|Run_Left", -1.0, 0.0);
+    wgf_blend_space_add(space, "CharacterArmature|Run_Right", 1.0, 0.0);
+}
+
+// Once the clips are READY: a footfall event at each half of every run, a strike in the slash,
+// and the blend space played.
+fn start() {
+    for i in 0..4 {
+        let run: i32 = wgf_model_find_animation(hero, runs[i]);
+        let length: f32 = wgf_model_get_animation_duration(hero, run);
+        wgf_mesh_set_animation_event(clips, run, 0.0, STEP);
+        wgf_mesh_set_animation_event(clips, run, length * 0.5, STEP);
+    }
+    slash = wgf_model_find_animation(hero, "CharacterArmature|Sword_Slash");
+    wgf_mesh_set_animation_event(clips, slash, 0.45, STRIKE);
+    wgf_model_play_blend_space(hero, space, 0.0);
+    started = true;
+}
+
+fn frame(_user: void*) {
+    let dt: f32 = wgf_loop_get_frame_delta_time();
+    if wgf_app_can_quit() && wgf_keyboard_is_pressed(WGF_KEY_ESCAPE) { wgf_app_quit(); }
+    if !started && wgf_resource_get_status((wgf_handle_t)clips) == WGF_RESOURCE_STATUS_READY &&
+        wgf_resource_get_status((wgf_handle_t)wgf_model_get_mesh(hero)) == WGF_RESOURCE_STATUS_READY {
+        start();
+    }
+    if started {
+        // its speed rises and falls, to a stop; it runs the circle while turning at its own pace
+        let speed: f32 = 0.5 - 0.5 * cosf(elapsed * 0.5); // 0 to 1 of a run
+        let way_x: f32 = -sinf(around); // the circle's tangent
+        let way_z: f32 = cosf(around);
+        let ahead_x: f32 = sinf(facing); // the model faces +z
+        let ahead_z: f32 = cosf(facing);
+        elapsed = elapsed + dt;
+        around = around + speed * RUN_SPEED / RADIUS * dt;
+        facing = facing + 0.35 * dt;
+        wgf_actor_set_position(hero, RADIUS * cosf(around), 0.0, RADIUS * sinf(around));
+        wgf_actor_set_rotation(hero, 0.0, facing, 0.0);
+        // its way relative to its facing: x to its right (-x when it faces +z), y ahead
+        wgf_model_set_blend_position(hero, (way_x * -ahead_z + way_z * ahead_x) * speed,
+                                     (way_x * ahead_x + way_z * ahead_z) * speed);
+        since = since + dt;
+        if wgf_keyboard_is_pressed(WGF_KEY_SPACE) || since >= 3.0 {
+            wgf_model_play_layer_animation(hero, 0, slash, "Torso", 0.15, false); // the legs run on
+            since = 0.0;
+        }
+        let events: i32[16];
+        let n: i32 = wgf_model_pop_animation_events(hero, &events[0], 16);
+        for i in 0..n {
+            if events[i] == STEP { steps = steps + 1; }
+            if events[i] == STRIKE {
+                strikes = strikes + 1;
+                flash = 1.0;
+            }
+        }
+    }
+    flash = flash > dt * 4.0 ? flash - dt * 4.0 : 0.0;
+    wgf_material_set_vec4(ground, "base_color", 0.18 + 0.5 * flash, 0.2 + 0.3 * flash, 0.24, 1.0);
+    wgf_actor_set_position(camera, 0.0, 13.0, 13.0);
+    wgf_actor_look_at(camera, 0.0, 0.5, 0.0, 0.0, 1.0, 0.0);
+
+    wgf_layer3d_draw(layer);
+    let line: char[160];
+    if started {
+        let at: wgf_vec2_t = wgf_model_get_blend_position(hero);
+        snprintf(&line[0], 160, "libwgf blend space: %s weighs most at (%.2f, %.2f); footsteps %d, strikes %d",
+                 wgf_model_get_animation_name(hero, wgf_model_get_animation(hero)), (double)at.x, (double)at.y,
+                 steps, strikes);
+    } else {
+        snprintf(&line[0], 160, "libwgf blend space: loading %s", CLIPS_PATH);
+    }
+    wgf_draw_text(0, &line[0], 12.0, 36.0, 20.0, WGF_COLOR_RAYWHITE);
+    wgf_draw_text(0, wgf_app_can_quit() ? "SPACE: slash   ESC: quit" : "SPACE: slash", 12.0, 64.0, 16.0,
+                  WGF_COLOR_LIGHTGRAY);
+}
+
+fn main() -> i32 {
+    wgf_window_set_title("libwgf blend space");
+    wgf_window_set_size(1000, 600);
+    wgf_window_set_flags(WGF_WINDOW_FLAG_MSAA);
+    wgf_window_set_resizable(true);
+    wgf_debug_set_fps_visible(true);
+    wgf_app_enable_gltf();
+    wgf_app_enable_shadows();
+    wgf_app_run(init, NULL, frame, NULL, NULL);
+    return 0;
+}
