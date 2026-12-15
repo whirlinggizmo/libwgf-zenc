@@ -39,6 +39,7 @@ include <wgf_webtransport.h>
 include <wgf_asset.h>
 include <wgf_text_buffer.h>
 include <wgf_actor.h>
+include <wgf_blend_space.h>
 include <wgf_camera2d.h>
 include <wgf_camera3d.h>
 include <wgf_clip2d.h>
@@ -114,6 +115,7 @@ opaque alias wgf_webtransport_t = u32;
 opaque alias wgf_asset_task_t = u32;
 opaque alias wgf_text_buffer_t = u32;
 opaque alias wgf_actor_t = u32;
+opaque alias wgf_blend_space_t = u32;
 alias wgf_color_t = u32;
 opaque alias wgf_cubemap_t = u32;
 opaque alias wgf_texture_t = u32;
@@ -4091,6 +4093,64 @@ extern fn wgf_actor_set_pickable(actor: wgf_actor_t, pickable: bool) -> bool;
 
 extern fn wgf_actor_is_pickable(actor: wgf_actor_t) -> bool;
 
+// ---- wgf_blend_space.h ----
+// Blend spaces: a model's animations blended by where a position is among them, as Godot's 2D
+// blend space. A character's runs forward, back, left, and right are placed around its idle, and
+// blended by the way it moves relative to the way it faces.
+//
+// A model plays one on its base, under its layers (wgf_model_play_blend_space), and sets the
+// position (wgf_model_set_blend_position):
+//
+//     wgf_blend_space_t running = wgf_blend_space_create();
+//     wgf_blend_space_add(running, "Idle", 0, 0);
+//     wgf_blend_space_add(running, "Run", 0, 1);
+//     wgf_blend_space_add(running, "Run_Back", 0, -1);
+//     wgf_blend_space_add(running, "Run_Left", -1, 0);
+//     wgf_blend_space_add(running, "Run_Right", 1, 0);
+//     wgf_model_play_blend_space(hero, running, 0.2f);
+//     wgf_model_set_blend_position(hero, right * speed, ahead * speed);
+//
+// - It names its animations, not a file's numbers, so one space serves every model whose file
+//   has clips of those names, and a horde shares it.
+// - Its points are joined into triangles (Delaunay's). A position is blended from the three
+//   animations at the corners of the triangle it is in, each weighted by how near the position
+//   is to it. A position outside the points is moved to the nearest place on their outline.
+// - Points that all lie on one line blend the two either side of the position. A single point
+//   plays its animation alone.
+// - Its animations play in step: each at the same fraction of its own length, so two runs'
+//   footfalls stay together. The blend's length is their lengths averaged by their weights.
+// - An animation may be placed at several points. A model's file without an animation it
+//   names leaves that point out.
+//
+// A blend space is a resource (wgf_resource.h), READY as it is created, and released with
+// wgf_resource_release. A model playing one retains a reference to it.
+
+// A blend space: animations placed at points of a plane, blended by a position on it. A resource
+// handle of kind "gfx.blend_space".
+
+
+/// Creates a blend space without any point. Returns 0 when there isn't room for another.
+extern fn wgf_blend_space_create() -> wgf_blend_space_t;
+
+/// Places `animation`, a clip's name, at the point (`x`, `y`). Adding changes what each model
+/// playing the space blends, from its next frame.
+///
+/// Returns false if:
+/// - `space` isn't a blend space.
+/// - `animation` is NULL or "", or longer than 63 bytes.
+/// - `x` or `y` isn't finite.
+/// - The space has 32 points already.
+extern fn wgf_blend_space_add(space: wgf_blend_space_t, animation: const char*, x: f32, y: f32) -> bool;
+
+/// Returns how many points the space has; 0 for a handle that isn't a blend space.
+extern fn wgf_blend_space_get_count(space: wgf_blend_space_t) -> i32;
+
+/// Returns the `index`th point's animation, a clip's name, and its place, in the order they were
+/// added; "" and (0, 0) outside them.
+extern fn wgf_blend_space_get_animation(space: wgf_blend_space_t, index: i32) -> const char*;
+
+extern fn wgf_blend_space_get_point(space: wgf_blend_space_t, index: i32) -> wgf_vec2_t;
+
 // ---- wgf_camera2d.h ----
 // A 2D camera: an actor whose position is the point a 2D layer shows at the frame's center.
 //
@@ -7111,6 +7171,26 @@ extern fn wgf_mesh_get_bounds_min(mesh: wgf_mesh_t) -> wgf_vec3_t;
 
 extern fn wgf_mesh_get_bounds_max(mesh: wgf_mesh_t) -> wgf_vec3_t;
 
+/// Sets or gets an event at a time in one of a file's animations: a footstep, the moment an attack
+/// hits. The game numbers its events.
+///
+/// - `animation` is the clip's number in the file (wgf_model_find_animation), and `time` is in
+///   seconds from its start.
+/// - `event` (above 0) is passed each time a model playing the clip passes `time`
+///   (wgf_model_pop_animation_events). An `event` of 0 removes the event at `time`.
+/// - The events are the file's, so each model playing its clips, or obtaining them from it
+///   (wgf_model_set_animations), passes them.
+/// - They are stored by the clip's name, so a file loaded again (wgf_asset_reload) keeps them on the
+///   clip of that name.
+///
+/// get returns the event at exactly `time`, or 0.
+///
+/// set returns false if `mesh` isn't READY, if `animation` isn't one of its clips or is a clip without
+/// a name, if `time` is outside the clip's length, or if `event` is below 0.
+extern fn wgf_mesh_set_animation_event(mesh: wgf_mesh_t, animation: i32, time: f32, event: i32) -> bool;
+
+extern fn wgf_mesh_get_animation_event(mesh: wgf_mesh_t, animation: i32, time: f32) -> i32;
+
 // ---- wgf_model.h ----
 // A model: an actor that shows a mesh on a layer (wgf_layer3d.h), lit by the layer's lights.
 //
@@ -7383,6 +7463,47 @@ extern fn wgf_model_find_node(model: wgf_actor_t, name: const char*) -> wgf_acto
 extern fn wgf_model_set_animations(model: wgf_actor_t, clips: wgf_mesh_t) -> bool;
 
 extern fn wgf_model_get_animations(model: wgf_actor_t) -> wgf_mesh_t;
+
+/// Plays a blend space on the model's base (wgf_blend_space.h): its clips blended by a position,
+/// under the model's layers, as play_animation plays one clip.
+///
+/// - The blend fades in over `fade` seconds from the pose that shows now. Playing a clip
+///   (play_animation) fades back from it the same way.
+/// - The model retains a reference to the space until it plays something else.
+/// - set_blend_position places the blend: each frame, as the character turns or speeds up. It
+///   starts at (0, 0).
+/// - Its clips play in step, the blend moving through its length (its clips' lengths averaged by
+///   their weights) at the model's speed. Pause, resume, stop, loop, and state work as they do for
+///   a clip. The time (set_animation_time, get_animation_time) is the blend's, in seconds of that
+///   length.
+/// - get_animation returns the clip weighed most now.
+/// - sync_animation copies the space, its position, and its phase, so a modular character's parts
+///   blend as one.
+///
+/// play_blend_space returns false if the model isn't a file's root, if its file FAILED, if `space`
+/// isn't a blend space, or if `fade` isn't finite.
+extern fn wgf_model_play_blend_space(model: wgf_actor_t, space: wgf_blend_space_t, fade: f32) -> bool;
+
+extern fn wgf_model_get_blend_space(model: wgf_actor_t) -> wgf_blend_space_t;
+
+extern fn wgf_model_set_blend_position(model: wgf_actor_t, x: f32, y: f32) -> bool;
+
+extern fn wgf_model_get_blend_position(model: wgf_actor_t) -> wgf_vec2_t;
+
+/// Pops the events the model's clips passed as they played (wgf_mesh_set_animation_event).
+///
+/// - The events are written into `out`, oldest first, as many as fit in `count`. Popped events
+///   are removed; the rest wait for the next call. A model keeps 32 at most: past it, the newest
+///   are dropped.
+/// - The base clip's events and each layer's are passed, in the order they were reached. A layer
+///   fading out doesn't pass its events.
+/// - In a blend space, the events of the clip weighed most alone are passed, so two runs blended
+///   don't both pass a footstep.
+/// - An event at a clip's start is passed as it starts to play, and each loop's events again.
+///   Setting the time (set_animation_time) doesn't pass the events it skips.
+///
+/// Returns how many events it wrote, or 0 for a model that isn't a file's root.
+extern fn wgf_model_pop_animation_events(model: wgf_actor_t, out: i32*, count: i32) -> i32;
 
 /// Returns the box around every model at and under `actor`: its least and greatest corner.
 ///
