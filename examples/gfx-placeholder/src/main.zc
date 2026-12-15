@@ -1,0 +1,90 @@
+// The placeholder: what a texture that failed to load is drawn as. A texture that loads, and two
+// that can't (their files aren't there), drawn side by side: the missing ones as the built-in
+// magenta and black checker, or, with Space, as a placeholder of the game's own
+// (wgf_render_set_placeholder), a texture made in code here: a soft gray with a yellow X.
+//
+//   Space   the built-in checker, or the game's own placeholder
+//   Esc     quit, where quitting means anything
+//
+// The two failed loads are intended: textures/not-there.png and sprites/not-there-either.png.
+//
+// libwgf's gfx-placeholder example, in Zen C.
+
+import "wgf.zc";
+
+def SIDE = 16;
+
+let flame: wgf_texture_t = 0;
+let missing: wgf_texture_t = 0;
+let also_missing: wgf_texture_t = 0;
+let own: wgf_texture_t = 0;
+let own_set: bool = true;
+let pixels: u8[1024]; // SIDE * SIDE texels, 4 bytes each
+
+// The game's placeholder: SIDE by SIDE texels, gray with a yellow cross corner to corner.
+fn make_own() -> wgf_texture_t {
+    let texture: wgf_texture_t = wgf_texture_create_blank(SIDE, SIDE);
+    for y in 0..SIDE {
+        for x in 0..SIDE {
+            let at: i32 = (y * SIDE + x) * 4;
+            let cross: bool = x == y || x == SIDE - 1 - y;
+            pixels[at] = cross ? 250 : 90;
+            pixels[at + 1] = cross ? 210 : 90;
+            pixels[at + 2] = cross ? 60 : 100;
+            pixels[at + 3] = 255;
+        }
+    }
+    wgf_texture_write(texture, &pixels[0], 1024);
+    wgf_texture_set_sampling(texture, WGF_TEXTURE_WRAP_CLAMP, WGF_TEXTURE_WRAP_CLAMP, WGF_TEXTURE_FILTER_NEAREST);
+    return texture;
+}
+
+fn init(_user: void*) {
+    wgf_render_set_clear_color(wgf_color_make(24, 26, 34, 255));
+    wgf_asset_set_host("assets"); // the application's files, beside it everywhere
+    flame = wgf_texture_create("textures/flame.png");
+    missing = wgf_texture_create("textures/not-there.png");
+    also_missing = wgf_texture_create("sprites/not-there-either.png");
+    own = make_own();
+    wgf_render_set_placeholder(own_set ? own : 0);
+}
+
+// A texture's name, and its status under it.
+fn caption(texture: wgf_texture_t, name: const char*, x: f32, y: f32) {
+    let status: wgf_resource_status_t = wgf_resource_get_status((wgf_handle_t)texture);
+    wgf_draw_text(0, name, x, y, 16.0, WGF_COLOR_RAYWHITE);
+    let line: const char* = "loading...";
+    if status == WGF_RESOURCE_STATUS_READY {
+        line = "READY";
+    } else if status == WGF_RESOURCE_STATUS_FAILED {
+        line = "FAILED: drawn as the placeholder";
+    }
+    wgf_draw_text(0, line, x, y + 20.0, 14.0, WGF_COLOR_LIGHTGRAY);
+}
+
+fn frame(_user: void*) {
+    if wgf_app_can_quit() && wgf_keyboard_is_pressed(WGF_KEY_ESCAPE) { wgf_app_quit(); }
+    if wgf_keyboard_is_pressed(WGF_KEY_SPACE) {
+        own_set = !own_set;
+        wgf_render_set_placeholder(own_set ? own : 0);
+    }
+
+    wgf_draw_text(0, "libwgf placeholder", 24.0, 24.0, 24.0, WGF_COLOR_RAYWHITE);
+    wgf_draw_text(0, own_set ? "the game's own placeholder  [Space: the built-in checker]"
+                             : "the built-in checker  [Space: the game's own placeholder]",
+                  24.0, 58.0, 16.0, WGF_COLOR_LIGHTGRAY);
+
+    wgf_draw_texture(flame, 24.0, 110.0, 200.0, 200.0, WGF_COLOR_WHITE);
+    caption(flame, "textures/flame.png", 24.0, 320.0);
+    wgf_draw_texture(missing, 264.0, 110.0, 200.0, 200.0, WGF_COLOR_WHITE);
+    caption(missing, "textures/not-there.png", 264.0, 320.0);
+    wgf_draw_texture(also_missing, 504.0, 110.0, 120.0, 200.0, WGF_COLOR_WHITE); // stretched to what it fills
+    caption(also_missing, "sprites/not-there-either.png", 504.0, 320.0);
+}
+
+fn main() -> i32 {
+    wgf_window_set_title("libwgf placeholder");
+    wgf_window_set_size(760, 400);
+    wgf_app_run(init, NULL, frame, NULL, NULL);
+    return 0;
+}
