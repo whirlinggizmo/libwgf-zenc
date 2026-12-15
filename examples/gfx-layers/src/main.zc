@@ -1,0 +1,96 @@
+// Two 3D layers in one frame: a world, and a held weapon over it, each its own layer with its own
+// camera and light. The weapon's layer clears the depth before it draws
+// (wgf_layer3d_set_depth_cleared), so it is drawn over the world even as the camera walks up to a
+// wall closer than the weapon reaches; with the clear off (Space), the barrel sinks into the wall.
+// A crosshair is drawn last, in 2D. Escape quits where quitting means anything.
+//
+// libwgf's gfx-layers example, in Zen C.
+
+include <math.h>
+import "wgf.zc";
+
+let world: wgf_actor_t = 0;
+let weapon: wgf_actor_t = 0;
+let world_camera: wgf_actor_t = 0;
+let cleared: bool = true;
+
+// A lit model of `mesh` on `layer`, at (x, y, z), in `color`.
+fn place(layer: wgf_actor_t, mesh: wgf_mesh_t, x: f32, y: f32, z: f32, color: wgf_color_t) -> wgf_actor_t {
+    let model: wgf_actor_t = wgf_model_create(mesh);
+    let material: wgf_material_t = wgf_material_create(WGF_MATERIAL_SHADING_PBR);
+    wgf_material_set_color(material, "base_color", color);
+    wgf_material_set_float(material, "roughness", 0.7);
+    wgf_model_set_material(model, -1, material);
+    wgf_resource_release((wgf_handle_t)material); // the model retains its own references
+    wgf_resource_release((wgf_handle_t)mesh);
+    wgf_actor_set_position(model, x, y, z);
+    wgf_actor_set_parent(model, layer);
+    return model;
+}
+
+// A layer seen by `camera`, with a sun and some ambient light.
+fn lit_layer(camera: wgf_actor_t) -> wgf_actor_t {
+    let layer: wgf_actor_t = wgf_layer3d_create();
+    wgf_actor_set_parent(camera, layer);
+    wgf_layer3d_set_camera(layer, camera);
+    let sun: wgf_actor_t = wgf_light_create(WGF_LIGHT_TYPE_DIRECTIONAL);
+    wgf_actor_look_at(sun, -0.4, -1.0, -0.6, 0.0, 1.0, 0.0);
+    wgf_light_set_intensity(sun, 2.5);
+    wgf_actor_set_parent(sun, layer);
+    wgf_layer3d_set_ambient(layer, WGF_COLOR_WHITE, 0.35);
+    return layer;
+}
+
+fn init(_user: void*) {
+    wgf_render_set_clear_color(wgf_color_make(120, 160, 210, 255));
+
+    world_camera = wgf_camera3d_create();
+    world = lit_layer(world_camera);
+    place(world, wgf_mesh_create_plane(40.0, 40.0, 0), 0.0, 0.0, 0.0, wgf_color_make(90, 110, 80, 255));
+    place(world, wgf_mesh_create_cube(8.0, 4.0, 0.5), 0.0, 2.0, -6.0, wgf_color_make(170, 150, 130, 255)); // the wall ahead
+    place(world, wgf_mesh_create_cube(1.0, 3.0, 1.0), -3.0, 1.5, -3.0, wgf_color_make(150, 90, 70, 255));
+    place(world, wgf_mesh_create_sphere(0.8, 16, 32), 3.0, 0.8, -2.0, wgf_color_make(70, 90, 160, 255));
+
+    // the weapon, in front of its own still camera: down and to the right
+    weapon = lit_layer(wgf_camera3d_create());
+    place(weapon, wgf_mesh_create_cube(0.12, 0.15, 0.5), 0.3, -0.26, -1.0, wgf_color_make(120, 122, 132, 255));
+    let barrel: wgf_actor_t = place(weapon, wgf_mesh_create_cylinder(0.035, 0.6, 24), 0.3, -0.21, -1.45,
+                                    wgf_color_make(200, 180, 90, 255));
+    wgf_actor_set_rotation(barrel, 3.14159265 / 2.0, 0.0, 0.0); // lying along the view
+    wgf_layer3d_set_depth_cleared(weapon, cleared);
+}
+
+fn frame(_user: void*) {
+    let t: f32 = (f32)wgf_time_get_seconds();
+    let w: f32 = (f32)wgf_render_get_width() / wgf_render_get_dpi_scale();
+    let h: f32 = (f32)wgf_render_get_height() / wgf_render_get_dpi_scale();
+
+    if wgf_app_can_quit() && wgf_keyboard_is_pressed(WGF_KEY_ESCAPE) { wgf_app_quit(); }
+    if wgf_keyboard_is_pressed(WGF_KEY_SPACE) {
+        cleared = !cleared;
+        wgf_layer3d_set_depth_cleared(weapon, cleared);
+    }
+
+    // up to the wall, closer than the weapon reaches, and back
+    wgf_actor_set_position(world_camera, 0.0, 1.6, -5.6 + 4.5 * (0.5 + 0.5 * cosf(t * 0.6 + 1.2)));
+    wgf_actor_look_at(world_camera, 0.0, 1.6, -10.0, 0.0, 1.0, 0.0);
+
+    wgf_layer3d_draw(world);
+    wgf_layer3d_draw(weapon); // over the world when its depth is cleared
+
+    wgf_draw_line(w * 0.5 - 8.0, h * 0.5, w * 0.5 + 8.0, h * 0.5, 1.0, WGF_COLOR_WHITE);
+    wgf_draw_line(w * 0.5, h * 0.5 - 8.0, w * 0.5, h * 0.5 + 8.0, 1.0, WGF_COLOR_WHITE);
+    wgf_draw_text(0, "libwgf layers: a weapon layer over the world", 12.0, 36.0, 20.0, WGF_COLOR_RAYWHITE);
+    wgf_draw_text(0, cleared ? "its depth cleared first: always on top  [Space]"
+                             : "no depth clear: it sinks into the wall  [Space]",
+                  12.0, 64.0, 16.0, WGF_COLOR_RAYWHITE);
+}
+
+fn main() -> i32 {
+    wgf_window_set_title("libwgf layers");
+    wgf_window_set_size(900, 600);
+    wgf_window_set_flags(WGF_WINDOW_FLAG_MSAA);
+    wgf_debug_set_fps_visible(true);
+    wgf_app_run(init, NULL, frame, NULL, NULL);
+    return 0;
+}
