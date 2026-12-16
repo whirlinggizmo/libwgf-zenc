@@ -2174,7 +2174,7 @@ Generated with llms.txt, its index: a line a call, enum, and type, by header, wi
 - wgf_app_get_option_int 14244–14263: with wgf_app_has_option
 - wgf_app_get_option_float 14244–14265: with wgf_app_has_option
 
-## wgf_debug.h, wgf.zc lines 14267–14376
+## wgf_debug.h, wgf.zc lines 14267–14378
 - overview 14267–14269
 - wgf_debug_set_fps_visible 14272–14279: Sets or gets whether the frame-rate overlay is shown, for an application under development (default: false).
 - wgf_debug_is_fps_visible 14272–14281: with wgf_debug_set_fps_visible
@@ -2190,46 +2190,46 @@ Generated with llms.txt, its index: a line a call, enum, and type, by header, wi
 - wgf_debug_is_frame_recording 14334–14347: with wgf_debug_start_frame_recording
 - wgf_debug_get_recorded_frame_stat 14349–14351: Returns a stat of the stopped recording's frames.
 - wgf_debug_get_recorded_frame_times 14353–14355: Copies the stopped recording's frame times, or their costs if `costs` is true, into `out`, oldest first.
-- wgf_frame_part_t 14357–14365: The parts of a frame's work that are timed, on the main thread, as a benchmark reports them.
-- wgf_debug_get_frame_part_time 14367–14372: Returns the seconds the last frame spent in `part`: read in a callback, the frame before's.
-- wgf_debug_get_frame_ticks 14374–14376: Returns the ticks the last frame ran (wgf_loop_set_tick_rate): 0, 1, or more, as the frames' time requires.
+- wgf_frame_part_t 14357–14367: The parts of a frame's work that are timed, on the main thread, as a benchmark reports them.
+- wgf_debug_get_frame_part_time 14369–14374: Returns the seconds the last frame spent in `part`: read in a callback, the frame before's.
+- wgf_debug_get_frame_ticks 14376–14378: Returns the ticks the last frame ran (wgf_loop_set_tick_rate): 0, 1, or more, as the frames' time requires.
 
-## wgf_loop.h, wgf.zc lines 14378–14508
-- overview 14378–14383
-- wgf_loop_get_frame_delta_time 14386–14391: Returns the seconds since the previous frame, at most 0.1.
-- wgf_loop_set_tick_rate 14393–14395: Sets or gets the tick rate, in ticks a second (default: 60).
-- wgf_loop_get_tick_rate 14393–14397: with wgf_loop_set_tick_rate
-- wgf_loop_get_tick_delta_time 14399–14401: Returns the seconds one tick steps the simulation: 1 / the tick rate.
-- wgf_loop_get_tick_fraction 14403–14407: Returns how far the loop is into the next tick, from 0 up to 1.
-- wgf_loop_set_time_scale 14409–14417: Sets or gets how fast ticks run against real time (default: 1).
-- wgf_loop_get_time_scale 14409–14419: with wgf_loop_set_time_scale
-- wgf_loop_set_suspended 14421–14449: Sets or gets whether the game is suspended (default: no).
-- wgf_loop_is_suspended 14421–14451: with wgf_loop_set_suspended
-- wgf_loop_is_suspended_now 14453–14457: Returns whether the game is suspended now, for any reason: by wgf_loop_set_suspended, by a phone held against the game's orientation, or by the window unfocused with wgf_loop_set_suspend_unfocused.
-- wgf_loop_set_tick_while_suspended 14459–14464: Sets or gets whether the tick callback (wgf_app_run) is called while the game is suspended (default: no).
-- wgf_loop_is_tick_while_suspended 14459–14466: with wgf_loop_set_tick_while_suspended
-- wgf_loop_get_time 14468–14471: Returns the seconds the game has run: real time, times the time scale, while the game isn't suspended (wgf_loop_set_suspended, or by libwgf).
-- wgf_loop_get_delta_time 14473–14477: Returns this frame's share of wgf_loop_get_time: the frame's real time times the time scale, and 0 while the game is suspended.
-- wgf_loop_set_suspend_unfocused 14479–14482: Sets or gets whether libwgf suspends the game, as wgf_loop_set_suspended does, while the window, or the page, isn't focused (default: off).
-- wgf_loop_is_suspend_unfocused 14479–14484: with wgf_loop_set_suspend_unfocused
-- wgf_loop_set_target_fps 14486–14492: Sets or gets the most frames a second, to save power or heat.
-- wgf_loop_get_target_fps 14486–14494: with wgf_loop_set_target_fps
-- wgf_loop_get_fps 14496–14498: Returns the frames per second, from a moving average of the frame deltas.
-- wgf_loop_get_frame_cost 14500–14508: Returns the last frame's own cost, in seconds: the real time the runtime spent on it.
+## wgf_loop.h, wgf.zc lines 14380–14510
+- overview 14380–14385
+- wgf_loop_get_frame_delta_time 14388–14393: Returns the seconds since the previous frame, at most 0.1.
+- wgf_loop_set_tick_rate 14395–14397: Sets or gets the tick rate, in ticks a second (default: 60).
+- wgf_loop_get_tick_rate 14395–14399: with wgf_loop_set_tick_rate
+- wgf_loop_get_tick_delta_time 14401–14403: Returns the seconds one tick steps the simulation: 1 / the tick rate.
+- wgf_loop_get_tick_fraction 14405–14409: Returns how far the loop is into the next tick, from 0 up to 1.
+- wgf_loop_set_time_scale 14411–14419: Sets or gets how fast ticks run against real time (default: 1).
+- wgf_loop_get_time_scale 14411–14421: with wgf_loop_set_time_scale
+- wgf_loop_set_suspended 14423–14451: Sets or gets whether the game is suspended (default: no).
+- wgf_loop_is_suspended 14423–14453: with wgf_loop_set_suspended
+- wgf_loop_is_suspended_now 14455–14459: Returns whether the game is suspended now, for any reason: by wgf_loop_set_suspended, by a phone held against the game's orientation, or by the window unfocused with wgf_loop_set_suspend_unfocused.
+- wgf_loop_set_tick_while_suspended 14461–14466: Sets or gets whether the tick callback (wgf_app_run) is called while the game is suspended (default: no).
+- wgf_loop_is_tick_while_suspended 14461–14468: with wgf_loop_set_tick_while_suspended
+- wgf_loop_get_time 14470–14473: Returns the seconds the game has run: real time, times the time scale, while the game isn't suspended (wgf_loop_set_suspended, or by libwgf).
+- wgf_loop_get_delta_time 14475–14479: Returns this frame's share of wgf_loop_get_time: the frame's real time times the time scale, and 0 while the game is suspended.
+- wgf_loop_set_suspend_unfocused 14481–14484: Sets or gets whether libwgf suspends the game, as wgf_loop_set_suspended does, while the window, or the page, isn't focused (default: off).
+- wgf_loop_is_suspend_unfocused 14481–14486: with wgf_loop_set_suspend_unfocused
+- wgf_loop_set_target_fps 14488–14494: Sets or gets the most frames a second, to save power or heat.
+- wgf_loop_get_target_fps 14488–14496: with wgf_loop_set_target_fps
+- wgf_loop_get_fps 14498–14500: Returns the frames per second, from a moving average of the frame deltas.
+- wgf_loop_get_frame_cost 14502–14510: Returns the last frame's own cost, in seconds: the real time the runtime spent on it.
 
-## wgf_replay.h, wgf.zc lines 14510–14621
-- overview 14510–14539
-- wgf_replay_start_recording 14542–14549: Starts recording, from the next frame.
-- wgf_replay_stop_recording 14551–14552: Stops recording, writing an `end` at its last frame.
-- wgf_replay_is_recording 14554–14555: Returns whether it is recording.
-- wgf_replay_get_recording 14557–14559: Returns the recording as an autopilot's text: so far, while recording.
-- wgf_replay_get_recording_frame_count 14561–14563: Returns the number of frames recorded: so far, while recording.
-- wgf_replay_clear_recording 14565–14566: Clears the recording, stopping it first if it is recording.
-- wgf_replay_play 14568–14593: Plays `text`, an autopilot such as a recording, as a replay from the next frame.
-- wgf_replay_pause 14595–14596: Pauses the replay.
-- wgf_replay_resume 14598–14599: Resumes the replay.
-- wgf_replay_stop 14601–14602: Stops the replay, releasing its input with it.
-- wgf_replay_get_state 14604–14605: Returns the replay's state: STOPPED when it isn't playing.
-- wgf_replay_get_frames_played 14607–14611: Returns how many of the replay's frames have played so far.
-- wgf_replay_get_frame_count 14613–14614: Returns the replay's length in frames, through its end.
-- wgf_replay_has_real_press 14616–14621: Returns whether the real input a replay withholds pressed a key, a mouse button, a finger, or a pad button this frame.
+## wgf_replay.h, wgf.zc lines 14512–14623
+- overview 14512–14541
+- wgf_replay_start_recording 14544–14551: Starts recording, from the next frame.
+- wgf_replay_stop_recording 14553–14554: Stops recording, writing an `end` at its last frame.
+- wgf_replay_is_recording 14556–14557: Returns whether it is recording.
+- wgf_replay_get_recording 14559–14561: Returns the recording as an autopilot's text: so far, while recording.
+- wgf_replay_get_recording_frame_count 14563–14565: Returns the number of frames recorded: so far, while recording.
+- wgf_replay_clear_recording 14567–14568: Clears the recording, stopping it first if it is recording.
+- wgf_replay_play 14570–14595: Plays `text`, an autopilot such as a recording, as a replay from the next frame.
+- wgf_replay_pause 14597–14598: Pauses the replay.
+- wgf_replay_resume 14600–14601: Resumes the replay.
+- wgf_replay_stop 14603–14604: Stops the replay, releasing its input with it.
+- wgf_replay_get_state 14606–14607: Returns the replay's state: STOPPED when it isn't playing.
+- wgf_replay_get_frames_played 14609–14613: Returns how many of the replay's frames have played so far.
+- wgf_replay_get_frame_count 14615–14616: Returns the replay's length in frames, through its end.
+- wgf_replay_has_real_press 14618–14623: Returns whether the real input a replay withholds pressed a key, a mouse button, a finger, or a pad button this frame.
