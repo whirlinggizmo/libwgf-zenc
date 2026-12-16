@@ -4120,7 +4120,9 @@ extern fn wgf_actor_is_pickable(actor: wgf_actor_t) -> bool;
 // - Points that all lie on one line blend the two either side of the position. A single point
 //   plays its animation alone.
 // - Its animations play in step: each at the same fraction of its own length, so two runs'
-//   footfalls stay together. The blend's length is their lengths averaged by their weights.
+//   footfalls stay together. The blend's length is their lengths averaged by their weights. A
+//   point's offset (wgf_blend_space_set_offset) moves its animation ahead of the others, for clips
+//   that don't start on the same foot.
 // - An animation may be placed at several points. A model's file without an animation it
 //   names leaves that point out.
 //
@@ -4152,6 +4154,22 @@ extern fn wgf_blend_space_get_count(space: wgf_blend_space_t) -> i32;
 extern fn wgf_blend_space_get_animation(space: wgf_blend_space_t, index: i32) -> const char*;
 
 extern fn wgf_blend_space_get_point(space: wgf_blend_space_t, index: i32) -> wgf_vec2_t;
+
+/// Sets how far the `index`th point's animation is ahead of the blend: `fraction` of its own
+/// length, at the blend's 0, so clips that don't start on the same foot step together (a run
+/// starting on the right foot is set 0.5 ahead of one starting on the left). It is wrapped into
+/// [0, 1), and is 0 as a point is added. The events passed are the heaviest clip's at its own
+/// place, so they wrap with it, also in a blend that doesn't loop. Setting it changes what each
+/// model playing the space poses, from its next frame.
+///
+/// Returns false if:
+/// - `space` isn't a blend space.
+/// - `index` isn't one of its points.
+/// - `fraction` isn't finite.
+extern fn wgf_blend_space_set_offset(space: wgf_blend_space_t, index: i32, fraction: f32) -> bool;
+
+/// Returns the `index`th point's offset, in [0, 1); 0 outside them.
+extern fn wgf_blend_space_get_offset(space: wgf_blend_space_t, index: i32) -> f32;
 
 // ---- wgf_camera2d.h ----
 // A 2D camera: an actor whose position is the point a 2D layer shows at the frame's center.
