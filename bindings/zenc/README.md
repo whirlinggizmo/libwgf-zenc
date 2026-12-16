@@ -43,6 +43,15 @@ cc -I $WGF_HOME/include main.c $WGF_HOME/lib/linux-x64/debug/libwgf.a -lstdc++ -
 
 A headless variant (`lib/linux-x64/debug-headless`) requires only `-lstdc++ -lpthread -ldl -lm` (the archive holds C++: RmlUi and Jolt).
 
+An application that calls `wgf_navmesh_*` is linked with C++'s runtime on every platform (navmeshes are built by Recast and Detour, in C++), so its CMake project enables C++ and links the application as C++:
+
+```
+project(mygame LANGUAGES C CXX)
+include(.../cmake/wgf_zenc.cmake)
+wgf_zenc_app(mygame SOURCES src/main.zc)
+set_target_properties(mygame PROPERTIES LINKER_LANGUAGE CXX)
+```
+
 ## What zc checks, and what the C compiler does
 
 The binding requires the zc of [zenc-hotreload](https://github.com/robknopf/zenc-hotreload) at tag `hotreload-v0.5.2-5` or later, the tag it is checked with. Upstream's zc refuses `0` as a handle, and lacks hot reload. Every libwgf call, type, and constant is declared to zc by the binding, so one kind of handle for another, a wrong number of arguments, another enum's value, and a string or a struct where a number goes are refused by `zc check` at their `.zc` line (`tools/check.py` runs it):
