@@ -75,7 +75,7 @@ whole file. A call's lines below are the same: its doc comment and its declarati
 
 - **The language:** what differs from C is in zc's own `llms.txt`, 8 KB: read it whole, before writing Zen C. \
 It is in zc's share directory (the last line `zc --paths` prints), or, where the installed zc doesn't have it, \
-[online](https://raw.githubusercontent.com/robknopf/zenc-hotreload/hotreload-v0.5.2-5/llms.txt). For what both it and libwgf have, use libwgf's: `wgf_rng_next_range` rather than \
+[online](https://raw.githubusercontent.com/robknopf/zenc-hotreload/hotreload-v0.5.2-9/llms.txt). For what both it and libwgf have, use libwgf's: `wgf_rng_next_range` rather than \
 `std/random.zc`, `wgf_loop_get_frame_delta_time` rather than `std/time.zc`.
 - **A new application:** `python3 tools/new.py <dir>` in libwgf-zenc (CMake for the desktop, the web, and \
 Android; [its README](../../templates/zen-c/README.md)). Its game code is `src/app.zc`.
