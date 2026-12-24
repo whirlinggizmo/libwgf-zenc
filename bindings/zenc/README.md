@@ -43,7 +43,7 @@ cc -I $WGF_HOME/include main.c $WGF_HOME/lib/linux-x64/debug/libwgf.a -lstdc++ -
 
 A headless variant (`lib/linux-x64/debug-headless`) requires only `-lstdc++ -lpthread -ldl -lm` (the archive holds C++: RmlUi and Jolt).
 
-An application that calls `wgf_navmesh_*` is linked with C++'s runtime on every platform (navmeshes are built by Recast and Detour, in C++), so its CMake project enables C++ and links the application as C++:
+An application that calls `wgf_navmesh_*` or `wgf_nav_agent_*` is linked with C++'s runtime on every platform (navmeshes are built, and agents steered on them, by Recast and Detour, in C++), so its CMake project enables C++ and links the application as C++:
 
 ```
 project(mygame LANGUAGES C CXX)
