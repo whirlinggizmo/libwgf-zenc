@@ -2003,267 +2003,267 @@ Generated with llms.txt, its index: a line a call, enum, and type, by header, wi
 - wgf_vehicle_get_wheel_slip 12831–12852: with wgf_vehicle_get_speed
 - wgf_vehicle_reset 12854–12857: Puts the vehicle at rest where it is.
 
-## wgf_nav_agent.h, wgf.zc lines 12859–12982
-- overview 12859–12915
-- wgf_nav_agent_add 12918–12924: Adds an agent on `nav` to `actor`.
-- wgf_nav_agent_remove 12926–12927: Removes the agent of `actor`.
-- wgf_nav_agent_set_speed 12929–12931: Sets or gets the speed it walks at, in units a second (default: 3.5).
-- wgf_nav_agent_get_speed 12929–12933: with wgf_nav_agent_set_speed
-- wgf_nav_agent_set_reach 12935–12944: Sets or gets how near its target it has arrived, in units (default: 0.5), measured in a straight line across the ground, from its actor to the target, whose floor is within the agent's height of its own: one on a floor above its target hasn't arrived.
-- wgf_nav_agent_get_reach 12935–12946: with wgf_nav_agent_set_reach
-- wgf_nav_agent_set_target 12948–12955: Sets where it walks to: the place (`x`, `y`, `z`) in the world, moved to the nearest place on the navmesh (one farther from it than 32 times its agent's radius isn't walked to), or `target`, followed as it moves.
-- wgf_nav_agent_set_target_actor 12948–12957: with wgf_nav_agent_set_target
-- wgf_nav_agent_get_target 12959–12961: Returns the place set_target set, or 0, 0, 0 without one; and the actor it follows, or 0 where it doesn't follow one.
-- wgf_nav_agent_get_target_actor 12959–12963: with wgf_nav_agent_get_target
-- wgf_nav_agent_clear_target 12965–12966: Clears its target: it stops and stands.
-- wgf_nav_agent_has_arrived 12968–12970: Returns whether it has arrived: it was within its reach of its target at the last tick.
-- wgf_nav_agent_set_steered 12972–12975: Sets or gets whether it steers its body (default: true).
-- wgf_nav_agent_is_steered 12972–12977: with wgf_nav_agent_set_steered
-- wgf_nav_agent_get_velocity 12979–12982: Returns the velocity it steered at the last tick, in units a second, as it set its body's x and z, in the actor's parent's space; y is 0.
+## wgf_nav_agent.h, wgf.zc lines 12859–12989
+- overview 12859–12922
+- wgf_nav_agent_add 12925–12931: Adds an agent on `nav` to `actor`.
+- wgf_nav_agent_remove 12933–12934: Removes the agent of `actor`.
+- wgf_nav_agent_set_speed 12936–12938: Sets or gets the speed it walks at, in units a second (default: 3.5).
+- wgf_nav_agent_get_speed 12936–12940: with wgf_nav_agent_set_speed
+- wgf_nav_agent_set_reach 12942–12951: Sets or gets how near its target it has arrived, in units (default: 0.5), measured in a straight line across the ground, from its actor to the target, whose floor is within the agent's height of its own: one on a floor above its target hasn't arrived.
+- wgf_nav_agent_get_reach 12942–12953: with wgf_nav_agent_set_reach
+- wgf_nav_agent_set_target 12955–12962: Sets where it walks to: the place (`x`, `y`, `z`) in the world, moved to the nearest place on the navmesh (one farther from it than 32 times its agent's radius isn't walked to), or `target`, followed as it moves.
+- wgf_nav_agent_set_target_actor 12955–12964: with wgf_nav_agent_set_target
+- wgf_nav_agent_get_target 12966–12968: Returns the place set_target set, or 0, 0, 0 without one; and the actor it follows, or 0 where it doesn't follow one.
+- wgf_nav_agent_get_target_actor 12966–12970: with wgf_nav_agent_get_target
+- wgf_nav_agent_clear_target 12972–12973: Clears its target: it stops and stands.
+- wgf_nav_agent_has_arrived 12975–12977: Returns whether it has arrived: it was within its reach of its target at the last tick.
+- wgf_nav_agent_set_steered 12979–12982: Sets or gets whether it steers its body (default: true).
+- wgf_nav_agent_is_steered 12979–12984: with wgf_nav_agent_set_steered
+- wgf_nav_agent_get_velocity 12986–12989: Returns the velocity it steered at the last tick, in units a second, as it set its body's x and z, in the actor's parent's space; y is 0.
 
-## wgf_navmesh.h, wgf.zc lines 12984–13073
-- overview 12984–13016
-- wgf_navmesh_create 13019–13021: Creates a navmesh without any actor, for an agent of radius 0.4, height 1.8, step height 0.4, and max slope 45 degrees.
-- wgf_navmesh_set_agent 13023–13037: Sets the agent the navmesh is for: its `radius`, its `height`, the `step_height` it climbs, and the `max_slope` it walks up, in degrees.
-- wgf_navmesh_get_agent 13039–13041: Returns the agent the navmesh is for: radius, height, step height, and max slope in x, y, z, and w; (0, 0, 0, 0) for a handle that isn't a navmesh.
-- wgf_navmesh_add_actor 13043–13049: Adds the models at and under `actor` to what the navmesh is built from.
-- wgf_navmesh_find_path 13051–13073: Finds a path from (`from_x`, `from_y`, `from_z`) to (`to_x`, `to_y`, `to_z`), and writes its corners into `points`, three floats each, as many as fit in `count` floats.
+## wgf_navmesh.h, wgf.zc lines 12991–13080
+- overview 12991–13023
+- wgf_navmesh_create 13026–13028: Creates a navmesh without any actor, for an agent of radius 0.4, height 1.8, step height 0.4, and max slope 45 degrees.
+- wgf_navmesh_set_agent 13030–13044: Sets the agent the navmesh is for: its `radius`, its `height`, the `step_height` it climbs, and the `max_slope` it walks up, in degrees.
+- wgf_navmesh_get_agent 13046–13048: Returns the agent the navmesh is for: radius, height, step height, and max slope in x, y, z, and w; (0, 0, 0, 0) for a handle that isn't a navmesh.
+- wgf_navmesh_add_actor 13050–13056: Adds the models at and under `actor` to what the navmesh is built from.
+- wgf_navmesh_find_path 13058–13080: Finds a path from (`from_x`, `from_y`, `from_z`) to (`to_x`, `to_y`, `to_z`), and writes its corners into `points`, three floats each, as many as fit in `count` floats.
 
-## wgf_document.h, wgf.zc lines 13075–13320
-- overview 13075–13171
-- wgf_document_event_t 13174–13181: What happened to an element, as wgf_document_pop_events returns it.
-- wgf_document_create 13183–13188: Creates the document in the .rml file at `path` under fs's root, and starts loading it.
-- wgf_document_set_visible 13190–13197: Shows or hides a document, or gets whether it is shown.
-- wgf_document_is_visible 13190–13199: with wgf_document_set_visible
-- wgf_document_find 13201–13203: Returns the element of `document` whose id is `id`.
-- wgf_document_set_focus 13205–13213: Sets or gets the element of `document` that has the focus (0 for none).
-- wgf_document_get_focus 13205–13215: with wgf_document_set_focus
-- wgf_document_get_event_count 13217–13228: Returns how many events of `document` wait, or pops the oldest off its queue.
-- wgf_document_pop_events 13217–13230: with wgf_document_get_event_count
-- wgf_element_get_document 13232–13234: Returns the document an element is in, and its id ("" for none).
-- wgf_element_get_id 13232–13236: with wgf_element_get_document
-- wgf_element_set_text 13238–13247: Sets or gets an element's content, as plain text or as RML.
-- wgf_element_get_text 13238–13249: with wgf_element_set_text
-- wgf_element_set_rml 13238–13251: with wgf_element_set_text
-- wgf_element_get_rml 13238–13253: with wgf_element_set_text
-- wgf_element_set_attribute 13255–13263: Sets, gets, checks, or removes an attribute, such as `class`, `src`, or a form control's `value`.
-- wgf_element_get_attribute 13255–13265: with wgf_element_set_attribute
-- wgf_element_has_attribute 13255–13267: with wgf_element_set_attribute
-- wgf_element_remove_attribute 13255–13269: with wgf_element_set_attribute
-- wgf_element_set_class 13271–13273: Adds a class (`on`) or removes it, as RCSS's selectors observe it.
-- wgf_element_has_class 13271–13275: with wgf_element_set_class
-- wgf_element_set_property 13277–13286: Sets or gets an RCSS property on the element itself, over its style sheets' value (`"color"`, `"#ffcc00"`).
-- wgf_element_get_property 13277–13288: with wgf_element_set_property
-- wgf_element_set_value 13290–13301: Sets or gets a form control's value, as text or as a number.
-- wgf_element_get_value 13290–13303: with wgf_element_set_value
-- wgf_element_set_number 13290–13305: with wgf_element_set_value
-- wgf_element_get_number 13290–13307: with wgf_element_set_value
-- wgf_element_set_checked 13309–13311: Sets or gets whether a checkbox or a radio button is checked.
-- wgf_element_is_checked 13309–13313: with wgf_element_set_checked
-- wgf_element_set_enabled 13315–13318: Sets or gets whether a form control is enabled (default: true).
-- wgf_element_is_enabled 13315–13320: with wgf_element_set_enabled
+## wgf_document.h, wgf.zc lines 13082–13327
+- overview 13082–13178
+- wgf_document_event_t 13181–13188: What happened to an element, as wgf_document_pop_events returns it.
+- wgf_document_create 13190–13195: Creates the document in the .rml file at `path` under fs's root, and starts loading it.
+- wgf_document_set_visible 13197–13204: Shows or hides a document, or gets whether it is shown.
+- wgf_document_is_visible 13197–13206: with wgf_document_set_visible
+- wgf_document_find 13208–13210: Returns the element of `document` whose id is `id`.
+- wgf_document_set_focus 13212–13220: Sets or gets the element of `document` that has the focus (0 for none).
+- wgf_document_get_focus 13212–13222: with wgf_document_set_focus
+- wgf_document_get_event_count 13224–13235: Returns how many events of `document` wait, or pops the oldest off its queue.
+- wgf_document_pop_events 13224–13237: with wgf_document_get_event_count
+- wgf_element_get_document 13239–13241: Returns the document an element is in, and its id ("" for none).
+- wgf_element_get_id 13239–13243: with wgf_element_get_document
+- wgf_element_set_text 13245–13254: Sets or gets an element's content, as plain text or as RML.
+- wgf_element_get_text 13245–13256: with wgf_element_set_text
+- wgf_element_set_rml 13245–13258: with wgf_element_set_text
+- wgf_element_get_rml 13245–13260: with wgf_element_set_text
+- wgf_element_set_attribute 13262–13270: Sets, gets, checks, or removes an attribute, such as `class`, `src`, or a form control's `value`.
+- wgf_element_get_attribute 13262–13272: with wgf_element_set_attribute
+- wgf_element_has_attribute 13262–13274: with wgf_element_set_attribute
+- wgf_element_remove_attribute 13262–13276: with wgf_element_set_attribute
+- wgf_element_set_class 13278–13280: Adds a class (`on`) or removes it, as RCSS's selectors observe it.
+- wgf_element_has_class 13278–13282: with wgf_element_set_class
+- wgf_element_set_property 13284–13293: Sets or gets an RCSS property on the element itself, over its style sheets' value (`"color"`, `"#ffcc00"`).
+- wgf_element_get_property 13284–13295: with wgf_element_set_property
+- wgf_element_set_value 13297–13308: Sets or gets a form control's value, as text or as a number.
+- wgf_element_get_value 13297–13310: with wgf_element_set_value
+- wgf_element_set_number 13297–13312: with wgf_element_set_value
+- wgf_element_get_number 13297–13314: with wgf_element_set_value
+- wgf_element_set_checked 13316–13318: Sets or gets whether a checkbox or a radio button is checked.
+- wgf_element_is_checked 13316–13320: with wgf_element_set_checked
+- wgf_element_set_enabled 13322–13325: Sets or gets whether a form control is enabled (default: true).
+- wgf_element_is_enabled 13322–13327: with wgf_element_set_enabled
 
-## wgf_ui.h, wgf.zc lines 13322–14310
-- overview 13322–13380
-- wgf_ui_direction_t 13383–13441: Game UI in immediate mode, each frame described as it is now: menus, buttons, sliders, bars, modals (a pause menu, a question), and tiles (a level or an item to choose).
-- wgf_ui_align_t 13443–13446
-- wgf_ui_sizing_t 13448–13452
-- wgf_ui_begin 13454–13460: Begins the frame's UI, with the screen's safe area at its logical size as the root.
-- wgf_ui_end 13462–13469: Lays out, answers, and draws the frame's UI.
-- wgf_ui_begin_target 13471–13493: Begins a UI of a render target's own (wgf_texture_create_target), drawn into it, as Godot's SubViewport: a panel in the world, a terminal or a shop sign, shown on a sprite or a model with the target as its texture.
-- wgf_ui_set_pointer 13495–13505: Gives the next wgf_ui_begin_target the pointer, at (x, y) in the target's pixels: where the player's pointer meets the quad that shows the target.
-- wgf_ui_begin_grid 13507–13520: Begins a grid, closed by wgf_ui_end_grid.
-- wgf_ui_end_grid 13507–13522: with wgf_ui_begin_grid
-- wgf_ui_begin_box 13524–13534: Begins a box, a panel, or a group, each closed by its own end call.
-- wgf_ui_end_box 13524–13536: with wgf_ui_begin_box
-- wgf_ui_begin_panel 13524–13538: with wgf_ui_begin_box
-- wgf_ui_end_panel 13524–13540: with wgf_ui_begin_box
-- wgf_ui_begin_group 13524–13542: with wgf_ui_begin_box
-- wgf_ui_end_group 13524–13544: with wgf_ui_begin_box
-- wgf_ui_begin_scroll 13546–13574: Begins a scroll area, closed by wgf_ui_end_scroll.
-- wgf_ui_end_scroll 13546–13576: with wgf_ui_begin_scroll
-- wgf_ui_set_scroll 13578–13586: Sets or gets how far the scroll area or list `id` is scrolled, in logical pixels.
-- wgf_ui_get_scroll 13578–13588: with wgf_ui_set_scroll
-- wgf_ui_text_view 13590–13608: Shows a text buffer's text (wgf_text_buffer.h), wrapped and scrolled: a chat, a log, credits, help.
-- wgf_ui_set_width 13610–13625: Sets the open box's or panel's layout, before its first child.
-- wgf_ui_set_height 13610–13627: with wgf_ui_set_width
-- wgf_ui_set_padding 13610–13629: with wgf_ui_set_width
-- wgf_ui_set_gap 13610–13631: with wgf_ui_set_width
-- wgf_ui_set_align 13610–13633: with wgf_ui_set_width
-- wgf_ui_set_stretch 13635–13645: Sets whether the open box stretches its children across it (default: false), as a Unity layout group that controls its children's size: a row's to its height, a column's to its width.
-- wgf_ui_set_position 13647–13664: Places the open box, panel, or group at a point, out of its parent's layout, as a Godot Control's position or a Unity RectTransform's: a name tag or a health bar over a head, placed each frame where the head shows: wgf_layer2d_world_to_screen on a 2D layer, wgf_camera3d_world_to_screen on a 3D one.
-- wgf_ui_set_color 13647–13666: with wgf_ui_set_position
-- wgf_ui_label 13668–13670: Shows text, in the style's font and text color, at `size` logical pixels.
-- wgf_ui_spacer 13672–13673: Adds room along the open box's direction: `size` logical pixels, or 0 for the room left.
-- wgf_ui_separator 13675–13677: Draws a line across the open box, in the style's separator color and line width.
-- wgf_ui_image 13679–13687: Shows a texture placed by the layout, `width` by `height` logical pixels.
-- wgf_ui_custom 13689–13692: Adds room `width` by `height` logical pixels that your game draws in itself (wgf_draw.h).
-- wgf_ui_get_bounds 13694–13699: Returns where the box, panel, group, widget, or custom room `id` was laid out, in the screen's logical pixels.
-- wgf_ui_button 13701–13707: Shows a button with `text`, and returns true in the frame it is activated.
-- wgf_ui_icon_button 13701–13709: with wgf_ui_button
-- wgf_ui_image_button 13711–13725: Shows a button that is its art, and returns true in the frame it is activated.
-- wgf_ui_toggle 13727–13734: Shows a toggle or a checkbox, and returns whether it is on.
-- wgf_ui_checkbox 13727–13736: with wgf_ui_toggle
-- wgf_ui_slider 13738–13750: Shows a slider for `value` between `min` and `max`, and returns the value.
-- wgf_ui_number 13752–13760: Shows a number for `value` between `min` and `max`, and returns the value.
-- wgf_ui_tabs 13762–13775: Shows tabs, a choice, or a combo among `labels`, and returns the one chosen.
-- wgf_ui_choice 13762–13777: with wgf_ui_tabs
-- wgf_ui_combo 13762–13779: with wgf_ui_tabs
-- wgf_ui_tile 13781–13792: Shows a tile, and returns true in the frame it is activated.
-- wgf_ui_set_enabled 13794–13799: Sets or gets whether the widgets given after it, until it is changed, are enabled (default: true).
-- wgf_ui_is_enabled 13794–13801: with wgf_ui_set_enabled
-- wgf_ui_is_activated 13803–13811: Returns whether the widget given just before it was activated this frame.
-- wgf_ui_list 13813–13835: Shows a list of `items`, and returns the one chosen.
-- wgf_ui_text_field 13837–13892: Shows a text field: a line of text typed in, the text of a text buffer (wgf_text_buffer.h).
-- wgf_ui_password_field 13837–13899: with wgf_ui_text_field
-- wgf_ui_set_invalid 13901–13907: Sets or gets whether the text fields given after it, until it is changed, show their text as refused.
-- wgf_ui_is_invalid 13901–13909: with wgf_ui_set_invalid
-- wgf_ui_dropdown 13911–13930: The popup layer: widgets drawn over every other widget, not clipped by any, and placed by the layer.
-- wgf_ui_begin_modal 13932–13952: Begins a modal, closed by wgf_ui_end_modal: a panel at the screen's center, such as "Quit? Yes / No".
-- wgf_ui_end_modal 13932–13954: with wgf_ui_begin_modal
-- wgf_ui_is_modal_cancelled 13932–13956: with wgf_ui_begin_modal
-- wgf_ui_tooltip 13958–13967: Shows `text` as a tooltip for the widget given just before it, a disabled one too.
-- wgf_ui_set_alpha 13969–13976: Sets or gets the whole UI's alpha (default: 1), kept until it is changed.
-- wgf_ui_get_alpha 13969–13978: with wgf_ui_set_alpha
-- wgf_ui_progress 13980–13991: Shows a progress bar for `value`, from 0 (empty) to 1 (full), such as how far a loading screen's files have come (wgf_asset_task_get_progress).
-- wgf_ui_set_focus 13993–14002: Sets or gets the focused widget.
-- wgf_ui_get_focus 13993–14004: with wgf_ui_set_focus
-- wgf_ui_color_t 14006–14023: The style: your game's own colors, sizes in logical pixels, and font (0 for the default font), retained until changed.
-- wgf_ui_value_t 14025–14042
-- wgf_ui_set_style_color 14044–14046: Sets or gets a style color or value.
-- wgf_ui_get_style_color 14044–14048: with wgf_ui_set_style_color
-- wgf_ui_set_style_value 14044–14050: with wgf_ui_set_style_color
-- wgf_ui_get_style_value 14044–14052: with wgf_ui_set_style_color
-- wgf_ui_set_style_font 14054–14055: Sets or gets the style's font.
-- wgf_ui_get_style_font 14054–14057: with wgf_ui_set_style_font
-- wgf_ui_reset_style 14054–14059: with wgf_ui_set_style_font
-- wgf_ui_widget_t 14061–14123: Skins: a widget's parts drawn from your game's art, in place of the style's colors.
-- wgf_ui_part_t 14125–14130
-- wgf_ui_state_t 14132–14136
-- wgf_ui_fill_t 14138–14140
-- wgf_ui_from_t 14142–14146
-- wgf_ui_patch_t 14148–14161: How a skin's edges and middle fill the room between its corners.
-- wgf_ui_set_skin 14163–14179: Sets or gets a skin: its texture, region, borders, and tint.
-- wgf_ui_get_skin 14163–14181: with wgf_ui_set_skin
-- wgf_ui_get_skin_source_rect 14163–14187: with wgf_ui_set_skin
-- wgf_ui_set_skin_borders 14163–14197: with wgf_ui_set_skin
-- wgf_ui_get_skin_borders 14163–14199: with wgf_ui_set_skin
-- wgf_ui_set_skin_tint 14163–14206: with wgf_ui_set_skin
-- wgf_ui_get_skin_tint 14163–14208: with wgf_ui_set_skin
-- wgf_ui_set_skin_patch 14210–14217: Sets or gets how a skin's patches fill (default: STRETCHED).
-- wgf_ui_get_skin_patch 14210–14219: with wgf_ui_set_skin_patch
-- wgf_ui_set_text_offset 14221–14222: Sets or gets a widget's text offset in a state, in logical pixels (default: 0, 0).
-- wgf_ui_get_text_offset 14221–14224: with wgf_ui_set_text_offset
-- wgf_ui_set_text_align 14226–14238: Sets or gets where a widget's text sits in its face, across and up and down (default: CENTER, CENTER).
-- wgf_ui_get_text_align_x 14226–14240: with wgf_ui_set_text_align
-- wgf_ui_get_text_align_y 14226–14242: with wgf_ui_set_text_align
-- wgf_ui_set_fill 14244–14246: Sets or gets how a progress bar's or a slider's fill is drawn, and which end it fills from (default: stretched, from the left).
-- wgf_ui_get_fill 14244–14248: with wgf_ui_set_fill
-- wgf_ui_get_fill_from 14244–14250: with wgf_ui_set_fill
-- wgf_ui_set_style_texture 14252–14271: Sets or gets a part drawn from your game's art, by its color.
-- wgf_ui_get_style_texture 14252–14273: with wgf_ui_set_style_texture
-- wgf_ui_set_document_font 14275–14280: Sets or gets the font that RCSS's `font-family: <family>` means in every document.
-- wgf_ui_get_document_font 14275–14282: with wgf_ui_set_document_font
-- wgf_ui_set_document_font_face 14284–14299: Sets or gets one of a family's own faces.
-- wgf_ui_get_document_font_face 14284–14301: with wgf_ui_set_document_font_face
-- wgf_ui_draw_documents 14303–14310: Works, lays out, and draws the shown documents, here in the frame callback.
+## wgf_ui.h, wgf.zc lines 13329–14317
+- overview 13329–13387
+- wgf_ui_direction_t 13390–13448: Game UI in immediate mode, each frame described as it is now: menus, buttons, sliders, bars, modals (a pause menu, a question), and tiles (a level or an item to choose).
+- wgf_ui_align_t 13450–13453
+- wgf_ui_sizing_t 13455–13459
+- wgf_ui_begin 13461–13467: Begins the frame's UI, with the screen's safe area at its logical size as the root.
+- wgf_ui_end 13469–13476: Lays out, answers, and draws the frame's UI.
+- wgf_ui_begin_target 13478–13500: Begins a UI of a render target's own (wgf_texture_create_target), drawn into it, as Godot's SubViewport: a panel in the world, a terminal or a shop sign, shown on a sprite or a model with the target as its texture.
+- wgf_ui_set_pointer 13502–13512: Gives the next wgf_ui_begin_target the pointer, at (x, y) in the target's pixels: where the player's pointer meets the quad that shows the target.
+- wgf_ui_begin_grid 13514–13527: Begins a grid, closed by wgf_ui_end_grid.
+- wgf_ui_end_grid 13514–13529: with wgf_ui_begin_grid
+- wgf_ui_begin_box 13531–13541: Begins a box, a panel, or a group, each closed by its own end call.
+- wgf_ui_end_box 13531–13543: with wgf_ui_begin_box
+- wgf_ui_begin_panel 13531–13545: with wgf_ui_begin_box
+- wgf_ui_end_panel 13531–13547: with wgf_ui_begin_box
+- wgf_ui_begin_group 13531–13549: with wgf_ui_begin_box
+- wgf_ui_end_group 13531–13551: with wgf_ui_begin_box
+- wgf_ui_begin_scroll 13553–13581: Begins a scroll area, closed by wgf_ui_end_scroll.
+- wgf_ui_end_scroll 13553–13583: with wgf_ui_begin_scroll
+- wgf_ui_set_scroll 13585–13593: Sets or gets how far the scroll area or list `id` is scrolled, in logical pixels.
+- wgf_ui_get_scroll 13585–13595: with wgf_ui_set_scroll
+- wgf_ui_text_view 13597–13615: Shows a text buffer's text (wgf_text_buffer.h), wrapped and scrolled: a chat, a log, credits, help.
+- wgf_ui_set_width 13617–13632: Sets the open box's or panel's layout, before its first child.
+- wgf_ui_set_height 13617–13634: with wgf_ui_set_width
+- wgf_ui_set_padding 13617–13636: with wgf_ui_set_width
+- wgf_ui_set_gap 13617–13638: with wgf_ui_set_width
+- wgf_ui_set_align 13617–13640: with wgf_ui_set_width
+- wgf_ui_set_stretch 13642–13652: Sets whether the open box stretches its children across it (default: false), as a Unity layout group that controls its children's size: a row's to its height, a column's to its width.
+- wgf_ui_set_position 13654–13671: Places the open box, panel, or group at a point, out of its parent's layout, as a Godot Control's position or a Unity RectTransform's: a name tag or a health bar over a head, placed each frame where the head shows: wgf_layer2d_world_to_screen on a 2D layer, wgf_camera3d_world_to_screen on a 3D one.
+- wgf_ui_set_color 13654–13673: with wgf_ui_set_position
+- wgf_ui_label 13675–13677: Shows text, in the style's font and text color, at `size` logical pixels.
+- wgf_ui_spacer 13679–13680: Adds room along the open box's direction: `size` logical pixels, or 0 for the room left.
+- wgf_ui_separator 13682–13684: Draws a line across the open box, in the style's separator color and line width.
+- wgf_ui_image 13686–13694: Shows a texture placed by the layout, `width` by `height` logical pixels.
+- wgf_ui_custom 13696–13699: Adds room `width` by `height` logical pixels that your game draws in itself (wgf_draw.h).
+- wgf_ui_get_bounds 13701–13706: Returns where the box, panel, group, widget, or custom room `id` was laid out, in the screen's logical pixels.
+- wgf_ui_button 13708–13714: Shows a button with `text`, and returns true in the frame it is activated.
+- wgf_ui_icon_button 13708–13716: with wgf_ui_button
+- wgf_ui_image_button 13718–13732: Shows a button that is its art, and returns true in the frame it is activated.
+- wgf_ui_toggle 13734–13741: Shows a toggle or a checkbox, and returns whether it is on.
+- wgf_ui_checkbox 13734–13743: with wgf_ui_toggle
+- wgf_ui_slider 13745–13757: Shows a slider for `value` between `min` and `max`, and returns the value.
+- wgf_ui_number 13759–13767: Shows a number for `value` between `min` and `max`, and returns the value.
+- wgf_ui_tabs 13769–13782: Shows tabs, a choice, or a combo among `labels`, and returns the one chosen.
+- wgf_ui_choice 13769–13784: with wgf_ui_tabs
+- wgf_ui_combo 13769–13786: with wgf_ui_tabs
+- wgf_ui_tile 13788–13799: Shows a tile, and returns true in the frame it is activated.
+- wgf_ui_set_enabled 13801–13806: Sets or gets whether the widgets given after it, until it is changed, are enabled (default: true).
+- wgf_ui_is_enabled 13801–13808: with wgf_ui_set_enabled
+- wgf_ui_is_activated 13810–13818: Returns whether the widget given just before it was activated this frame.
+- wgf_ui_list 13820–13842: Shows a list of `items`, and returns the one chosen.
+- wgf_ui_text_field 13844–13899: Shows a text field: a line of text typed in, the text of a text buffer (wgf_text_buffer.h).
+- wgf_ui_password_field 13844–13906: with wgf_ui_text_field
+- wgf_ui_set_invalid 13908–13914: Sets or gets whether the text fields given after it, until it is changed, show their text as refused.
+- wgf_ui_is_invalid 13908–13916: with wgf_ui_set_invalid
+- wgf_ui_dropdown 13918–13937: The popup layer: widgets drawn over every other widget, not clipped by any, and placed by the layer.
+- wgf_ui_begin_modal 13939–13959: Begins a modal, closed by wgf_ui_end_modal: a panel at the screen's center, such as "Quit? Yes / No".
+- wgf_ui_end_modal 13939–13961: with wgf_ui_begin_modal
+- wgf_ui_is_modal_cancelled 13939–13963: with wgf_ui_begin_modal
+- wgf_ui_tooltip 13965–13974: Shows `text` as a tooltip for the widget given just before it, a disabled one too.
+- wgf_ui_set_alpha 13976–13983: Sets or gets the whole UI's alpha (default: 1), kept until it is changed.
+- wgf_ui_get_alpha 13976–13985: with wgf_ui_set_alpha
+- wgf_ui_progress 13987–13998: Shows a progress bar for `value`, from 0 (empty) to 1 (full), such as how far a loading screen's files have come (wgf_asset_task_get_progress).
+- wgf_ui_set_focus 14000–14009: Sets or gets the focused widget.
+- wgf_ui_get_focus 14000–14011: with wgf_ui_set_focus
+- wgf_ui_color_t 14013–14030: The style: your game's own colors, sizes in logical pixels, and font (0 for the default font), retained until changed.
+- wgf_ui_value_t 14032–14049
+- wgf_ui_set_style_color 14051–14053: Sets or gets a style color or value.
+- wgf_ui_get_style_color 14051–14055: with wgf_ui_set_style_color
+- wgf_ui_set_style_value 14051–14057: with wgf_ui_set_style_color
+- wgf_ui_get_style_value 14051–14059: with wgf_ui_set_style_color
+- wgf_ui_set_style_font 14061–14062: Sets or gets the style's font.
+- wgf_ui_get_style_font 14061–14064: with wgf_ui_set_style_font
+- wgf_ui_reset_style 14061–14066: with wgf_ui_set_style_font
+- wgf_ui_widget_t 14068–14130: Skins: a widget's parts drawn from your game's art, in place of the style's colors.
+- wgf_ui_part_t 14132–14137
+- wgf_ui_state_t 14139–14143
+- wgf_ui_fill_t 14145–14147
+- wgf_ui_from_t 14149–14153
+- wgf_ui_patch_t 14155–14168: How a skin's edges and middle fill the room between its corners.
+- wgf_ui_set_skin 14170–14186: Sets or gets a skin: its texture, region, borders, and tint.
+- wgf_ui_get_skin 14170–14188: with wgf_ui_set_skin
+- wgf_ui_get_skin_source_rect 14170–14194: with wgf_ui_set_skin
+- wgf_ui_set_skin_borders 14170–14204: with wgf_ui_set_skin
+- wgf_ui_get_skin_borders 14170–14206: with wgf_ui_set_skin
+- wgf_ui_set_skin_tint 14170–14213: with wgf_ui_set_skin
+- wgf_ui_get_skin_tint 14170–14215: with wgf_ui_set_skin
+- wgf_ui_set_skin_patch 14217–14224: Sets or gets how a skin's patches fill (default: STRETCHED).
+- wgf_ui_get_skin_patch 14217–14226: with wgf_ui_set_skin_patch
+- wgf_ui_set_text_offset 14228–14229: Sets or gets a widget's text offset in a state, in logical pixels (default: 0, 0).
+- wgf_ui_get_text_offset 14228–14231: with wgf_ui_set_text_offset
+- wgf_ui_set_text_align 14233–14245: Sets or gets where a widget's text sits in its face, across and up and down (default: CENTER, CENTER).
+- wgf_ui_get_text_align_x 14233–14247: with wgf_ui_set_text_align
+- wgf_ui_get_text_align_y 14233–14249: with wgf_ui_set_text_align
+- wgf_ui_set_fill 14251–14253: Sets or gets how a progress bar's or a slider's fill is drawn, and which end it fills from (default: stretched, from the left).
+- wgf_ui_get_fill 14251–14255: with wgf_ui_set_fill
+- wgf_ui_get_fill_from 14251–14257: with wgf_ui_set_fill
+- wgf_ui_set_style_texture 14259–14278: Sets or gets a part drawn from your game's art, by its color.
+- wgf_ui_get_style_texture 14259–14280: with wgf_ui_set_style_texture
+- wgf_ui_set_document_font 14282–14287: Sets or gets the font that RCSS's `font-family: <family>` means in every document.
+- wgf_ui_get_document_font 14282–14289: with wgf_ui_set_document_font
+- wgf_ui_set_document_font_face 14291–14306: Sets or gets one of a family's own faces.
+- wgf_ui_get_document_font_face 14291–14308: with wgf_ui_set_document_font_face
+- wgf_ui_draw_documents 14310–14317: Works, lays out, and draws the shown documents, here in the frame callback.
 
-## wgf_app.h, wgf.zc lines 14312–14528
-- overview 14312–14317
-- wgf_app_run 14320–14357: Opens the window and runs the application until it quits, calling:
-- wgf_app_start 14359–14385: Runs the application a frame at a time, its frames stepped by the caller: for a loop of the application's own, such as a test's or a server's.
-- wgf_app_step 14359–14387: with wgf_app_start
-- wgf_app_stop 14359–14389: with wgf_app_start
-- wgf_app_enable_autopilot 14391–14409: Lets an autopilot fly this run, or returns whether that is enabled.
-- wgf_app_is_autopilot_enabled 14391–14411: with wgf_app_enable_autopilot
-- wgf_app_enable_arcade2d 14413–14446: Enables one of libwgf's optional parts, or returns whether it is enabled.
-- wgf_app_is_arcade2d_enabled 14413–14448: with wgf_app_enable_arcade2d
-- wgf_app_enable_arcade3d 14413–14450: with wgf_app_enable_arcade2d
-- wgf_app_is_arcade3d_enabled 14413–14452: with wgf_app_enable_arcade2d
-- wgf_app_enable_bitmap_fonts 14413–14454: with wgf_app_enable_arcade2d
-- wgf_app_is_bitmap_fonts_enabled 14413–14456: with wgf_app_enable_arcade2d
-- wgf_app_enable_characters 14413–14458: with wgf_app_enable_arcade2d
-- wgf_app_is_characters_enabled 14413–14460: with wgf_app_enable_arcade2d
-- wgf_app_enable_clips 14413–14462: with wgf_app_enable_arcade2d
-- wgf_app_is_clips_enabled 14413–14464: with wgf_app_enable_arcade2d
-- wgf_app_enable_emitters 14413–14466: with wgf_app_enable_arcade2d
-- wgf_app_is_emitters_enabled 14413–14468: with wgf_app_enable_arcade2d
-- wgf_app_enable_environments 14413–14470: with wgf_app_enable_arcade2d
-- wgf_app_is_environments_enabled 14413–14472: with wgf_app_enable_arcade2d
-- wgf_app_enable_gltf 14413–14474: with wgf_app_enable_arcade2d
-- wgf_app_is_gltf_enabled 14413–14476: with wgf_app_enable_arcade2d
-- wgf_app_enable_physics2d 14413–14478: with wgf_app_enable_arcade2d
-- wgf_app_is_physics2d_enabled 14413–14480: with wgf_app_enable_arcade2d
-- wgf_app_enable_physics3d 14413–14482: with wgf_app_enable_arcade2d
-- wgf_app_is_physics3d_enabled 14413–14484: with wgf_app_enable_arcade2d
-- wgf_app_enable_shadows 14413–14486: with wgf_app_enable_arcade2d
-- wgf_app_is_shadows_enabled 14413–14488: with wgf_app_enable_arcade2d
-- wgf_app_enable_vehicles 14413–14490: with wgf_app_enable_arcade2d
-- wgf_app_is_vehicles_enabled 14413–14492: with wgf_app_enable_arcade2d
-- wgf_app_quit 14494–14495: Asks the application to quit.
-- wgf_app_can_quit 14497–14501: Returns whether quitting means anything on this platform.
-- wgf_app_is_running 14503–14505: Returns whether the application is running: from wgf_app_run or wgf_app_start starting it until shutdown finishes.
-- wgf_app_has_option 14507–14522: Reads the application's options by name, the same way on both platforms.
-- wgf_app_get_option 14507–14524: with wgf_app_has_option
-- wgf_app_get_option_int 14507–14526: with wgf_app_has_option
-- wgf_app_get_option_float 14507–14528: with wgf_app_has_option
+## wgf_app.h, wgf.zc lines 14319–14535
+- overview 14319–14324
+- wgf_app_run 14327–14364: Opens the window and runs the application until it quits, calling:
+- wgf_app_start 14366–14392: Runs the application a frame at a time, its frames stepped by the caller: for a loop of the application's own, such as a test's or a server's.
+- wgf_app_step 14366–14394: with wgf_app_start
+- wgf_app_stop 14366–14396: with wgf_app_start
+- wgf_app_enable_autopilot 14398–14416: Lets an autopilot fly this run, or returns whether that is enabled.
+- wgf_app_is_autopilot_enabled 14398–14418: with wgf_app_enable_autopilot
+- wgf_app_enable_arcade2d 14420–14453: Enables one of libwgf's optional parts, or returns whether it is enabled.
+- wgf_app_is_arcade2d_enabled 14420–14455: with wgf_app_enable_arcade2d
+- wgf_app_enable_arcade3d 14420–14457: with wgf_app_enable_arcade2d
+- wgf_app_is_arcade3d_enabled 14420–14459: with wgf_app_enable_arcade2d
+- wgf_app_enable_bitmap_fonts 14420–14461: with wgf_app_enable_arcade2d
+- wgf_app_is_bitmap_fonts_enabled 14420–14463: with wgf_app_enable_arcade2d
+- wgf_app_enable_characters 14420–14465: with wgf_app_enable_arcade2d
+- wgf_app_is_characters_enabled 14420–14467: with wgf_app_enable_arcade2d
+- wgf_app_enable_clips 14420–14469: with wgf_app_enable_arcade2d
+- wgf_app_is_clips_enabled 14420–14471: with wgf_app_enable_arcade2d
+- wgf_app_enable_emitters 14420–14473: with wgf_app_enable_arcade2d
+- wgf_app_is_emitters_enabled 14420–14475: with wgf_app_enable_arcade2d
+- wgf_app_enable_environments 14420–14477: with wgf_app_enable_arcade2d
+- wgf_app_is_environments_enabled 14420–14479: with wgf_app_enable_arcade2d
+- wgf_app_enable_gltf 14420–14481: with wgf_app_enable_arcade2d
+- wgf_app_is_gltf_enabled 14420–14483: with wgf_app_enable_arcade2d
+- wgf_app_enable_physics2d 14420–14485: with wgf_app_enable_arcade2d
+- wgf_app_is_physics2d_enabled 14420–14487: with wgf_app_enable_arcade2d
+- wgf_app_enable_physics3d 14420–14489: with wgf_app_enable_arcade2d
+- wgf_app_is_physics3d_enabled 14420–14491: with wgf_app_enable_arcade2d
+- wgf_app_enable_shadows 14420–14493: with wgf_app_enable_arcade2d
+- wgf_app_is_shadows_enabled 14420–14495: with wgf_app_enable_arcade2d
+- wgf_app_enable_vehicles 14420–14497: with wgf_app_enable_arcade2d
+- wgf_app_is_vehicles_enabled 14420–14499: with wgf_app_enable_arcade2d
+- wgf_app_quit 14501–14502: Asks the application to quit.
+- wgf_app_can_quit 14504–14508: Returns whether quitting means anything on this platform.
+- wgf_app_is_running 14510–14512: Returns whether the application is running: from wgf_app_run or wgf_app_start starting it until shutdown finishes.
+- wgf_app_has_option 14514–14529: Reads the application's options by name, the same way on both platforms.
+- wgf_app_get_option 14514–14531: with wgf_app_has_option
+- wgf_app_get_option_int 14514–14533: with wgf_app_has_option
+- wgf_app_get_option_float 14514–14535: with wgf_app_has_option
 
-## wgf_debug.h, wgf.zc lines 14530–14647
-- overview 14530–14532
-- wgf_debug_set_fps_visible 14535–14542: Sets or gets whether the frame-rate overlay is shown, for an application under development (default: false).
-- wgf_debug_is_fps_visible 14535–14544: with wgf_debug_set_fps_visible
-- wgf_debug_set_fps_style 14546–14562: Sets how the frame-rate overlay is drawn, shown or not.
-- wgf_debug_get_fps_font 14546–14564: with wgf_debug_set_fps_style
-- wgf_debug_get_fps_position 14546–14566: with wgf_debug_set_fps_style
-- wgf_debug_get_fps_size 14546–14568: with wgf_debug_set_fps_style
-- wgf_debug_get_fps_color 14546–14570: with wgf_debug_set_fps_style
-- wgf_frame_stat_t 14572–14592: The frame stats you can read.
-- wgf_debug_get_frame_stat 14594–14601: Returns a stat of the frames in the last half second.
-- wgf_debug_start_frame_recording 14603–14612: Starts, stops, or reports a recording of frame stats.
-- wgf_debug_stop_frame_recording 14603–14614: with wgf_debug_start_frame_recording
-- wgf_debug_is_frame_recording 14603–14616: with wgf_debug_start_frame_recording
-- wgf_debug_get_recorded_frame_stat 14618–14620: Returns a stat of the stopped recording's frames.
-- wgf_debug_get_recorded_frame_times 14622–14624: Copies the stopped recording's frame times, or their costs if `costs` is true, into `out`, oldest first.
-- wgf_frame_part_t 14626–14636: The parts of a frame's work that are timed, on the main thread, as a benchmark reports them.
-- wgf_debug_get_frame_part_time 14638–14643: Returns the seconds the last frame spent in `part`: read in a callback, the frame before's.
-- wgf_debug_get_frame_ticks 14645–14647: Returns the ticks the last frame ran (wgf_loop_set_tick_rate): 0, 1, or more, as the frames' time requires.
+## wgf_debug.h, wgf.zc lines 14537–14654
+- overview 14537–14539
+- wgf_debug_set_fps_visible 14542–14549: Sets or gets whether the frame-rate overlay is shown, for an application under development (default: false).
+- wgf_debug_is_fps_visible 14542–14551: with wgf_debug_set_fps_visible
+- wgf_debug_set_fps_style 14553–14569: Sets how the frame-rate overlay is drawn, shown or not.
+- wgf_debug_get_fps_font 14553–14571: with wgf_debug_set_fps_style
+- wgf_debug_get_fps_position 14553–14573: with wgf_debug_set_fps_style
+- wgf_debug_get_fps_size 14553–14575: with wgf_debug_set_fps_style
+- wgf_debug_get_fps_color 14553–14577: with wgf_debug_set_fps_style
+- wgf_frame_stat_t 14579–14599: The frame stats you can read.
+- wgf_debug_get_frame_stat 14601–14608: Returns a stat of the frames in the last half second.
+- wgf_debug_start_frame_recording 14610–14619: Starts, stops, or reports a recording of frame stats.
+- wgf_debug_stop_frame_recording 14610–14621: with wgf_debug_start_frame_recording
+- wgf_debug_is_frame_recording 14610–14623: with wgf_debug_start_frame_recording
+- wgf_debug_get_recorded_frame_stat 14625–14627: Returns a stat of the stopped recording's frames.
+- wgf_debug_get_recorded_frame_times 14629–14631: Copies the stopped recording's frame times, or their costs if `costs` is true, into `out`, oldest first.
+- wgf_frame_part_t 14633–14643: The parts of a frame's work that are timed, on the main thread, as a benchmark reports them.
+- wgf_debug_get_frame_part_time 14645–14650: Returns the seconds the last frame spent in `part`: read in a callback, the frame before's.
+- wgf_debug_get_frame_ticks 14652–14654: Returns the ticks the last frame ran (wgf_loop_set_tick_rate): 0, 1, or more, as the frames' time requires.
 
-## wgf_loop.h, wgf.zc lines 14649–14779
-- overview 14649–14654
-- wgf_loop_get_frame_delta_time 14657–14662: Returns the seconds since the previous frame, at most 0.1.
-- wgf_loop_set_tick_rate 14664–14666: Sets or gets the tick rate, in ticks a second (default: 60).
-- wgf_loop_get_tick_rate 14664–14668: with wgf_loop_set_tick_rate
-- wgf_loop_get_tick_delta_time 14670–14672: Returns the seconds one tick steps the simulation: 1 / the tick rate.
-- wgf_loop_get_tick_fraction 14674–14678: Returns how far the loop is into the next tick, from 0 up to 1.
-- wgf_loop_set_time_scale 14680–14688: Sets or gets how fast ticks run against real time (default: 1).
-- wgf_loop_get_time_scale 14680–14690: with wgf_loop_set_time_scale
-- wgf_loop_set_suspended 14692–14720: Sets or gets whether the game is suspended (default: no).
-- wgf_loop_is_suspended 14692–14722: with wgf_loop_set_suspended
-- wgf_loop_is_suspended_now 14724–14728: Returns whether the game is suspended now, for any reason: by wgf_loop_set_suspended, by a phone held against the game's orientation, or by the window unfocused with wgf_loop_set_suspend_unfocused.
-- wgf_loop_set_tick_while_suspended 14730–14735: Sets or gets whether the tick callback (wgf_app_run) is called while the game is suspended (default: no).
-- wgf_loop_is_tick_while_suspended 14730–14737: with wgf_loop_set_tick_while_suspended
-- wgf_loop_get_time 14739–14742: Returns the seconds the game has run: real time, times the time scale, while the game isn't suspended (wgf_loop_set_suspended, or by libwgf).
-- wgf_loop_get_delta_time 14744–14748: Returns this frame's share of wgf_loop_get_time: the frame's real time times the time scale, and 0 while the game is suspended.
-- wgf_loop_set_suspend_unfocused 14750–14753: Sets or gets whether libwgf suspends the game, as wgf_loop_set_suspended does, while the window, or the page, isn't focused (default: off).
-- wgf_loop_is_suspend_unfocused 14750–14755: with wgf_loop_set_suspend_unfocused
-- wgf_loop_set_target_fps 14757–14763: Sets or gets the most frames a second, to save power or heat.
-- wgf_loop_get_target_fps 14757–14765: with wgf_loop_set_target_fps
-- wgf_loop_get_fps 14767–14769: Returns the frames per second, from a moving average of the frame deltas.
-- wgf_loop_get_frame_cost 14771–14779: Returns the last frame's own cost, in seconds: the real time the runtime spent on it.
+## wgf_loop.h, wgf.zc lines 14656–14786
+- overview 14656–14661
+- wgf_loop_get_frame_delta_time 14664–14669: Returns the seconds since the previous frame, at most 0.1.
+- wgf_loop_set_tick_rate 14671–14673: Sets or gets the tick rate, in ticks a second (default: 60).
+- wgf_loop_get_tick_rate 14671–14675: with wgf_loop_set_tick_rate
+- wgf_loop_get_tick_delta_time 14677–14679: Returns the seconds one tick steps the simulation: 1 / the tick rate.
+- wgf_loop_get_tick_fraction 14681–14685: Returns how far the loop is into the next tick, from 0 up to 1.
+- wgf_loop_set_time_scale 14687–14695: Sets or gets how fast ticks run against real time (default: 1).
+- wgf_loop_get_time_scale 14687–14697: with wgf_loop_set_time_scale
+- wgf_loop_set_suspended 14699–14727: Sets or gets whether the game is suspended (default: no).
+- wgf_loop_is_suspended 14699–14729: with wgf_loop_set_suspended
+- wgf_loop_is_suspended_now 14731–14735: Returns whether the game is suspended now, for any reason: by wgf_loop_set_suspended, by a phone held against the game's orientation, or by the window unfocused with wgf_loop_set_suspend_unfocused.
+- wgf_loop_set_tick_while_suspended 14737–14742: Sets or gets whether the tick callback (wgf_app_run) is called while the game is suspended (default: no).
+- wgf_loop_is_tick_while_suspended 14737–14744: with wgf_loop_set_tick_while_suspended
+- wgf_loop_get_time 14746–14749: Returns the seconds the game has run: real time, times the time scale, while the game isn't suspended (wgf_loop_set_suspended, or by libwgf).
+- wgf_loop_get_delta_time 14751–14755: Returns this frame's share of wgf_loop_get_time: the frame's real time times the time scale, and 0 while the game is suspended.
+- wgf_loop_set_suspend_unfocused 14757–14760: Sets or gets whether libwgf suspends the game, as wgf_loop_set_suspended does, while the window, or the page, isn't focused (default: off).
+- wgf_loop_is_suspend_unfocused 14757–14762: with wgf_loop_set_suspend_unfocused
+- wgf_loop_set_target_fps 14764–14770: Sets or gets the most frames a second, to save power or heat.
+- wgf_loop_get_target_fps 14764–14772: with wgf_loop_set_target_fps
+- wgf_loop_get_fps 14774–14776: Returns the frames per second, from a moving average of the frame deltas.
+- wgf_loop_get_frame_cost 14778–14786: Returns the last frame's own cost, in seconds: the real time the runtime spent on it.
 
-## wgf_replay.h, wgf.zc lines 14781–14892
-- overview 14781–14810
-- wgf_replay_start_recording 14813–14820: Starts recording, from the next frame.
-- wgf_replay_stop_recording 14822–14823: Stops recording, writing an `end` at its last frame.
-- wgf_replay_is_recording 14825–14826: Returns whether it is recording.
-- wgf_replay_get_recording 14828–14830: Returns the recording as an autopilot's text: so far, while recording.
-- wgf_replay_get_recording_frame_count 14832–14834: Returns the number of frames recorded: so far, while recording.
-- wgf_replay_clear_recording 14836–14837: Clears the recording, stopping it first if it is recording.
-- wgf_replay_play 14839–14864: Plays `text`, an autopilot such as a recording, as a replay from the next frame.
-- wgf_replay_pause 14866–14867: Pauses the replay.
-- wgf_replay_resume 14869–14870: Resumes the replay.
-- wgf_replay_stop 14872–14873: Stops the replay, releasing its input with it.
-- wgf_replay_get_state 14875–14876: Returns the replay's state: STOPPED when it isn't playing.
-- wgf_replay_get_frames_played 14878–14882: Returns how many of the replay's frames have played so far.
-- wgf_replay_get_frame_count 14884–14885: Returns the replay's length in frames, through its end.
-- wgf_replay_has_real_press 14887–14892: Returns whether the real input a replay withholds pressed a key, a mouse button, a finger, or a pad button this frame.
+## wgf_replay.h, wgf.zc lines 14788–14899
+- overview 14788–14817
+- wgf_replay_start_recording 14820–14827: Starts recording, from the next frame.
+- wgf_replay_stop_recording 14829–14830: Stops recording, writing an `end` at its last frame.
+- wgf_replay_is_recording 14832–14833: Returns whether it is recording.
+- wgf_replay_get_recording 14835–14837: Returns the recording as an autopilot's text: so far, while recording.
+- wgf_replay_get_recording_frame_count 14839–14841: Returns the number of frames recorded: so far, while recording.
+- wgf_replay_clear_recording 14843–14844: Clears the recording, stopping it first if it is recording.
+- wgf_replay_play 14846–14871: Plays `text`, an autopilot such as a recording, as a replay from the next frame.
+- wgf_replay_pause 14873–14874: Pauses the replay.
+- wgf_replay_resume 14876–14877: Resumes the replay.
+- wgf_replay_stop 14879–14880: Stops the replay, releasing its input with it.
+- wgf_replay_get_state 14882–14883: Returns the replay's state: STOPPED when it isn't playing.
+- wgf_replay_get_frames_played 14885–14889: Returns how many of the replay's frames have played so far.
+- wgf_replay_get_frame_count 14891–14892: Returns the replay's length in frames, through its end.
+- wgf_replay_has_real_press 14894–14899: Returns whether the real input a replay withholds pressed a key, a mouse button, a finger, or a pad button this frame.
