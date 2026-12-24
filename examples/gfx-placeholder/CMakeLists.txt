@@ -7,4 +7,4 @@ cmake_minimum_required(VERSION 3.21)
 project(gfx_placeholder LANGUAGES C)
 include("${CMAKE_CURRENT_SOURCE_DIR}/../../cmake/wgf_zenc.cmake")
 
-wgf_zenc_app(gfx-placeholder SOURCES src/main.zc ASSETS assets)
+wgf_zenc_app(gfx-placeholder SOURCES src/main.zc ASSETS assets ANDROID_ID org.libwgf.zenc.gfx_placeholder)

@@ -7,4 +7,4 @@ cmake_minimum_required(VERSION 3.21)
 project(ui_pinned LANGUAGES C)
 include("${CMAKE_CURRENT_SOURCE_DIR}/../../cmake/wgf_zenc.cmake")
 
-wgf_zenc_app(ui-pinned SOURCES src/main.zc ASSETS assets)
+wgf_zenc_app(ui-pinned SOURCES src/main.zc ASSETS assets ANDROID_ID org.libwgf.zenc.ui_pinned)

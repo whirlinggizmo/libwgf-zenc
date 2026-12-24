@@ -7,4 +7,4 @@ cmake_minimum_required(VERSION 3.21)
 project(ecs_scene_from_file LANGUAGES C)
 include("${CMAKE_CURRENT_SOURCE_DIR}/../../cmake/wgf_zenc.cmake")
 
-wgf_zenc_app(ecs-scene-from-file SOURCES src/main.zc ASSETS assets)
+wgf_zenc_app(ecs-scene-from-file SOURCES src/main.zc ASSETS assets ANDROID_ID org.libwgf.zenc.ecs_scene_from_file)
