@@ -12895,6 +12895,8 @@ extern fn wgf_vehicle_reset(actor: wgf_actor_t) -> bool;
 // - A target actor that moves carries the path's end with it each tick. The path is found again
 //   once the target has moved a quarter of the way there from where the path was found to, so a
 //   far agent does so seldom, and agents at different distances do so in different ticks.
+// - One held up in a crowd, at a stair or a doorway, takes another way where that is shorter for it
+//   (wgf_navmesh_set_crowding).
 // - A target that can't be reached is walked to as near as the navmesh allows, and isn't arrived at.
 //
 // Agents that follow the same actor surround it:
@@ -13046,6 +13048,26 @@ extern fn wgf_navmesh_set_agent(
 /// Returns the agent the navmesh is for: radius, height, step height, and max slope in x, y, z,
 /// and w; (0, 0, 0, 0) for a handle that isn't a navmesh.
 extern fn wgf_navmesh_get_agent(nav: wgf_navmesh_t) -> wgf_vec4_t;
+
+/// Sets or gets how much longer a way counts for each agent held up on it (wgf_nav_agent.h), in units
+/// (default: 1, about the room an agent in a queue takes; 0 for off), so that a crowd at one stair or
+/// doorway spreads over the others that lead where it is going.
+///
+/// - An agent is held up once it has gone at under a quarter of its speed for half a second, while
+///   its target isn't in plain sight: a straight walk away, on its own floor. One that waits for
+///   room around its target isn't.
+/// - It counts on the narrowest gap in the way just ahead of it, once, and once more for each second
+///   it has been held up, up to 30: a queue that moves is shorter than one that doesn't.
+/// - Each second, it looks for another way to its target, and takes one that is a third shorter than
+///   its own, counted so. It then stays with that way until its target is in sight.
+/// - A path found for an agent whose target is set counts the crowd too. wgf_navmesh_find_path
+///   doesn't: its path is the shortest.
+///
+/// The setter returns false if `nav` isn't a navmesh, or `distance` is below 0 or isn't finite. The
+/// getter returns 0 for a handle that isn't a navmesh.
+extern fn wgf_navmesh_set_crowding(nav: wgf_navmesh_t, distance: f32) -> bool;
+
+extern fn wgf_navmesh_get_crowding(nav: wgf_navmesh_t) -> f32;
 
 /// Adds the models at and under `actor` to what the navmesh is built from. The navmesh is PENDING
 /// until their models are loaded, then built. An actor destroyed is left out at the next build.
