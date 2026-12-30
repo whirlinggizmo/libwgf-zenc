@@ -2,7 +2,7 @@
 """Generates bindings/zenc/wgf.zc from libwgf's API, with tools/zencbinding.py, and from both the
 binding's index for agents, bindings/zenc/llms.txt, and each call's lines, bindings/zenc/calls.txt,
 with tools/zencllms.py. libwgf's guides to
-its file formats (scene files, autopilot files: a WGF_HOME's docs/) are copied, as the API is, to
+its file formats and Blender add-on (a WGF_HOME's docs/) are copied, as the API is, to
 bindings/zenc/docs/, so the binding's docs are all its user reads.
 
 The API is bindings/zenc/libwgf-api.json, a copy of the libwgf-api.json of the libwgf the
@@ -112,7 +112,7 @@ def main():
     with open(source, 'rb') as f:
         api_bytes = f.read()
     api, pin = load(source)
-    # libwgf's guides (its file formats), copied beside the pin from the libwgf pinned, so a
+    # libwgf's guides (its file formats, its Blender add-on), copied beside the pin from the libwgf pinned, so a
     # binding's user reads the binding's docs alone; without --wgf, the copies pinned before
     guides = guide_files(os.path.join(args.wgf, 'docs') if args.wgf else DOCS)
     try:

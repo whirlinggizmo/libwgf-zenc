@@ -253,7 +253,7 @@ def write(api_json, wgf_zc, guides=None):
         for name, text in sorted(guides.items()):
             title = next((line[2:].strip() for line in text.splitlines() if line.startswith('# ')), name)
             links.append(f'[{title}](docs/{name})')
-        out[0] += '- **Guides to libwgf\'s file formats:** ' + '; '.join(links) + '.\n'
+        out[0] += '- **Guides to libwgf\'s file formats and tools:** ' + '; '.join(links) + '.\n'
     out += ['## How do I...', '']
     for entry in index['how']:
         how = entry['how']
