@@ -12111,6 +12111,8 @@ extern fn wgf_scene_is_wait_loads(scene: wgf_actor_t) -> bool;
 // The format, `wgf-scene 2`:
 // - Flat `actor` and `prefab` blocks, each naming its parent by path (`prefab ship/flame`).
 // - In each block, a kind line, component lines, and behavior lines.
+// - A block may start as a prefab of the file (`from torch`), or of another one, loaded with it
+//   (`from "props/torch.scene" torch`). One that isn't there is the placeholder checker, logged.
 // - A behavior's parameters may refer to other actors by name or path (`target=@start_gate`,
 //   see wgf_behavior_get_param_actor).
 //
@@ -13174,7 +13176,8 @@ extern fn wgf_physics2d_overlap_box(
 ///
 /// A box's, sphere's, or capsule's size isn't scaled with its actor. A convex or mesh shape is
 /// read from the models at and under the actor, as they are drawn. That includes the actor's
-/// own scale and each model's place under it.
+/// own scale and each model's place under it. wgf_body3d_set_model names one of them to be read
+/// in place of them all.
 ///
 /// The body's place is in its 3D layer's space, and the actor may be anywhere in the layer's
 /// tree.
@@ -13221,6 +13224,17 @@ extern fn wgf_body3d_set_shape(actor: wgf_actor_t, shape: wgf_body3d_shape_t, x:
 extern fn wgf_body3d_get_shape(actor: wgf_actor_t) -> wgf_body3d_shape_t;
 
 extern fn wgf_body3d_get_size(actor: wgf_actor_t) -> wgf_vec3_t;
+
+/// Sets or gets what a CONVEX or MESH shape is read from: the models at and under `model`, where
+/// it is from the actor when the body is created (default: 0, the actor itself). So a crate
+/// collides as a simpler model under it, hidden or not (wgf_actor_set_visible).
+///
+/// set_model returns false for an actor without a body, or a `model` that isn't an actor. A body
+/// whose `model` is destroyed goes on as it is, and is read from its actor again when it is next
+/// created. get_model returns 0 for the default.
+extern fn wgf_body3d_set_model(actor: wgf_actor_t, model: wgf_actor_t) -> bool;
+
+extern fn wgf_body3d_get_model(actor: wgf_actor_t) -> wgf_actor_t;
 
 /// Sets or gets the shape's offset and the center of mass's offset, in the actor's space
 /// (default: 0, 0, 0 for each).
