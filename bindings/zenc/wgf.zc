@@ -2626,7 +2626,6 @@ extern let WGF_WINDOW_FLAG_NONE: u32;
 extern let WGF_WINDOW_FLAG_TRANSPARENT: u32;
 extern let WGF_WINDOW_FLAG_MSAA: u32;
 extern let WGF_WINDOW_FLAG_VSYNC_OFF: u32;
-extern let WGF_WINDOW_FLAG_LOW_DPI: u32;
 
 /// Sets or gets the options fixed when the window opens (default: WGF_WINDOW_FLAG_NONE).
 ///
@@ -2635,11 +2634,10 @@ extern let WGF_WINDOW_FLAG_LOW_DPI: u32;
 ///   TRANSPARENT  Desktop: where the window system allows it. Web: the page under the canvas
 ///                shows.
 ///   MSAA         A request. A platform may provide fewer samples, and gfx draws with what the
-///                window obtained (wgf_window_get_msaa_samples).
+///                window obtained (wgf_window_get_msaa_samples). A 3D layer's samples may be
+///                changed as the application runs (wgf_render_set_3d_msaa_samples).
 ///   VSYNC_OFF    Frames run as fast as they can, or at the target fps. The web is always in
 ///                step with the display.
-///   LOW_DPI      Fewer pixels and softer edges. Without it, drawing is at the display's full
-///                density.
 ///
 /// Returns false, without changing anything, once the window has opened (logged), or for a bit that
 /// isn't a flag.
@@ -2647,15 +2645,30 @@ extern fn wgf_window_set_flags(flags: u32) -> bool;
 
 extern fn wgf_window_get_flags() -> u32;
 
-/// Returns each open flag's answer: transparent, drawing at full density, in step with the
-/// display, and MSAA requested.
+/// Returns each open flag's answer: transparent, in step with the display, and MSAA requested.
 extern fn wgf_window_is_transparent() -> bool;
-
-extern fn wgf_window_is_high_dpi() -> bool;
 
 extern fn wgf_window_is_vsync() -> bool;
 
 extern fn wgf_window_is_msaa() -> bool;
+
+/// Sets or gets the most pixels a logical pixel is drawn with along each axis (default: 0, no limit: the display's
+/// full density). Call it before wgf_app_run.
+///
+/// A phone's display may have 2.6 pixels to a logical one, so 7 times as many to draw as at 1. A limit of 2 is a
+/// little softer, with 60% of the pixels 2.6 has. The whole window is drawn so, 2D, text, and the UI too
+/// (wgf_render_set_3d_scale is the 3D's alone), and the system enlarges it to the display.
+///
+/// - wgf_render_get_dpi_scale returns what is in use: the display's, or the limit where that is less. The window's
+///   size, the pointer, and touches are in logical pixels, as they are without a limit.
+/// - On the web and Android, any limit of 1 or more. On the web it holds as the page is zoomed too.
+/// - On a desktop, 1 alone does anything, where the window system enlarges a window: Windows, not Linux.
+///
+/// Returns false, without changing anything, once the window has opened (logged), or for a limit below 1 that isn't
+/// 0, or not finite.
+extern fn wgf_window_set_max_dpi_scale(scale: f32) -> bool;
+
+extern fn wgf_window_get_max_dpi_scale() -> f32;
 
 /// Returns how many samples a pixel the window draws with: 1 without MSAA.
 ///
@@ -6697,7 +6710,8 @@ extern fn wgf_layer3d_get_decal_mode(layer: wgf_actor_t) -> wgf_decal_mode_t;
 /// - It is the layer's alone: 2D, the UI, and other layers don't glow.
 /// - A layer with bloom or grading (below) is drawn into an image of its own first, which costs the GPU time by
 ///   its pixels, whatever is on the layer: a smaller 3D scale (wgf_render_set_3d_scale) lowers it, and most
-///   of it is multisampling's (WGF_WINDOW_FLAG_MSAA), paid for twice.
+///   of it is multisampling's (WGF_WINDOW_FLAG_MSAA), paid for twice: once, where the layer alone has it
+///   (wgf_render_set_3d_msaa_samples).
 /// - It is for a view on the screen. A layer drawn into a render target of the application's is drawn without
 ///   any of these, and so is one on a GPU without such images (logged once).
 ///
@@ -8549,6 +8563,23 @@ extern fn wgf_render_set_3d_scale(scale: f32) -> bool;
 
 extern fn wgf_render_get_3d_scale() -> f32;
 
+/// Sets or gets how many samples a pixel a 3D layer's view of the screen is drawn with, at any time: 4 smooths its
+/// edges, 1 doesn't, and 0 (the default) has the window's (WGF_WINDOW_FLAG_MSAA), which are fixed as it opens.
+///
+/// - A game whose settings have smooth edges opens its window without MSAA, and sets this.
+/// - A view with other samples than the window's is drawn as one at a 3D scale is: into a target of its own, drawn
+///   back over the visible area. What set_3d_scale states of such a view is so here too, and both may be set.
+/// - 2D, text, and the UI have the window's samples, whatever this is.
+/// - With MSAA in the window as well, the window's samples are drawn and stored too, for the 2D alone.
+/// - A view drawn into a render target has the target's (wgf_render_set_target_msaa_samples).
+/// - An application that never sets it doesn't link any of this.
+///
+/// The getter returns what is drawn with: the window's for 0, and 1 where the GPU can't draw with 4. The setter
+/// returns false, without changing anything, for a number that isn't 0, 1, or 4.
+extern fn wgf_render_set_3d_msaa_samples(samples: i32) -> bool;
+
+extern fn wgf_render_get_3d_msaa_samples() -> i32;
+
 /// Returns frame stats: the last frame's draw calls and triangles, and the bytes the GPU stores.
 ///
 /// - Draw calls and triangles count every pass: the layers', the shadows', the render
@@ -8651,6 +8682,18 @@ extern fn wgf_render_read_screen() -> wgf_texture_read_t;
 extern fn wgf_render_set_target_clear_color(target: wgf_texture_t, color: wgf_color_t) -> bool;
 
 extern fn wgf_render_get_target_clear_color(target: wgf_texture_t) -> wgf_color_t;
+
+/// Sets or gets how many samples a pixel `target` is drawn with: 4 smooths the edges of what is drawn into it, 1
+/// doesn't, and 0 (the default) has the window's (wgf_window_get_msaa_samples).
+///
+/// - Set it once the target is created. Setting another number later blanks the target, until it is drawn into again.
+/// - Its samples are stored only while it is drawn into, as its depth is (wgf_texture_create_target).
+///
+/// The getter returns what is drawn with, and 0 for a texture that isn't a render target. The setter returns false
+/// for one, and for a number that isn't 0, 1, or 4.
+extern fn wgf_render_set_target_msaa_samples(target: wgf_texture_t, samples: i32) -> bool;
+
+extern fn wgf_render_get_target_msaa_samples(target: wgf_texture_t) -> i32;
 
 /// Adds, clears, or counts screen effects: post-processing of the finished frame.
 ///
@@ -9724,8 +9767,8 @@ extern fn wgf_texture_create(path: const char*) -> wgf_texture_t;
 /// - You draw into it between wgf_render_begin_target and wgf_render_end_target
 ///   (wgf_render.h).
 /// - You then use it as any texture: drawn (wgf_draw_texture), on a sprite, or on a material.
-/// - It has the screen's pixel format and samples (wgf_window_get_msaa_samples), and a depth buffer of
-///   its own, so whatever draws to the screen draws into it. Those are released once it hasn't been
+/// - It has the screen's pixel format, its samples (or others: wgf_render_set_target_msaa_samples), and a depth
+///   buffer of its own, so whatever draws to the screen draws into it. Those are released once it hasn't been
 ///   drawn into for about a second, and created again when it is: a picture drawn once retains its image alone.
 /// - It doesn't have mipmaps.
 /// - It is created from numbers: READY at once, without a path.
